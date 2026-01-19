@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Artikel - Bogorior KitchenSet Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/artikel.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Components akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-newspaper"></i>
+                            Manajemen Artikel
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola artikel blog untuk website Bogorior KitchenSet. 
+                            Total: <span id="totalArtikel">0</span> artikel
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="addArtikelBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tulis Artikel Baru</span>
+                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Artikel Statistics -->
+            <div class="artikel-stats">
+                <div class="stat-card-artikel active" data-status="all">
+                    <div class="stat-icon-artikel total">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <div class="stat-content-artikel">
+                        <div class="stat-number-artikel" id="totalArtikelCount">0</div>
+                        <div class="stat-label-artikel">Total Artikel</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-artikel" data-status="publish">
+                    <div class="stat-icon-artikel publish">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content-artikel">
+                        <div class="stat-number-artikel" id="publishArtikel">0</div>
+                        <div class="stat-label-artikel">Published</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-artikel" data-status="draft">
+                    <div class="stat-icon-artikel draft">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="stat-content-artikel">
+                        <div class="stat-number-artikel" id="draftArtikel">0</div>
+                        <div class="stat-label-artikel">Draft</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-artikel" data-status="featured">
+                    <div class="stat-icon-artikel featured">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content-artikel">
+                        <div class="stat-number-artikel" id="featuredArtikel">0</div>
+                        <div class="stat-label-artikel">Featured</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-artikel" data-status="arsip">
+                    <div class="stat-icon-artikel arsip">
+                        <i class="fas fa-archive"></i>
+                    </div>
+                    <div class="stat-content-artikel">
+                        <div class="stat-number-artikel" id="arsipArtikel">0</div>
+                        <div class="stat-label-artikel">Arsip</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-artikel" data-status="views">
+                    <div class="stat-icon-artikel views">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-content-artikel">
+                        <div class="stat-number-artikel" id="totalViews">0</div>
+                        <div class="stat-label-artikel">Total Views</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Header Actions -->
+            <div class="page-header-actions">
+                <div class="action-buttons">
+                    <button class="btn btn-outline" id="bulkEditBtn" style="display: none;">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Massal</span>
+                    </button>
+                    <button class="btn btn-outline" id="bulkDeleteBtn" style="display: none;">
+                        <i class="fas fa-trash"></i>
+                        <span>Hapus Massal</span>
+                    </button>
+                </div>
+
+                <div class="view-toggle">
+                    <button class="btn btn-outline active" id="gridViewBtn">
+                        <i class="fas fa-th-large"></i>
+                        <span>Grid View</span>
+                    </button>
+                    <button class="btn btn-outline" id="tableViewBtn">
+                        <i class="fas fa-list"></i>
+                        <span>List View</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status Artikel
+                            </label>
+                            <select class="form-control form-select" id="filterStatus">
+                                <option value="">Semua Status</option>
+                                <option value="draft">Draft</option>
+                                <option value="publish">Published</option>
+                                <option value="featured">Featured</option>
+                                <option value="arsip">Arsip</option>
+                            </select>
+                        </div>
+
+                        <!-- Kategori -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-folder"></i>
+                                Kategori
+                            </label>
+                            <select class="form-control form-select" id="filterKategori">
+                                <option value="">Semua Kategori</option>
+                                <option value="tips_panduan">Tips & Panduan</option>
+                                <option value="desain_inspirasi">Desain & Inspirasi</option>
+                                <option value="perawatan_maintenance">Perawatan & Maintenance</option>
+                                <option value="material_finishing">Material & Finishing</option>
+                                <option value="tren_terbaru">Tren Terbaru</option>
+                                <option value="case_study">Case Study</option>
+                            </select>
+                        </div>
+
+                        <!-- Featured -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Featured
+                            </label>
+                            <select class="form-control form-select" id="filterFeatured">
+                                <option value="">Semua</option>
+                                <option value="1">Featured</option>
+                                <option value="0">Non-Featured</option>
+                            </select>
+                        </div>
+
+                        <!-- Tanggal Publish -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Publish
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="filterDateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="filterDateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="filterSearch" 
+                                       placeholder="Judul, konten, penulis..."
+                                       class="form-control">
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Artikel Grid View -->
+            <div class="artikel-grid-view" id="gridView">
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>Memuat artikel...</p>
+                </div>
+            </div>
+
+            <!-- Artikel Table View -->
+            <div class="card" id="tableView" style="display: none;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Daftar Artikel
+                    </div>
+                    <div class="card-actions">
+                        <div class="checkbox">
+                            <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                            <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                        </div>
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Bulk Actions -->
+                    <div class="bulk-actions" id="bulkActions" style="display: none;">
+                        <div class="bulk-info">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="selectedCount">0</span> artikel dipilih
+                        </div>
+                        <div class="bulk-buttons">
+                            <button class="btn btn-warning btn-sm" id="bulkStatusBtn">
+                                <i class="fas fa-edit"></i> Ubah Status
+                            </button>
+                            <button class="btn btn-success btn-sm" id="bulkFeaturedBtn">
+                                <i class="fas fa-star"></i> Toggle Featured
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="bulkDeleteTableBtn">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                            <button class="btn btn-light btn-sm" id="cancelSelection">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="artikelTable">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllHeader">
+                                    </th>
+                                    <th width="60">Thumbnail</th>
+                                    <th>Judul Artikel</th>
+                                    <th width="150">Kategori</th>
+                                    <th width="120">Status</th>
+                                    <th width="100">Featured</th>
+                                    <th width="120">Views</th>
+                                    <th width="150">Tanggal Publish</th>
+                                    <th width="150" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="loadingRow">
+                                    <td colspan="9" class="text-center py-5">
+                                        <div class="loading-state">
+                                            <div class="loading-spinner"></div>
+                                            <p>Memuat data artikel...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> artikel
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Modal: Tambah/Edit Artikel -->
+    <div class="modal" id="artikelModal">
+        <div class="modal-content modal-xl">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-edit"></i>
+                    <span id="modalTitle">Tulis Artikel Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="artikelForm">
+                    <input type="hidden" id="artikelId">
+                    
+                    <div class="form-grid">
+                        <!-- Judul Artikel -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-heading"></i>
+                                Judul Artikel <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="judulArtikel" required
+                                   placeholder="Masukkan judul artikel yang menarik">
+                            <div class="form-help">Judul akan otomatis menghasilkan slug</div>
+                        </div>
+
+                        <!-- Slug -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-link"></i>
+                                Slug URL <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="slug" required
+                                   placeholder="slug-url-untuk-artikel">
+                            <div class="form-help">URL unik untuk artikel ini</div>
+                        </div>
+
+                        <!-- Kategori & Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-folder"></i>
+                                Kategori <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="kategori" required>
+                                <option value="">Pilih Kategori</option>
+                                <option value="tips_panduan">Tips & Panduan</option>
+                                <option value="desain_inspirasi">Desain & Inspirasi</option>
+                                <option value="perawatan_maintenance">Perawatan & Maintenance</option>
+                                <option value="material_finishing">Material & Finishing</option>
+                                <option value="tren_terbaru">Tren Terbaru</option>
+                                <option value="case_study">Case Study</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="statusArtikel" required>
+                                <option value="draft">Draft</option>
+                                <option value="publish">Publish</option>
+                                <option value="featured">Featured</option>
+                                <option value="arsip">Arsip</option>
+                            </select>
+                        </div>
+
+                        <!-- Penulis & Featured -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Penulis <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="penulis" required
+                                   value="Admin Bogorior">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Featured Article
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="featured" value="1">
+                                <label for="featured" class="toggle-label"></label>
+                                <span class="toggle-text" id="featuredText">Tidak</span>
+                            </div>
+                        </div>
+
+                        <!-- Tanggal Publish -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Publish
+                            </label>
+                            <input type="date" class="form-control" id="tanggalPublish">
+                            <div class="form-help">Kosongkan untuk publish sekarang</div>
+                        </div>
+
+                        <!-- Gambar Utama -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-image"></i>
+                                Gambar Utama
+                            </label>
+                            <div class="image-upload-container">
+                                <div class="image-preview" id="imagePreview">
+                                    <i class="fas fa-image"></i>
+                                    <p>Belum ada gambar</p>
+                                </div>
+                                <div class="upload-actions">
+                                    <button type="button" class="btn btn-outline" id="uploadImageBtn">
+                                        <i class="fas fa-upload"></i> Upload Gambar
+                                    </button>
+                                    <button type="button" class="btn btn-outline" id="removeImageBtn" style="display: none;">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                                <input type="file" id="gambarUtama" accept="image/*" style="display: none;">
+                                <input type="hidden" id="gambarUtamaUrl">
+                            </div>
+                        </div>
+
+                        <!-- Excerpt -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-align-left"></i>
+                                Excerpt (Ringkasan)
+                            </label>
+                            <textarea class="form-control" id="excerpt" rows="3"
+                                      placeholder="Ringkasan singkat artikel, akan ditampilkan di halaman daftar artikel"
+                                      maxlength="200"></textarea>
+                            <div class="char-counter">
+                                <span id="excerptCounter">0</span>/200 karakter
+                            </div>
+                        </div>
+
+                        <!-- Tags -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-tags"></i>
+                                Tags
+                            </label>
+                            <div class="tags-input-container">
+                                <div class="tags-list" id="tagsList"></div>
+                                <input type="text" class="form-control" id="tagsInput"
+                                       placeholder="Tekan Enter untuk menambah tag">
+                            </div>
+                            <div class="form-help">Pisahkan dengan koma atau tekan Enter</div>
+                            <input type="hidden" id="tags">
+                        </div>
+
+                        <!-- Konten Editor -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-edit"></i>
+                                Konten Artikel <span class="required">*</span>
+                            </label>
+                            <div id="editor-container">
+                                <div id="editor"></div>
+                            </div>
+                            <input type="hidden" id="konten">
+                        </div>
+
+                        <!-- SEO Section -->
+                        <div class="form-group full-width">
+                            <div class="section-header">
+                                <h4><i class="fas fa-chart-line"></i> SEO Settings</h4>
+                            </div>
+                            <div class="seo-grid">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        Meta Title
+                                    </label>
+                                    <input type="text" class="form-control" id="metaTitle"
+                                           placeholder="Title untuk SEO (maks 60 karakter)"
+                                           maxlength="60">
+                                    <div class="char-counter">
+                                        <span id="metaTitleCounter">0</span>/60 karakter
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        Meta Description
+                                    </label>
+                                    <textarea class="form-control" id="metaDescription" rows="2"
+                                              placeholder="Deskripsi untuk SEO (maks 160 karakter)"
+                                              maxlength="160"></textarea>
+                                    <div class="char-counter">
+                                        <span id="metaDescCounter">0</span>/160 karakter
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="saveDraftBtn">
+                    <i class="fas fa-save"></i>
+                    Simpan Draft
+                </button>
+                <button class="btn btn-primary" id="saveArtikelBtn">
+                    <i class="fas fa-paper-plane"></i>
+                    Publish Artikel
+                </button>
+                <button class="btn btn-success" id="saveAndNewBtn">
+                    <i class="fas fa-plus"></i>
+                    Simpan & Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+
+    <script>
+        // Artikel Management System
+        class ArtikelManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 9; // For grid view
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.selectedArtikels = new Set();
+                this.filters = {
+                    search: '',
+                    status: '',
+                    kategori: '',
+                    featured: '',
+                    dateFrom: '',
+                    dateTo: ''
+                };
+                this.isEditing = false;
+                this.editingId = null;
+                this.currentView = 'grid';
+                this.quillEditor = null;
+                this.tags = [];
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ ArtikelManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.initQuillEditor();
+                this.loadArtikelData();
+                this.loadArtikelStats();
+                this.setupAutoRefresh();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        // Redirect to login if no user data
+                        window.location.href = '../index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Add Artikel Button
+                const addArtikelBtn = document.getElementById('addArtikelBtn');
+                if (addArtikelBtn) {
+                    addArtikelBtn.addEventListener('click', () => this.showAddModal());
+                }
+                
+                // Modal Close
+                const closeModal = document.getElementById('closeModal');
+                if (closeModal) {
+                    closeModal.addEventListener('click', () => this.closeModal());
+                }
+                
+                // Save Artikel Buttons
+                const saveArtikelBtn = document.getElementById('saveArtikelBtn');
+                const saveDraftBtn = document.getElementById('saveDraftBtn');
+                const saveAndNewBtn = document.getElementById('saveAndNewBtn');
+                
+                if (saveArtikelBtn) {
+                    saveArtikelBtn.addEventListener('click', () => this.saveArtikel('publish'));
+                }
+                if (saveDraftBtn) {
+                    saveDraftBtn.addEventListener('click', () => this.saveArtikel('draft'));
+                }
+                if (saveAndNewBtn) {
+                    saveAndNewBtn.addEventListener('click', () => this.saveArtikel('publish', true));
+                }
+                
+                // View Toggle
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                
+                if (gridViewBtn) {
+                    gridViewBtn.addEventListener('click', () => this.switchView('grid'));
+                }
+                if (tableViewBtn) {
+                    tableViewBtn.addEventListener('click', () => this.switchView('table'));
+                }
+                
+                // Search Input
+                const searchInput = document.getElementById('filterSearch');
+                if (searchInput) {
+                    let searchTimer;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                            this.currentPage = 1;
+                            this.loadArtikelData();
+                        }, 500);
+                    });
+                }
+                
+                // Filter Controls
+                const statusFilter = document.getElementById('filterStatus');
+                const kategoriFilter = document.getElementById('filterKategori');
+                const featuredFilter = document.getElementById('filterFeatured');
+                const dateFrom = document.getElementById('filterDateFrom');
+                const dateTo = document.getElementById('filterDateTo');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (statusFilter) statusFilter.addEventListener('change', (e) => {
+                    this.filters.status = e.target.value;
+                });
+                if (kategoriFilter) kategoriFilter.addEventListener('change', (e) => {
+                    this.filters.kategori = e.target.value;
+                });
+                if (featuredFilter) featuredFilter.addEventListener('change', (e) => {
+                    this.filters.featured = e.target.value;
+                });
+                if (dateFrom) dateFrom.addEventListener('change', (e) => {
+                    this.filters.dateFrom = e.target.value;
+                });
+                if (dateTo) dateTo.addEventListener('change', (e) => {
+                    this.filters.dateTo = e.target.value;
+                });
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadArtikelData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Refresh Data
+                const refreshData = document.getElementById('refreshData');
+                if (refreshData) {
+                    refreshData.addEventListener('click', () => {
+                        this.loadArtikelData();
+                        this.loadArtikelStats();
+                    });
+                }
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Select All
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+                if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+                
+                // Bulk Actions
+                const cancelSelection = document.getElementById('cancelSelection');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteTableBtn');
+                const bulkStatusBtn = document.getElementById('bulkStatusBtn');
+                const bulkFeaturedBtn = document.getElementById('bulkFeaturedBtn');
+                
+                if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+                if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+                if (bulkStatusBtn) bulkStatusBtn.addEventListener('click', () => this.bulkEditStatus());
+                if (bulkFeaturedBtn) bulkFeaturedBtn.addEventListener('click', () => this.bulkToggleFeatured());
+                
+                // Export
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // Form Fields
+                const judulArtikel = document.getElementById('judulArtikel');
+                if (judulArtikel) {
+                    judulArtikel.addEventListener('input', (e) => {
+                        this.generateSlug(e.target.value);
+                    });
+                }
+                
+                // Image Upload
+                const uploadImageBtn = document.getElementById('uploadImageBtn');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                const gambarUtama = document.getElementById('gambarUtama');
+                
+                if (uploadImageBtn) {
+                    uploadImageBtn.addEventListener('click', () => {
+                        gambarUtama.click();
+                    });
+                }
+                
+                if (removeImageBtn) {
+                    removeImageBtn.addEventListener('click', () => {
+                        this.removeImage();
+                    });
+                }
+                
+                if (gambarUtama) {
+                    gambarUtama.addEventListener('change', (e) => {
+                        this.handleImageUpload(e);
+                    });
+                }
+                
+                // Character Counters
+                const excerpt = document.getElementById('excerpt');
+                const metaTitle = document.getElementById('metaTitle');
+                const metaDescription = document.getElementById('metaDescription');
+                
+                if (excerpt) {
+                    excerpt.addEventListener('input', (e) => {
+                        document.getElementById('excerptCounter').textContent = e.target.value.length;
+                    });
+                }
+                
+                if (metaTitle) {
+                    metaTitle.addEventListener('input', (e) => {
+                        document.getElementById('metaTitleCounter').textContent = e.target.value.length;
+                    });
+                }
+                
+                if (metaDescription) {
+                    metaDescription.addEventListener('input', (e) => {
+                        document.getElementById('metaDescCounter').textContent = e.target.value.length;
+                    });
+                }
+                
+                // Featured Toggle
+                const featured = document.getElementById('featured');
+                if (featured) {
+                    featured.addEventListener('change', (e) => {
+                        const featuredText = document.getElementById('featuredText');
+                        featuredText.textContent = e.target.checked ? 'Ya' : 'Tidak';
+                    });
+                }
+                
+                // Tags Input
+                const tagsInput = document.getElementById('tagsInput');
+                if (tagsInput) {
+                    tagsInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ',') {
+                            e.preventDefault();
+                            this.addTag(e.target.value.trim());
+                            e.target.value = '';
+                        }
+                    });
+                }
+                
+                // Stats Cards
+                const statCards = document.querySelectorAll('.stat-card-artikel');
+                statCards.forEach(card => {
+                    card.addEventListener('click', () => {
+                        const status = card.getAttribute('data-status');
+                        if (status) {
+                            this.filterByStatus(status);
+                        }
+                    });
+                });
+            }
+            
+            initQuillEditor() {
+                const editorContainer = document.getElementById('editor');
+                if (!editorContainer) return;
+                
+                this.quillEditor = new Quill(editorContainer, {
+                    theme: 'snow',
+                    placeholder: 'Tulis konten artikel di sini...',
+                    modules: {
+                        toolbar: [
+                            [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            ['blockquote', 'code-block'],
+                            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                            [{ 'script': 'sub'}, { 'script': 'super' }],
+                            [{ 'indent': '-1'}, { 'indent': '+1' }],
+                            [{ 'direction': 'rtl' }],
+                            [{ 'color': [] }, { 'background': [] }],
+                            [{ 'align': [] }],
+                            ['link', 'image', 'video'],
+                            ['clean']
+                        ]
+                    }
+                });
+                
+                // Update hidden field when content changes
+                this.quillEditor.on('text-change', () => {
+                    document.getElementById('konten').value = this.quillEditor.root.innerHTML;
+                });
+            }
+            
+            async loadArtikelData() {
+                try {
+                    this.showLoadingState();
+                    
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        view: this.currentView,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/artikel.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        if (this.currentView === 'grid') {
+                            this.renderGridView(data.data);
+                        } else {
+                            this.renderTableView(data.data);
+                        }
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading artikel data:', error);
+                    this.showError('Gagal memuat data artikel. Silakan refresh halaman.');
+                } finally {
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderGridView(artikelData) {
+                const gridView = document.getElementById('gridView');
+                if (!gridView) return;
+                
+                // Clear loading state
+                gridView.innerHTML = '';
+                
+                if (!artikelData || artikelData.length === 0) {
+                    gridView.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-newspaper fa-3x mb-3 text-gray-400"></i>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                Tidak ada artikel
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                ${this.filters.search || this.filters.status || this.filters.kategori 
+                                    ? 'Coba ubah filter pencarian' 
+                                    : 'Mulai dengan menulis artikel baru'}
+                            </p>
+                            ${!this.filters.search && !this.filters.status && !this.filters.kategori 
+                                ? '<button class="btn btn-primary" id="addFirstArtikel"><i class="fas fa-plus"></i> Tulis Artikel Pertama</button>' 
+                                : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                        </div>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstArtikel = document.getElementById('addFirstArtikel');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstArtikel) {
+                            addFirstArtikel.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Create grid container
+                const gridContainer = document.createElement('div');
+                gridContainer.className = 'artikel-grid';
+                
+                // Add artikel cards
+                artikelData.forEach(artikel => {
+                    const card = this.createArtikelCard(artikel);
+                    gridContainer.appendChild(card);
+                });
+                
+                gridView.appendChild(gridContainer);
+            }
+            
+            createArtikelCard(artikel) {
+                const card = document.createElement('div');
+                card.className = 'artikel-card';
+                card.dataset.id = artikel.id_artikel;
+                
+                const isSelected = this.selectedArtikels.has(artikel.id_artikel);
+                if (isSelected) card.classList.add('selected');
+                
+                const statusClass = artikel.status_artikel;
+                const statusText = this.getStatusText(artikel.status_artikel);
+                const kategoriText = this.getKategoriText(artikel.kategori);
+                const featuredClass = artikel.featured ? 'featured' : '';
+                
+                card.innerHTML = `
+                    <div class="artikel-card-header">
+                        <div class="artikel-checkbox">
+                            <input type="checkbox" class="artikel-checkbox-input" 
+                                   data-id="${artikel.id_artikel}"
+                                   ${isSelected ? 'checked' : ''}>
+                        </div>
+                        <div class="artikel-status">
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                            ${artikel.featured ? '<span class="featured-badge"><i class="fas fa-star"></i></span>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="artikel-image">
+                        ${artikel.gambar_utama 
+                            ? `<img src="${artikel.gambar_utama}" alt="${this.escapeHtml(artikel.judul_artikel)}">` 
+                            : `<div class="no-image"><i class="fas fa-image"></i></div>`}
+                    </div>
+                    
+                    <div class="artikel-content">
+                        <h3 class="artikel-title">${this.escapeHtml(artikel.judul_artikel)}</h3>
+                        <div class="artikel-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-folder"></i>
+                                <span>${kategoriText}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-user"></i>
+                                <span>${this.escapeHtml(artikel.penulis)}</span>
+                            </div>
+                        </div>
+                        <div class="artikel-excerpt">
+                            ${artikel.excerpt ? this.escapeHtml(artikel.excerpt) : this.truncateText(this.stripHtml(artikel.konten), 120)}
+                        </div>
+                        <div class="artikel-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-eye"></i>
+                                <span>${artikel.views || 0}</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>${this.formatDate(artikel.tanggal_publish || artikel.created_at)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="artikel-actions">
+                        <button class="btn btn-icon btn-sm btn-outline view-artikel" title="Lihat Detail" data-id="${artikel.id_artikel}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm btn-outline edit-artikel" title="Edit" data-id="${artikel.id_artikel}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm btn-outline btn-danger delete-artikel" title="Hapus" data-id="${artikel.id_artikel}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listeners
+                const checkbox = card.querySelector('.artikel-checkbox-input');
+                const viewBtn = card.querySelector('.view-artikel');
+                const editBtn = card.querySelector('.edit-artikel');
+                const deleteBtn = card.querySelector('.delete-artikel');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleArtikelSelection(e, artikel.id_artikel));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewArtikel(artikel.id_artikel));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editArtikel(artikel.id_artikel));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteArtikel(artikel.id_artikel));
+                }
+                
+                return card;
+            }
+            
+            renderTableView(artikelData) {
+                const tableBody = document.getElementById('tableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!artikelData || artikelData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-newspaper fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Tidak ada artikel
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.filters.search || this.filters.status || this.filters.kategori 
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Mulai dengan menulis artikel baru'}
+                                    </p>
+                                    ${!this.filters.search && !this.filters.status && !this.filters.kategori 
+                                        ? '<button class="btn btn-primary" id="addFirstArtikel"><i class="fas fa-plus"></i> Tulis Artikel Pertama</button>' 
+                                        : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstArtikel = document.getElementById('addFirstArtikel');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstArtikel) {
+                            addFirstArtikel.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each artikel
+                artikelData.forEach((artikel, index) => {
+                    const row = this.createTableRow(artikel, index);
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            createTableRow(artikel, index) {
+                const row = document.createElement('tr');
+                row.dataset.id = artikel.id_artikel;
+                row.className = this.selectedArtikels.has(artikel.id_artikel) ? 'selected' : '';
+                
+                const isSelected = this.selectedArtikels.has(artikel.id_artikel);
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="artikel-checkbox" 
+                               data-id="${artikel.id_artikel}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                    <td>
+                        <div class="thumbnail">
+                            ${artikel.gambar_utama 
+                                ? `<img src="${artikel.gambar_utama}" alt="${this.escapeHtml(artikel.judul_artikel)}">` 
+                                : `<div class="no-thumbnail"><i class="fas fa-image"></i></div>`}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="artikel-info">
+                            <div class="artikel-title">${this.escapeHtml(artikel.judul_artikel)}</div>
+                            <div class="artikel-meta">
+                                <span class="meta-item"><i class="fas fa-user"></i> ${this.escapeHtml(artikel.penulis)}</span>
+                                <span class="meta-item"><i class="fas fa-eye"></i> ${artikel.views || 0}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="kategori-badge">${this.getKategoriText(artikel.kategori)}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${artikel.status_artikel}">
+                            ${this.getStatusText(artikel.status_artikel)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="featured-status">
+                            ${artikel.featured 
+                                ? '<i class="fas fa-star text-warning"></i> <span>Ya</span>' 
+                                : '<i class="far fa-star text-muted"></i> <span>Tidak</span>'}
+                        </div>
+                    </td>
+                    <td>${artikel.views || 0}</td>
+                    <td>${this.formatDate(artikel.tanggal_publish || artikel.created_at)}</td>
+                    <td class="text-center">
+                        <div class="table-actions">
+                            <button class="btn btn-icon btn-sm btn-outline view-artikel" title="Lihat Detail" data-id="${artikel.id_artikel}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline edit-artikel" title="Edit" data-id="${artikel.id_artikel}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline btn-danger delete-artikel" title="Hapus" data-id="${artikel.id_artikel}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Add event listeners
+                const checkbox = row.querySelector('.artikel-checkbox');
+                const viewBtn = row.querySelector('.view-artikel');
+                const editBtn = row.querySelector('.edit-artikel');
+                const deleteBtn = row.querySelector('.delete-artikel');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleArtikelSelection(e, artikel.id_artikel));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewArtikel(artikel.id_artikel));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editArtikel(artikel.id_artikel));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteArtikel(artikel.id_artikel));
+                }
+                
+                return row;
+            }
+            
+            async loadArtikelStats() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=stats`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                    }
+                } catch (error) {
+                    console.error('Error loading artikel stats:', error);
+                }
+            }
+            
+            updateStats(stats) {
+                // Update total artikel
+                const totalArtikel = document.getElementById('totalArtikel');
+                const totalArtikelCount = document.getElementById('totalArtikelCount');
+                if (totalArtikel) totalArtikel.textContent = stats.total_artikel.toLocaleString();
+                if (totalArtikelCount) totalArtikelCount.textContent = stats.total_artikel.toLocaleString();
+                
+                // Update by status
+                const publishArtikel = document.getElementById('publishArtikel');
+                const draftArtikel = document.getElementById('draftArtikel');
+                const featuredArtikel = document.getElementById('featuredArtikel');
+                const arsipArtikel = document.getElementById('arsipArtikel');
+                
+                if (publishArtikel) publishArtikel.textContent = stats.publish.toLocaleString();
+                if (draftArtikel) draftArtikel.textContent = stats.draft.toLocaleString();
+                if (featuredArtikel) featuredArtikel.textContent = stats.featured.toLocaleString();
+                if (arsipArtikel) arsipArtikel.textContent = stats.arsip.toLocaleString();
+                
+                // Update total views
+                const totalViews = document.getElementById('totalViews');
+                if (totalViews) totalViews.textContent = stats.total_views.toLocaleString();
+            }
+            
+            switchView(view) {
+                this.currentView = view;
+                
+                // Update button states
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                const gridView = document.getElementById('gridView');
+                const tableView = document.getElementById('tableView');
+                
+                if (view === 'grid') {
+                    gridViewBtn.classList.add('active');
+                    tableViewBtn.classList.remove('active');
+                    gridView.style.display = 'block';
+                    tableView.style.display = 'none';
+                    this.itemsPerPage = 9; // 3x3 grid
+                } else {
+                    gridViewBtn.classList.remove('active');
+                    tableViewBtn.classList.add('active');
+                    gridView.style.display = 'none';
+                    tableView.style.display = 'block';
+                    this.itemsPerPage = 10; // Table view
+                }
+                
+                // Reload data with new view
+                this.currentPage = 1;
+                this.loadArtikelData();
+            }
+            
+            showAddModal() {
+                this.isEditing = false;
+                this.editingId = null;
+                
+                const modal = document.getElementById('artikelModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const form = document.getElementById('artikelForm');
+                
+                if (modalTitle) modalTitle.textContent = 'Tulis Artikel Baru';
+                if (form) form.reset();
+                
+                // Reset character counters
+                document.getElementById('excerptCounter').textContent = '0';
+                document.getElementById('metaTitleCounter').textContent = '0';
+                document.getElementById('metaDescCounter').textContent = '0';
+                
+                // Reset tags
+                this.tags = [];
+                this.renderTags();
+                
+                // Reset image preview
+                this.resetImagePreview();
+                
+                // Reset Quill editor
+                if (this.quillEditor) {
+                    this.quillEditor.setText('');
+                }
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Focus on first input
+                setTimeout(() => {
+                    const firstInput = document.getElementById('judulArtikel');
+                    if (firstInput) firstInput.focus();
+                }, 100);
+            }
+            
+            async editArtikel(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showEditModal(data.data);
+                    } else {
+                        throw new Error(data.message || 'Artikel tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading artikel data:', error);
+                    this.showError('Gagal memuat data artikel');
+                }
+            }
+            
+            showEditModal(artikel) {
+                this.isEditing = true;
+                this.editingId = artikel.id_artikel;
+                
+                const modal = document.getElementById('artikelModal');
+                const modalTitle = document.getElementById('modalTitle');
+                
+                if (modalTitle) modalTitle.textContent = 'Edit Artikel';
+                
+                // Populate form fields
+                document.getElementById('judulArtikel').value = artikel.judul_artikel || '';
+                document.getElementById('slug').value = artikel.slug || '';
+                document.getElementById('kategori').value = artikel.kategori || '';
+                document.getElementById('statusArtikel').value = artikel.status_artikel || '';
+                document.getElementById('penulis').value = artikel.penulis || 'Admin Bogorior';
+                document.getElementById('tanggalPublish').value = artikel.tanggal_publish || '';
+                document.getElementById('excerpt').value = artikel.excerpt || '';
+                document.getElementById('metaTitle').value = artikel.meta_title || '';
+                document.getElementById('metaDescription').value = artikel.meta_description || '';
+                
+                // Set featured checkbox
+                const featured = document.getElementById('featured');
+                const featuredText = document.getElementById('featuredText');
+                featured.checked = artikel.featured == 1;
+                featuredText.textContent = artikel.featured == 1 ? 'Ya' : 'Tidak';
+                
+                // Set image
+                if (artikel.gambar_utama) {
+                    this.setImagePreview(artikel.gambar_utama);
+                } else {
+                    this.resetImagePreview();
+                }
+                
+                // Set tags
+                this.tags = artikel.tags ? artikel.tags.split(',').map(tag => tag.trim()) : [];
+                this.renderTags();
+                
+                // Set content in Quill editor
+                if (this.quillEditor && artikel.konten) {
+                    this.quillEditor.root.innerHTML = artikel.konten;
+                }
+                
+                // Update character counters
+                document.getElementById('excerptCounter').textContent = artikel.excerpt ? artikel.excerpt.length : 0;
+                document.getElementById('metaTitleCounter').textContent = artikel.meta_title ? artikel.meta_title.length : 0;
+                document.getElementById('metaDescCounter').textContent = artikel.meta_description ? artikel.meta_description.length : 0;
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async viewArtikel(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showArtikelDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Artikel tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading artikel data:', error);
+                    this.showError('Gagal memuat detail artikel');
+                }
+            }
+            
+            showArtikelDetail(artikel) {
+                const statusText = this.getStatusText(artikel.status_artikel);
+                const kategoriText = this.getKategoriText(artikel.kategori);
+                const featuredText = artikel.featured == 1 ? 'Ya' : 'Tidak';
+                
+                Swal.fire({
+                    title: 'Detail Artikel',
+                    html: `
+                        <div class="artikel-detail-modal">
+                            <div class="detail-header">
+                                <h3 class="detail-title">${this.escapeHtml(artikel.judul_artikel)}</h3>
+                                <div class="detail-badges">
+                                    <span class="status-badge ${artikel.status_artikel}">${statusText}</span>
+                                    ${artikel.featured == 1 ? '<span class="featured-badge"><i class="fas fa-star"></i> Featured</span>' : ''}
+                                </div>
+                            </div>
+                            
+                            ${artikel.gambar_utama ? `
+                            <div class="detail-image">
+                                <img src="${artikel.gambar_utama}" alt="${this.escapeHtml(artikel.judul_artikel)}">
+                            </div>
+                            ` : ''}
+                            
+                            <div class="detail-section">
+                                <h4><i class="fas fa-info-circle"></i> Informasi Artikel</h4>
+                                <div class="detail-grid">
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-folder"></i> Kategori</label>
+                                        <div>${kategoriText}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-user"></i> Penulis</label>
+                                        <div>${this.escapeHtml(artikel.penulis)}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-star"></i> Featured</label>
+                                        <div>${featuredText}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-eye"></i> Views</label>
+                                        <div>${artikel.views || 0}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${artikel.excerpt ? `
+                            <div class="detail-section">
+                                <h4><i class="fas fa-align-left"></i> Ringkasan</h4>
+                                <div class="detail-content">${this.escapeHtml(artikel.excerpt)}</div>
+                            </div>
+                            ` : ''}
+                            
+                            ${artikel.tags ? `
+                            <div class="detail-section">
+                                <h4><i class="fas fa-tags"></i> Tags</h4>
+                                <div class="detail-tags">
+                                    ${artikel.tags.split(',').map(tag => 
+                                        `<span class="tag">${this.escapeHtml(tag.trim())}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            <div class="detail-section">
+                                <h4><i class="fas fa-chart-line"></i> Statistik</h4>
+                                <div class="detail-grid">
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-calendar"></i> Tanggal Dibuat</label>
+                                        <div>${this.formatDate(artikel.created_at)}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-calendar-check"></i> Tanggal Publish</label>
+                                        <div>${artikel.tanggal_publish ? this.formatDate(artikel.tanggal_publish) : 'Belum dipublish'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label><i class="fas fa-edit"></i> Terakhir Diupdate</label>
+                                        <div>${this.formatDate(artikel.updated_at)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${artikel.meta_title || artikel.meta_description ? `
+                            <div class="detail-section">
+                                <h4><i class="fas fa-search"></i> SEO Meta</h4>
+                                <div class="detail-grid">
+                                    ${artikel.meta_title ? `
+                                    <div class="detail-item full-width">
+                                        <label>Meta Title</label>
+                                        <div>${this.escapeHtml(artikel.meta_title)}</div>
+                                    </div>
+                                    ` : ''}
+                                    ${artikel.meta_description ? `
+                                    <div class="detail-item full-width">
+                                        <label>Meta Description</label>
+                                        <div>${this.escapeHtml(artikel.meta_description)}</div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    `,
+                    showCloseButton: true,
+                    showConfirmButton: false,
+                    width: 800,
+                    customClass: {
+                        container: 'artikel-detail-swal'
+                    }
+                });
+            }
+            
+            async saveArtikel(status = 'draft', createNew = false) {
+                const form = document.getElementById('artikelForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                // Get content from Quill editor
+                const konten = this.quillEditor.root.innerHTML;
+                if (!konten || konten === '<p><br></p>') {
+                    this.showError('Konten artikel tidak boleh kosong');
+                    return;
+                }
+                
+                const formData = {
+                    judul_artikel: document.getElementById('judulArtikel').value.trim(),
+                    slug: document.getElementById('slug').value.trim(),
+                    konten: konten,
+                    excerpt: document.getElementById('excerpt').value.trim(),
+                    gambar_utama: document.getElementById('gambarUtamaUrl').value,
+                    kategori: document.getElementById('kategori').value,
+                    tags: this.tags.join(','),
+                    penulis: document.getElementById('penulis').value.trim(),
+                    status_artikel: status,
+                    featured: document.getElementById('featured').checked ? 1 : 0,
+                    tanggal_publish: document.getElementById('tanggalPublish').value,
+                    meta_title: document.getElementById('metaTitle').value.trim(),
+                    meta_description: document.getElementById('metaDescription').value.trim()
+                };
+                
+                // Validate required fields
+                if (!formData.judul_artikel) {
+                    this.showError('Judul artikel harus diisi');
+                    return;
+                }
+                
+                if (!formData.slug) {
+                    this.showError('Slug URL harus diisi');
+                    return;
+                }
+                
+                if (!formData.kategori) {
+                    this.showError('Kategori harus dipilih');
+                    return;
+                }
+                
+                try {
+                    const url = this.isEditing 
+                        ? `${this.apiBaseUrl}/artikel.php?action=update&id=${this.editingId}`
+                        : `${this.apiBaseUrl}/artikel.php?action=create`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(this.isEditing ? 'Artikel berhasil diperbarui' : 'Artikel berhasil ditambahkan');
+                        
+                        if (createNew) {
+                            // Reset form for new artikel
+                            form.reset();
+                            this.quillEditor.setText('');
+                            this.tags = [];
+                            this.renderTags();
+                            this.resetImagePreview();
+                            this.isEditing = false;
+                            this.editingId = null;
+                            
+                            // Update modal title
+                            document.getElementById('modalTitle').textContent = 'Tulis Artikel Baru';
+                        } else {
+                            this.closeModal();
+                        }
+                        
+                        this.loadArtikelData();
+                        this.loadArtikelStats();
+                        this.logActivity(
+                            this.isEditing ? 'update' : 'create',
+                            'Artikel',
+                            this.isEditing ? `Update artikel: ${formData.judul_artikel}` : `Tambah artikel baru: ${formData.judul_artikel}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menyimpan artikel');
+                    }
+                } catch (error) {
+                    console.error('Error saving artikel:', error);
+                    this.showError(error.message || 'Gagal menyimpan artikel');
+                }
+            }
+            
+            async deleteArtikel(id) {
+                Swal.fire({
+                    title: 'Hapus Artikel?',
+                    text: "Artikel yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=delete&id=${id}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess('Artikel berhasil dihapus');
+                                this.loadArtikelData();
+                                this.loadArtikelStats();
+                                this.logActivity(
+                                    'delete',
+                                    'Artikel',
+                                    `Hapus artikel ID: ${id}`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus artikel');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting artikel:', error);
+                            this.showError(error.message || 'Gagal menghapus artikel');
+                        }
+                    }
+                });
+            }
+            
+            async bulkDelete() {
+                if (this.selectedArtikels.size === 0) return;
+                
+                Swal.fire({
+                    title: `Hapus ${this.selectedArtikels.size} Artikel?`,
+                    text: "Artikel yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus Semua!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=bulk_delete`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    ids: Array.from(this.selectedArtikels)
+                                })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess(`${this.selectedArtikels.size} artikel berhasil dihapus`);
+                                this.cancelSelection();
+                                this.loadArtikelData();
+                                this.loadArtikelStats();
+                                this.logActivity(
+                                    'delete',
+                                    'Artikel',
+                                    `Hapus ${this.selectedArtikels.size} artikel secara massal`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus artikel');
+                            }
+                        } catch (error) {
+                            console.error('Error bulk deleting:', error);
+                            this.showError(error.message || 'Gagal menghapus artikel');
+                        }
+                    }
+                });
+            }
+            
+            async bulkEditStatus() {
+                if (this.selectedArtikels.size === 0) return;
+                
+                const { value: status } = await Swal.fire({
+                    title: 'Ubah Status Artikel',
+                    input: 'select',
+                    inputOptions: {
+                        'draft': 'Draft',
+                        'publish': 'Publish',
+                        'featured': 'Featured',
+                        'arsip': 'Arsip'
+                    },
+                    inputPlaceholder: 'Pilih status baru',
+                    showCancelButton: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Harus memilih status!';
+                        }
+                    }
+                });
+                
+                if (status) {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=bulk_update_status`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                ids: Array.from(this.selectedArtikels),
+                                status_artikel: status
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            const statusText = this.getStatusText(status);
+                            this.showSuccess(`Status ${this.selectedArtikels.size} artikel berhasil diubah ke ${statusText}`);
+                            this.cancelSelection();
+                            this.loadArtikelData();
+                            this.loadArtikelStats();
+                            this.logActivity(
+                                'update',
+                                'Artikel',
+                                `Update status ${this.selectedArtikels.size} artikel ke: ${statusText}`
+                            );
+                        } else {
+                            throw new Error(data.message || 'Gagal mengubah status');
+                        }
+                    } catch (error) {
+                        console.error('Error bulk updating status:', error);
+                        this.showError(error.message || 'Gagal mengubah status artikel');
+                    }
+                }
+            }
+            
+            async bulkToggleFeatured() {
+                if (this.selectedArtikels.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/artikel.php?action=bulk_toggle_featured`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedArtikels)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`Status featured ${this.selectedArtikels.size} artikel berhasil diubah`);
+                        this.cancelSelection();
+                        this.loadArtikelData();
+                        this.loadArtikelStats();
+                        this.logActivity(
+                            'update',
+                            'Artikel',
+                            `Toggle featured ${this.selectedArtikels.size} artikel`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal mengubah status featured');
+                    }
+                } catch (error) {
+                    console.error('Error bulk toggling featured:', error);
+                    this.showError(error.message || 'Gagal mengubah status featured artikel');
+                }
+            }
+            
+            toggleArtikelSelection(e, artikelId) {
+                if (e.target.checked) {
+                    this.selectedArtikels.add(artikelId);
+                } else {
+                    this.selectedArtikels.delete(artikelId);
+                }
+                
+                // Update selection style
+                if (this.currentView === 'grid') {
+                    const card = e.target.closest('.artikel-card');
+                    if (card) {
+                        card.classList.toggle('selected', e.target.checked);
+                    }
+                } else {
+                    const row = e.target.closest('tr');
+                    if (row) {
+                        row.classList.toggle('selected', e.target.checked);
+                    }
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            toggleSelectAll(e) {
+                const isChecked = e.target.checked;
+                const checkboxes = document.querySelectorAll('.artikel-checkbox');
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const artikelId = parseInt(checkbox.dataset.id);
+                    
+                    if (isChecked) {
+                        this.selectedArtikels.add(artikelId);
+                    } else {
+                        this.selectedArtikels.delete(artikelId);
+                    }
+                    
+                    // Update selection style
+                    if (this.currentView === 'grid') {
+                        const card = checkbox.closest('.artikel-card');
+                        if (card) {
+                            card.classList.toggle('selected', isChecked);
+                        }
+                    } else {
+                        const row = checkbox.closest('tr');
+                        if (row) {
+                            row.classList.toggle('selected', isChecked);
+                        }
+                    }
+                });
+                
+                this.updateBulkActions();
+            }
+            
+            cancelSelection() {
+                this.selectedArtikels.clear();
+                const checkboxes = document.querySelectorAll('.artikel-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                    
+                    // Update selection style
+                    if (this.currentView === 'grid') {
+                        const card = checkbox.closest('.artikel-card');
+                        if (card) card.classList.remove('selected');
+                    } else {
+                        const row = checkbox.closest('tr');
+                        if (row) row.classList.remove('selected');
+                    }
+                });
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            updateBulkActions() {
+                const bulkActions = document.getElementById('bulkActions');
+                const bulkEditBtn = document.getElementById('bulkEditBtn');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                const selectedCount = document.getElementById('selectedCount');
+                
+                if (bulkActions && bulkEditBtn && bulkDeleteBtn && selectedCount) {
+                    if (this.selectedArtikels.size > 0) {
+                        bulkActions.style.display = 'flex';
+                        bulkEditBtn.style.display = 'inline-flex';
+                        bulkDeleteBtn.style.display = 'inline-flex';
+                        selectedCount.textContent = this.selectedArtikels.size;
+                    } else {
+                        bulkActions.style.display = 'none';
+                        bulkEditBtn.style.display = 'none';
+                        bulkDeleteBtn.style.display = 'none';
+                    }
+                }
+            }
+            
+            updateSelectAllCheckboxes() {
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const checkboxes = document.querySelectorAll('.artikel-checkbox:checked');
+                
+                const allChecked = checkboxes.length === document.querySelectorAll('.artikel-checkbox').length;
+                const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.artikel-checkbox').length;
+                
+                if (selectAllHeader) {
+                    selectAllHeader.checked = allChecked;
+                    selectAllHeader.indeterminate = indeterminate;
+                }
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = indeterminate;
+                }
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadArtikelData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    search: '',
+                    status: '',
+                    kategori: '',
+                    featured: '',
+                    dateFrom: '',
+                    dateTo: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('filterSearch').value = '';
+                document.getElementById('filterStatus').value = '';
+                document.getElementById('filterKategori').value = '';
+                document.getElementById('filterFeatured').value = '';
+                document.getElementById('filterDateFrom').value = '';
+                document.getElementById('filterDateTo').value = '';
+                
+                this.currentPage = 1;
+                this.loadArtikelData();
+            }
+            
+            filterByStatus(status) {
+                // Update active stat card
+                const statCards = document.querySelectorAll('.stat-card-artikel');
+                statCards.forEach(card => {
+                    card.classList.remove('active');
+                    if (card.getAttribute('data-status') === status) {
+                        card.classList.add('active');
+                    }
+                });
+                
+                // Apply filter
+                this.filters.status = status === 'all' ? '' : status;
+                this.currentPage = 1;
+                this.loadArtikelData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua data';
+                
+                if (this.filters.search || this.filters.status || this.filters.kategori || this.filters.featured || this.filters.dateFrom || this.filters.dateTo) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} data dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/artikel.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `artikel_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                    this.logActivity('export', 'Artikel', `Export data artikel ke ${format.toUpperCase()}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            generateSlug(title) {
+                if (!title) return;
+                
+                const slug = title
+                    .toLowerCase()
+                    .replace(/[^\w\s-]/g, '') // Remove special characters
+                    .replace(/[\s_-]+/g, '-') // Replace spaces and underscores with hyphen
+                    .replace(/^-+|-+$/g, ''); // Remove leading/trailing hyphens
+                
+                document.getElementById('slug').value = slug;
+            }
+            
+            handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                // Validate file type
+                if (!file.type.match('image.*')) {
+                    this.showError('File harus berupa gambar');
+                    return;
+                }
+                
+                // Validate file size (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    this.showError('Ukuran gambar maksimal 5MB');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    this.setImagePreview(event.target.result);
+                    document.getElementById('gambarUtamaUrl').value = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            setImagePreview(src) {
+                const imagePreview = document.getElementById('imagePreview');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                
+                imagePreview.innerHTML = `<img src="${src}" alt="Preview">`;
+                removeImageBtn.style.display = 'inline-flex';
+            }
+            
+            resetImagePreview() {
+                const imagePreview = document.getElementById('imagePreview');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                const gambarUtamaUrl = document.getElementById('gambarUtamaUrl');
+                
+                imagePreview.innerHTML = `
+                    <i class="fas fa-image"></i>
+                    <p>Belum ada gambar</p>
+                `;
+                removeImageBtn.style.display = 'none';
+                gambarUtamaUrl.value = '';
+            }
+            
+            removeImage() {
+                this.resetImagePreview();
+                document.getElementById('gambarUtama').value = '';
+            }
+            
+            addTag(tag) {
+                if (!tag) return;
+                
+                // Check if tag already exists
+                if (this.tags.includes(tag)) return;
+                
+                // Add tag
+                this.tags.push(tag);
+                this.renderTags();
+            }
+            
+            removeTag(index) {
+                this.tags.splice(index, 1);
+                this.renderTags();
+            }
+            
+            renderTags() {
+                const tagsList = document.getElementById('tagsList');
+                if (!tagsList) return;
+                
+                tagsList.innerHTML = '';
+                
+                this.tags.forEach((tag, index) => {
+                    const tagElement = document.createElement('div');
+                    tagElement.className = 'tag';
+                    tagElement.innerHTML = `
+                        ${this.escapeHtml(tag)}
+                        <button type="button" class="tag-remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    
+                    const removeBtn = tagElement.querySelector('.tag-remove');
+                    removeBtn.addEventListener('click', () => this.removeTag(index));
+                    
+                    tagsList.appendChild(tagElement);
+                });
+                
+                // Update hidden field
+                document.getElementById('tags').value = this.tags.join(',');
+            }
+            
+            closeModal() {
+                const modal = document.getElementById('artikelModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const form = document.getElementById('artikelForm');
+                if (form) form.reset();
+            }
+            
+            setupAutoRefresh() {
+                // Auto refresh every 2 minutes if tab is active
+                setInterval(() => {
+                    if (!document.hidden) {
+                        this.loadArtikelStats();
+                    }
+                }, 120000);
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            async logActivity(type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'log',
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Error logging activity:', error);
+                }
+            }
+            
+            // Utility methods
+            getStatusText(status) {
+                const statusMap = {
+                    'draft': 'Draft',
+                    'publish': 'Published',
+                    'featured': 'Featured',
+                    'arsip': 'Arsip'
+                };
+                return statusMap[status] || status;
+            }
+            
+            getKategoriText(kategori) {
+                const kategoriMap = {
+                    'tips_panduan': 'Tips & Panduan',
+                    'desain_inspirasi': 'Desain & Inspirasi',
+                    'perawatan_maintenance': 'Perawatan & Maintenance',
+                    'material_finishing': 'Material & Finishing',
+                    'tren_terbaru': 'Tren Terbaru',
+                    'case_study': 'Case Study'
+                };
+                return kategoriMap[kategori] || kategori;
+            }
+            
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            
+            truncateText(text, maxLength) {
+                if (!text) return '';
+                if (text.length <= maxLength) return this.escapeHtml(text);
+                return this.escapeHtml(text.substring(0, maxLength)) + '...';
+            }
+            
+            stripHtml(html) {
+                const div = document.createElement('div');
+                div.innerHTML = html;
+                return div.textContent || div.innerText || '';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we're on artikel page
+            if (document.querySelector('#gridView')) {
+                window.artikelManager = new ArtikelManager();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Testimoni - Bogorior KitchenSet Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/testimoni.css">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-comment-alt"></i>
+                            Manajemen Testimoni
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola testimoni dari client Bogorior KitchenSet. 
+                            Total: <span id="totalTestimoni">0</span> testimoni
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="addTestimoniBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Testimoni</span>
+                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Testimoni</div>
+                        <div class="stat-card-value" id="totalTestimoniCount">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua waktu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Menunggu Approval</div>
+                        <div class="stat-card-value" id="pendingTestimoni">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>Perlu tindakan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Disetujui</div>
+                        <div class="stat-card-value" id="approvedTestimoni">0</div>
+                        <div class="stat-card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Bulan ini: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Featured</div>
+                        <div class="stat-card-value" id="featuredTestimoni">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-crown"></i>
+                            <span>Featured</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rating Distribution Chart -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Distribusi Rating</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-icon" id="refreshRatingChart" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="ratingChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Testimoni per Status</h3>
+                        <div class="chart-actions">
+                            <select class="form-select" id="statusPeriod">
+                                <option value="month">Bulan Ini</option>
+                                <option value="quarter">Kuartal Ini</option>
+                                <option value="year">Tahun Ini</option>
+                                <option value="all">Semua Waktu</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchTestimoni" 
+                                       placeholder="Cari berdasarkan nama client, testimoni, atau lokasi..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="pending">Menunggu</option>
+                                <option value="approved">Disetujui</option>
+                                <option value="featured">Featured</option>
+                                <option value="arsip">Arsip</option>
+                            </select>
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Rating
+                            </label>
+                            <select class="form-control form-select" id="ratingFilter">
+                                <option value="">Semua Rating</option>
+                                <option value="5">★★★★★ (5)</option>
+                                <option value="4">★★★★☆ (4)</option>
+                                <option value="3">★★★☆☆ (3)</option>
+                                <option value="2">★★☆☆☆ (2)</option>
+                                <option value="1">★☆☆☆☆ (1)</option>
+                            </select>
+                        </div>
+
+                        <!-- Featured -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-crown"></i>
+                                Featured
+                            </label>
+                            <select class="form-control form-select" id="featuredFilter">
+                                <option value="">Semua</option>
+                                <option value="1">Featured</option>
+                                <option value="0">Non-Featured</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Testimoni
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Header Actions -->
+            <div class="page-header-actions">
+                <div class="action-buttons">
+                    <button class="btn btn-outline" id="bulkEditBtn" style="display: none;">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Massal</span>
+                    </button>
+                    <button class="btn btn-outline" id="bulkDeleteBtn" style="display: none;">
+                        <i class="fas fa-trash"></i>
+                        <span>Hapus Massal</span>
+                    </button>
+                </div>
+
+                <div class="view-toggle">
+                    <button class="btn active" id="gridViewBtn">
+                        <i class="fas fa-th-large"></i>
+                        <span>Card View</span>
+                    </button>
+                    <button class="btn" id="tableViewBtn">
+                        <i class="fas fa-list"></i>
+                        <span>List View</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Testimoni Grid View -->
+            <div class="testimoni-grid-view" id="gridView">
+                <div class="testimoni-grid" id="testimoniGrid">
+                    <div class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <p>Memuat testimoni...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimoni Table View -->
+            <div class="table-view" id="tableView" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list"></i>
+                            Daftar Testimoni
+                        </div>
+                        <div class="card-actions">
+                            <div class="checkbox">
+                                <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                            </div>
+                            <button class="btn btn-icon" id="refreshTable" title="Refresh Data">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Bulk Actions -->
+                        <div class="bulk-actions" id="bulkActions" style="display: none;">
+                            <div class="bulk-info">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="selectedCount">0</span> testimoni terpilih
+                            </div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-warning btn-sm" id="bulkStatusBtn">
+                                    <i class="fas fa-edit"></i> Ubah Status
+                                </button>
+                                <button class="btn btn-success btn-sm" id="bulkApproveBtn">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn btn-primary btn-sm" id="bulkFeaturedBtn">
+                                    <i class="fas fa-star"></i> Toggle Featured
+                                </button>
+                                <button class="btn btn-danger btn-sm" id="bulkDeleteTableBtn">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                                <button class="btn btn-light btn-sm" id="cancelSelection">
+                                    <i class="fas fa-times"></i> Batal
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="testimoniTable">
+                                <thead>
+                                    <tr>
+                                        <th width="50">
+                                            <input type="checkbox" id="selectAllHeader">
+                                        </th>
+                                        <th width="80">Foto</th>
+                                        <th>Nama Client</th>
+                                        <th width="120">Rating</th>
+                                        <th width="120">Status</th>
+                                        <th width="100">Featured</th>
+                                        <th width="150">Jenis Project</th>
+                                        <th width="120">Tanggal</th>
+                                        <th width="150" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <tr id="loadingRow">
+                                        <td colspan="9" class="text-center py-5">
+                                            <div class="loading-state">
+                                                <div class="loading-spinner"></div>
+                                                <p>Memuat data testimoni...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="table-pagination">
+                            <div class="pagination-info">
+                                Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                                <span id="totalRecords">0</span> testimoni
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" id="prevPage" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers" class="page-numbers">
+                                    <!-- Page numbers will be inserted here -->
+                                </div>
+                                <button class="page-btn" id="nextPage" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="dashboard-grid">
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <div class="activity-header">
+                        <div>
+                            <h3 class="activity-title">Aktivitas Terbaru</h3>
+                            <p class="activity-subtitle">Aktivitas testimoni terkini</p>
+                        </div>
+                        <button class="btn btn-text" id="refreshActivities">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <div class="loading-activities">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Memuat aktivitas...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3 class="actions-title">Quick Actions</h3>
+                    <div class="actions-grid">
+                        <a href="#" class="action-btn" id="quickAddTestimoni">
+                            <i class="fas fa-plus"></i>
+                            <span class="action-label">Tambah Testimoni</span>
+                        </a>
+                        <a href="pelanggan.html" class="action-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span class="action-label">Tambah Pelanggan</span>
+                        </a>
+                        <a href="project.html" class="action-btn">
+                            <i class="fas fa-project-diagram"></i>
+                            <span class="action-label">Lihat Project</span>
+                        </a>
+                        <a href="#" class="action-btn" id="importTestimoni">
+                            <i class="fas fa-file-import"></i>
+                            <span class="action-label">Import Testimoni</span>
+                        </a>
+                        <a href="#" class="action-btn" id="generateReport">
+                            <i class="fas fa-chart-bar"></i>
+                            <span class="action-label">Generate Laporan</span>
+                        </a>
+                        <a href="pengaturan.html" class="action-btn">
+                            <i class="fas fa-cogs"></i>
+                            <span class="action-label">Pengaturan</span>
+                        </a>
+                    </div>
+
+                    <!-- Progress Overview -->
+                    <div class="progress-overview">
+                        <h4 class="progress-title">Testimoni Overview</h4>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Approval Rate</span>
+                                <span class="progress-value" id="approvalRate">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="approvalBar"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Rata-rata Rating</span>
+                                <span class="progress-value" id="avgRating">0.0</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="ratingBar"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Response Time</span>
+                                <span class="progress-value" id="responseTime">0 hari</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="responseBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Add/Edit Testimoni Modal -->
+    <div class="modal" id="testimoniModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="modalTitle">Tambah Testimoni Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="testimoniForm">
+                    <input type="hidden" id="testimoniId">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nama Client <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="namaClient" required
+                                   placeholder="Masukkan nama client">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Rating <span class="required">*</span>
+                            </label>
+                            <div class="rating-input">
+                                <div class="star-rating">
+                                    <input type="radio" id="star5" name="rating" value="5">
+                                    <label for="star5" title="5 stars">
+                                        <i class="fas fa-star"></i>
+                                    </label>
+                                    <input type="radio" id="star4" name="rating" value="4">
+                                    <label for="star4" title="4 stars">
+                                        <i class="fas fa-star"></i>
+                                    </label>
+                                    <input type="radio" id="star3" name="rating" value="3">
+                                    <label for="star3" title="3 stars">
+                                        <i class="fas fa-star"></i>
+                                    </label>
+                                    <input type="radio" id="star2" name="rating" value="2">
+                                    <label for="star2" title="2 stars">
+                                        <i class="fas fa-star"></i>
+                                    </label>
+                                    <input type="radio" id="star1" name="rating" value="1">
+                                    <label for="star1" title="1 star">
+                                        <i class="fas fa-star"></i>
+                                    </label>
+                                </div>
+                                <div class="rating-value" id="ratingValue">Belum dipilih</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-cube"></i>
+                                Jenis Project
+                            </label>
+                            <select class="form-control form-select" id="jenisProject">
+                                <option value="">Pilih Jenis Project</option>
+                                <option value="Kitchen Set Custom">Kitchen Set Custom</option>
+                                <option value="Kitchen Set Premium">Kitchen Set Premium</option>
+                                <option value="Renovasi Dapur">Renovasi Dapur</option>
+                                <option value="Konsultasi Desain">Konsultasi Desain</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Lokasi
+                            </label>
+                            <input type="text" class="form-control" id="lokasi"
+                                   placeholder="Contoh: Bogor Utara">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-project-diagram"></i>
+                                Project Terkait
+                            </label>
+                            <select class="form-control form-select" id="idProject">
+                                <option value="">Pilih Project (Opsional)</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="statusTestimoni" required>
+                                <option value="pending">Menunggu</option>
+                                <option value="approved">Disetujui</option>
+                                <option value="featured">Featured</option>
+                                <option value="arsip">Arsip</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-crown"></i>
+                                Featured Testimoni
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="featured" name="featured" value="1">
+                                <label for="featured" class="toggle-label"></label>
+                                <span class="toggle-text" id="featuredText">Tidak</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Testimoni
+                            </label>
+                            <input type="date" class="form-control" id="tanggalTestimoni">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-image"></i>
+                                Foto Client
+                            </label>
+                            <div class="image-upload-container">
+                                <div class="image-preview" id="imagePreview">
+                                    <i class="fas fa-user-circle"></i>
+                                    <p>Belum ada foto</p>
+                                </div>
+                                <div class="upload-actions">
+                                    <button type="button" class="btn btn-outline" id="uploadImageBtn">
+                                        <i class="fas fa-upload"></i> Upload Foto
+                                    </button>
+                                    <button type="button" class="btn btn-outline" id="removeImageBtn" style="display: none;">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                                <input type="file" id="fotoClient" name="foto_client" 
+                                       accept="image/*" style="display: none;">
+                                <input type="hidden" id="fotoClientUrl" name="foto_client_url">
+                            </div>
+                            <div class="form-help">Ukuran maksimal 2MB. Format: JPG, PNG, GIF, WebP</div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-comment"></i>
+                                Testimoni <span class="required">*</span>
+                            </label>
+                            <textarea class="form-control" id="testimoniText" 
+                                      rows="5" required
+                                      placeholder="Masukkan testimoni dari client..."
+                                      maxlength="500"></textarea>
+                            <div class="char-counter">
+                                <span id="testimoniCounter">0</span>/500 karakter
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveTestimoni">
+                    <i class="fas fa-save"></i>
+                    Simpan Testimoni
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Testimoni Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    Detail Testimoni
+                </h3>
+                <button class="modal-close" id="closeDetailModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent">
+                    <!-- Detail content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="printDetailBtn">
+                    <i class="fas fa-print"></i>
+                    Print
+                </button>
+                <button class="btn btn-primary" id="editFromDetailBtn">
+                    <i class="fas fa-edit"></i>
+                    Edit Testimoni
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script>
+        // Testimoni Management System
+        class TestimoniManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.selectedTestimoni = new Set();
+                this.filters = {
+                    search: '',
+                    status: '',
+                    rating: '',
+                    featured: '',
+                    dateFrom: '',
+                    dateTo: ''
+                };
+                this.isEditing = false;
+                this.editingId = null;
+                this.charts = {};
+                this.isLoading = false;
+                this.currentView = 'grid'; // grid or table
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ TestimoniManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.loadTestimoniData();
+                this.setupCharts();
+                this.loadDashboardStats();
+                this.loadRecentActivities();
+                this.updateProgressOverview();
+                this.loadProjects();
+                this.setupAutoRefresh();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        // Redirect to login if no user data
+                        window.location.href = 'index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Add Testimoni Button
+                const addTestimoniBtn = document.getElementById('addTestimoniBtn');
+                if (addTestimoniBtn) {
+                    addTestimoniBtn.addEventListener('click', () => this.showAddModal());
+                }
+                
+                // Quick Add Testimoni
+                const quickAddTestimoni = document.getElementById('quickAddTestimoni');
+                if (quickAddTestimoni) {
+                    quickAddTestimoni.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.showAddModal();
+                    });
+                }
+                
+                // Modal Close
+                const closeModal = document.getElementById('closeModal');
+                const cancelModal = document.getElementById('cancelModal');
+                if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+                if (cancelModal) cancelModal.addEventListener('click', () => this.closeModal());
+                
+                // Save Testimoni
+                const saveTestimoni = document.getElementById('saveTestimoni');
+                if (saveTestimoni) {
+                    saveTestimoni.addEventListener('click', () => this.saveTestimoni());
+                }
+                
+                // Search Input
+                const searchTestimoni = document.getElementById('searchTestimoni');
+                if (searchTestimoni) {
+                    let searchTimer;
+                    searchTestimoni.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                            this.currentPage = 1;
+                            this.loadTestimoniData();
+                        }, 500);
+                    });
+                }
+                
+                // Filter Controls
+                const statusFilter = document.getElementById('statusFilter');
+                const ratingFilter = document.getElementById('ratingFilter');
+                const featuredFilter = document.getElementById('featuredFilter');
+                const dateFrom = document.getElementById('dateFrom');
+                const dateTo = document.getElementById('dateTo');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (statusFilter) statusFilter.addEventListener('change', (e) => {
+                    this.filters.status = e.target.value;
+                });
+                if (ratingFilter) ratingFilter.addEventListener('change', (e) => {
+                    this.filters.rating = e.target.value;
+                });
+                if (featuredFilter) featuredFilter.addEventListener('change', (e) => {
+                    this.filters.featured = e.target.value;
+                });
+                if (dateFrom) dateFrom.addEventListener('change', (e) => {
+                    this.filters.dateFrom = e.target.value;
+                });
+                if (dateTo) dateTo.addEventListener('change', (e) => {
+                    this.filters.dateTo = e.target.value;
+                });
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadTestimoniData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Refresh Data
+                const refreshTable = document.getElementById('refreshTable');
+                if (refreshTable) {
+                    refreshTable.addEventListener('click', () => {
+                        this.loadTestimoniData();
+                        this.loadDashboardStats();
+                        this.loadRecentActivities();
+                        this.updateCharts();
+                    });
+                }
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Select All
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+                if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+                
+                // Bulk Actions
+                const cancelSelection = document.getElementById('cancelSelection');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                const bulkEditBtn = document.getElementById('bulkEditBtn');
+                const bulkStatusBtn = document.getElementById('bulkStatusBtn');
+                const bulkApproveBtn = document.getElementById('bulkApproveBtn');
+                const bulkFeaturedBtn = document.getElementById('bulkFeaturedBtn');
+                const bulkDeleteTableBtn = document.getElementById('bulkDeleteTableBtn');
+                
+                if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+                if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+                if (bulkEditBtn) bulkEditBtn.addEventListener('click', () => this.bulkEditStatus());
+                if (bulkStatusBtn) bulkStatusBtn.addEventListener('click', () => this.bulkEditStatus());
+                if (bulkApproveBtn) bulkApproveBtn.addEventListener('click', () => this.bulkApprove());
+                if (bulkFeaturedBtn) bulkFeaturedBtn.addEventListener('click', () => this.bulkToggleFeatured());
+                if (bulkDeleteTableBtn) bulkDeleteTableBtn.addEventListener('click', () => this.bulkDelete());
+                
+                // Export
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // Character Counter
+                const testimoniText = document.getElementById('testimoniText');
+                if (testimoniText) {
+                    testimoniText.addEventListener('input', (e) => {
+                        const testimoniCounter = document.getElementById('testimoniCounter');
+                        if (testimoniCounter) {
+                            testimoniCounter.textContent = e.target.value.length;
+                        }
+                    });
+                }
+                
+                // Chart Period Selector
+                const statusPeriod = document.getElementById('statusPeriod');
+                if (statusPeriod) {
+                    statusPeriod.addEventListener('change', () => this.updateCharts());
+                }
+                
+                // Refresh Source Chart
+                const refreshRatingChart = document.getElementById('refreshRatingChart');
+                if (refreshRatingChart) {
+                    refreshRatingChart.addEventListener('click', () => this.updateCharts());
+                }
+                
+                // Refresh Activities
+                const refreshActivities = document.getElementById('refreshActivities');
+                if (refreshActivities) {
+                    refreshActivities.addEventListener('click', () => this.loadRecentActivities());
+                }
+                
+                // Import/Export Actions
+                const importTestimoni = document.getElementById('importTestimoni');
+                const generateReport = document.getElementById('generateReport');
+                if (importTestimoni) {
+                    importTestimoni.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.showImportModal();
+                    });
+                }
+                if (generateReport) {
+                    generateReport.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.exportReport();
+                    });
+                }
+                
+                // View Toggle
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                if (gridViewBtn) {
+                    gridViewBtn.addEventListener('click', () => this.switchView('grid'));
+                }
+                if (tableViewBtn) {
+                    tableViewBtn.addEventListener('click', () => this.switchView('table'));
+                }
+                
+                // Image Upload
+                const uploadImageBtn = document.getElementById('uploadImageBtn');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                const fotoClient = document.getElementById('fotoClient');
+                
+                if (uploadImageBtn) {
+                    uploadImageBtn.addEventListener('click', () => {
+                        fotoClient.click();
+                    });
+                }
+                
+                if (removeImageBtn) {
+                    removeImageBtn.addEventListener('click', () => {
+                        this.removeImage();
+                    });
+                }
+                
+                if (fotoClient) {
+                    fotoClient.addEventListener('change', (e) => {
+                        this.handleImageUpload(e);
+                    });
+                }
+                
+                // Rating Input
+                const ratingInputs = document.querySelectorAll('input[name="rating"]');
+                ratingInputs.forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        this.updateRatingDisplay(e.target.value);
+                    });
+                });
+                
+                // Featured Toggle
+                const featured = document.getElementById('featured');
+                if (featured) {
+                    featured.addEventListener('change', (e) => {
+                        const featuredText = document.getElementById('featuredText');
+                        if (featuredText) {
+                            featuredText.textContent = e.target.checked ? 'Ya' : 'Tidak';
+                        }
+                    });
+                }
+                
+                // Detail Modal
+                const closeDetailModal = document.getElementById('closeDetailModal');
+                const printDetailBtn = document.getElementById('printDetailBtn');
+                const editFromDetailBtn = document.getElementById('editFromDetailBtn');
+                
+                if (closeDetailModal) {
+                    closeDetailModal.addEventListener('click', () => this.closeDetailModal());
+                }
+                if (printDetailBtn) {
+                    printDetailBtn.addEventListener('click', () => this.printDetail());
+                }
+                if (editFromDetailBtn) {
+                    editFromDetailBtn.addEventListener('click', () => this.editFromDetail());
+                }
+            }
+            
+            async loadTestimoniData() {
+                if (this.isLoading) return;
+                
+                this.isLoading = true;
+                this.showLoadingState();
+                
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        if (this.currentView === 'grid') {
+                            this.renderGrid(data.data);
+                        } else {
+                            this.renderTable(data.data);
+                        }
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading testimoni data:', error);
+                    this.showError('Gagal memuat data testimoni. Silakan refresh halaman.');
+                } finally {
+                    this.isLoading = false;
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderGrid(testimoniData) {
+                const testimoniGrid = document.getElementById('testimoniGrid');
+                if (!testimoniGrid) return;
+                
+                // Clear loading state
+                testimoniGrid.innerHTML = '';
+                
+                if (!testimoniData || testimoniData.length === 0) {
+                    testimoniGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-comment-slash fa-3x mb-3 text-gray-400"></i>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                                Tidak ada data testimoni
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                ${this.filters.search || this.filters.status || this.filters.rating || this.filters.featured
+                                    ? 'Coba ubah filter pencarian' 
+                                    : 'Mulai dengan menambahkan testimoni baru'}
+                            </p>
+                            ${!this.filters.search && !this.filters.status && !this.filters.rating && !this.filters.featured
+                                ? '<button class="btn btn-primary" id="addFirstTestimoni"><i class="fas fa-plus"></i> Tambah Testimoni Pertama</button>' 
+                                : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                        </div>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstTestimoni = document.getElementById('addFirstTestimoni');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstTestimoni) {
+                            addFirstTestimoni.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add cards for each testimoni
+                testimoniData.forEach(testimoni => {
+                    const card = this.createTestimoniCard(testimoni);
+                    testimoniGrid.appendChild(card);
+                });
+            }
+            
+            createTestimoniCard(testimoni) {
+                const card = document.createElement('div');
+                card.className = 'testimoni-card';
+                card.dataset.id = testimoni.id_testimoni;
+                
+                const isSelected = this.selectedTestimoni.has(testimoni.id_testimoni);
+                if (isSelected) card.classList.add('selected');
+                
+                // Format date
+                const formattedDate = this.formatDate(testimoni.tanggal_testimoni);
+                
+                // Generate rating stars
+                const ratingStars = this.generateRatingStars(testimoni.rating);
+                
+                // Get status badge
+                const statusBadge = this.getStatusBadge(testimoni.status_testimoni);
+                
+                // Get featured badge
+                const featuredBadge = testimoni.featured ? '<div class="featured-badge"><i class="fas fa-crown"></i> Featured</div>' : '';
+                
+                // Get image URL
+                const imageUrl = testimoni.foto_client || `https://ui-avatars.com/api/?name=${encodeURIComponent(testimoni.nama_client)}&background=059669&color=fff&size=128`;
+                
+                card.innerHTML = `
+                    ${featuredBadge}
+                    <div class="testimoni-checkbox">
+                        <input type="checkbox" class="testimoni-checkbox-input" 
+                               data-id="${testimoni.id_testimoni}"
+                               ${isSelected ? 'checked' : ''}>
+                    </div>
+                    <div class="testimoni-header">
+                        <div class="testimoni-avatar">
+                            <img src="${imageUrl}" alt="${testimoni.nama_client}">
+                        </div>
+                        <div class="testimoni-info">
+                            <h3 class="testimoni-name">${this.escapeHtml(testimoni.nama_client)}</h3>
+                            <div class="testimoni-meta">
+                                <div class="testimoni-rating">
+                                    ${ratingStars}
+                                    <span class="testimoni-rating-value">${testimoni.rating}</span>
+                                </div>
+                                ${testimoni.lokasi ? `<div class="testimoni-location"><i class="fas fa-map-marker-alt"></i> ${testimoni.lokasi}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimoni-content">
+                        <p class="testimoni-text">${this.escapeHtml(testimoni.testimoni)}</p>
+                    </div>
+                    <div class="testimoni-footer">
+                        <div class="testimoni-details">
+                            ${testimoni.jenis_project ? `<div class="testimoni-type">${testimoni.jenis_project}</div>` : ''}
+                            <div class="testimoni-date">${formattedDate}</div>
+                        </div>
+                        <div class="testimoni-status">${statusBadge}</div>
+                    </div>
+                    <div class="testimoni-actions">
+                        <button class="btn btn-icon btn-sm btn-outline view-testimoni" title="Lihat Detail" data-id="${testimoni.id_testimoni}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm btn-outline edit-testimoni" title="Edit" data-id="${testimoni.id_testimoni}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm btn-outline btn-danger delete-testimoni" title="Hapus" data-id="${testimoni.id_testimoni}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listeners
+                const checkbox = card.querySelector('.testimoni-checkbox-input');
+                const viewBtn = card.querySelector('.view-testimoni');
+                const editBtn = card.querySelector('.edit-testimoni');
+                const deleteBtn = card.querySelector('.delete-testimoni');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleTestimoniSelection(e, testimoni.id_testimoni));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewTestimoni(testimoni.id_testimoni));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editTestimoni(testimoni.id_testimoni));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteTestimoni(testimoni.id_testimoni));
+                }
+                
+                return card;
+            }
+            
+            renderTable(testimoniData) {
+                const tableBody = document.getElementById('tableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!testimoniData || testimoniData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-comment-slash fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                                        Tidak ada data testimoni
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.filters.search || this.filters.status || this.filters.rating || this.filters.featured
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Mulai dengan menambahkan testimoni baru'}
+                                    </p>
+                                    ${!this.filters.search && !this.filters.status && !this.filters.rating && !this.filters.featured
+                                        ? '<button class="btn btn-primary" id="addFirstTestimoni"><i class="fas fa-plus"></i> Tambah Testimoni Pertama</button>' 
+                                        : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstTestimoni = document.getElementById('addFirstTestimoni');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstTestimoni) {
+                            addFirstTestimoni.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each testimoni
+                testimoniData.forEach((testimoni, index) => {
+                    const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+                    const row = this.createTableRow(testimoni, rowNumber);
+                    tableBody.appendChild(row);
+                });
+                
+                // Hide bulk actions if no selections
+                this.updateBulkActions();
+            }
+            
+            createTableRow(testimoni, rowNumber) {
+                const row = document.createElement('tr');
+                row.dataset.id = testimoni.id_testimoni;
+                row.className = this.selectedTestimoni.has(testimoni.id_testimoni) ? 'selected' : '';
+                
+                const isSelected = this.selectedTestimoni.has(testimoni.id_testimoni);
+                
+                // Format date
+                const formattedDate = this.formatDate(testimoni.tanggal_testimoni);
+                
+                // Generate rating stars
+                const ratingStars = this.generateRatingStars(testimoni.rating);
+                
+                // Get status badge
+                const statusBadge = this.getStatusBadge(testimoni.status_testimoni);
+                
+                // Get featured badge
+                const featuredBadge = testimoni.featured ? '<span class="badge badge-warning"><i class="fas fa-crown"></i> Featured</span>' : '<span class="badge">-</span>';
+                
+                // Get image URL
+                const imageUrl = testimoni.foto_client || `https://ui-avatars.com/api/?name=${encodeURIComponent(testimoni.nama_client)}&background=059669&color=fff&size=64`;
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="testimoni-checkbox" 
+                               data-id="${testimoni.id_testimoni}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                    <td>
+                        <img src="${imageUrl}" alt="${testimoni.nama_client}" class="rounded-circle" width="40" height="40">
+                    </td>
+                    <td>
+                        <div class="testimoni-info">
+                            <div class="testimoni-name">${this.escapeHtml(testimoni.nama_client)}</div>
+                            ${testimoni.lokasi ? `<div class="testimoni-detail"><i class="fas fa-map-marker-alt"></i> ${testimoni.lokasi}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="testimoni-rating">
+                            ${ratingStars}
+                            <span class="testimoni-rating-value">${testimoni.rating}</span>
+                        </div>
+                    </td>
+                    <td>${statusBadge}</td>
+                    <td>${featuredBadge}</td>
+                    <td>${testimoni.jenis_project || '-'}</td>
+                    <td>${formattedDate}</td>
+                    <td class="text-center">
+                        <div class="table-actions">
+                            <button class="btn btn-icon btn-sm btn-outline view-testimoni" title="Lihat Detail" data-id="${testimoni.id_testimoni}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline edit-testimoni" title="Edit" data-id="${testimoni.id_testimoni}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline btn-danger delete-testimoni" title="Hapus" data-id="${testimoni.id_testimoni}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Add event listeners
+                const checkbox = row.querySelector('.testimoni-checkbox');
+                const viewBtn = row.querySelector('.view-testimoni');
+                const editBtn = row.querySelector('.edit-testimoni');
+                const deleteBtn = row.querySelector('.delete-testimoni');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleTestimoniSelection(e, testimoni.id_testimoni));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewTestimoni(testimoni.id_testimoni));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editTestimoni(testimoni.id_testimoni));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteTestimoni(testimoni.id_testimoni));
+                }
+                
+                return row;
+            }
+            
+            async loadDashboardStats() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=stats`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                    }
+                } catch (error) {
+                    console.error('Error loading dashboard stats:', error);
+                    this.updateStats(this.getFallbackStats());
+                }
+            }
+            
+            updateStats(stats) {
+                // Total Testimoni
+                const totalTestimoni = document.getElementById('totalTestimoni');
+                const totalTestimoniCount = document.getElementById('totalTestimoniCount');
+                if (totalTestimoni) totalTestimoni.textContent = stats.total_testimoni.toLocaleString();
+                if (totalTestimoniCount) totalTestimoniCount.textContent = stats.total_testimoni.toLocaleString();
+                
+                // Pending Testimoni
+                const pendingTestimoni = document.getElementById('pendingTestimoni');
+                if (pendingTestimoni) pendingTestimoni.textContent = stats.pending_testimoni.toLocaleString();
+                
+                // Approved Testimoni
+                const approvedTestimoni = document.getElementById('approvedTestimoni');
+                if (approvedTestimoni) approvedTestimoni.textContent = stats.approved_testimoni.toLocaleString();
+                
+                // Featured Testimoni
+                const featuredTestimoni = document.getElementById('featuredTestimoni');
+                if (featuredTestimoni) featuredTestimoni.textContent = stats.featured_testimoni.toLocaleString();
+            }
+            
+            getFallbackStats() {
+                return {
+                    total_testimoni: 25,
+                    pending_testimoni: 3,
+                    approved_testimoni: 20,
+                    featured_testimoni: 5
+                };
+            }
+            
+            async loadRecentActivities() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=activities&limit=5`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    this.renderActivities(data.activities || []);
+                } catch (error) {
+                    console.error('Error loading activities:', error);
+                    this.renderActivities([]);
+                }
+            }
+            
+            renderActivities(activities) {
+                const activityList = document.getElementById('activityList');
+                if (!activityList) return;
+                
+                if (!activities || activities.length === 0) {
+                    activityList.innerHTML = `
+                        <div class="activity-empty">
+                            <i class="fas fa-history fa-2x mb-3"></i>
+                            <p>Tidak ada aktivitas terbaru</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                activityList.innerHTML = activities.map(activity => `
+                    <div class="activity-item">
+                        <div class="activity-icon ${activity.tipe_aktivitas}">
+                            <i class="${this.getActivityIcon(activity.tipe_aktivitas)}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-description">
+                                ${activity.deskripsi}
+                            </div>
+                            <div class="activity-meta">
+                                <i class="fas fa-clock"></i> ${activity.time_ago}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            updateProgressOverview() {
+                // Simulated data
+                const approvalRate = Math.floor(Math.random() * 30) + 70;
+                const avgRating = (Math.random() * 1.5 + 3.5).toFixed(1);
+                const responseTime = Math.floor(Math.random() * 3) + 1;
+                
+                // Update rates
+                document.getElementById('approvalRate').textContent = approvalRate + '%';
+                document.getElementById('avgRating').textContent = avgRating;
+                document.getElementById('responseTime').textContent = responseTime + ' hari';
+                
+                // Update progress bars
+                document.getElementById('approvalBar').style.width = approvalRate + '%';
+                document.getElementById('ratingBar').style.width = (avgRating / 5 * 100) + '%';
+                document.getElementById('responseBar').style.width = Math.max(0, 100 - responseTime * 20) + '%';
+            }
+            
+            setupCharts() {
+                this.initializeRatingChart();
+                this.initializeStatusChart();
+                this.updateCharts();
+            }
+            
+            initializeRatingChart() {
+                const ctx = document.getElementById('ratingChart');
+                if (!ctx) return;
+                
+                this.charts.rating = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1 Bintang', '2 Bintang', '3 Bintang', '4 Bintang', '5 Bintang'],
+                        datasets: [{
+                            label: 'Jumlah Testimoni',
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: [
+                                'rgba(239, 68, 68, 0.7)',
+                                'rgba(245, 158, 11, 0.7)',
+                                'rgba(251, 191, 36, 0.7)',
+                                'rgba(34, 197, 94, 0.7)',
+                                'rgba(59, 130, 246, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgb(239, 68, 68)',
+                                'rgb(245, 158, 11)',
+                                'rgb(251, 191, 36)',
+                                'rgb(34, 197, 94)',
+                                'rgb(59, 130, 246)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            initializeStatusChart() {
+                const ctx = document.getElementById('statusChart');
+                if (!ctx) return;
+                
+                this.charts.status = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Menunggu', 'Disetujui', 'Featured', 'Arsip'],
+                        datasets: [{
+                            data: [0, 0, 0, 0],
+                            backgroundColor: [
+                                'rgba(245, 158, 11, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(107, 114, 128, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgb(245, 158, 11)',
+                                'rgb(16, 185, 129)',
+                                'rgb(59, 130, 246)',
+                                'rgb(107, 114, 128)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            async updateCharts() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=chart_data`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateRatingChart(data.rating_data);
+                        this.updateStatusChart(data.status_data);
+                    }
+                } catch (error) {
+                    console.error('Error updating charts:', error);
+                }
+            }
+            
+            updateRatingChart(data) {
+                if (!this.charts.rating) return;
+                
+                // Initialize with all ratings from 1-5
+                const ratingCounts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+                
+                // Fill with actual data
+                data.forEach(item => {
+                    if (item.rating >= 1 && item.rating <= 5) {
+                        ratingCounts[item.rating] = item.count;
+                    }
+                });
+                
+                this.charts.rating.data.datasets[0].data = [
+                    ratingCounts[1], ratingCounts[2], ratingCounts[3], ratingCounts[4], ratingCounts[5]
+                ];
+                this.charts.rating.update('none');
+            }
+            
+            updateStatusChart(data) {
+                if (!this.charts.status) return;
+                
+                // Initialize with all statuses
+                const statusCounts = {
+                    'pending': 0,
+                    'approved': 0,
+                    'featured': 0,
+                    'arsip': 0
+                };
+                
+                // Fill with actual data
+                data.forEach(item => {
+                    if (statusCounts.hasOwnProperty(item.status_testimoni)) {
+                        statusCounts[item.status_testimoni] = item.count;
+                    }
+                });
+                
+                this.charts.status.data.datasets[0].data = [
+                    statusCounts['pending'],
+                    statusCounts['approved'],
+                    statusCounts['featured'],
+                    statusCounts['arsip']
+                ];
+                this.charts.status.update('none');
+            }
+            
+            async loadProjects() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=get_all_simple`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.populateProjectOptions(data.data);
+                    }
+                } catch (error) {
+                    console.error('Error loading projects:', error);
+                }
+            }
+            
+            populateProjectOptions(projects) {
+                const idProject = document.getElementById('idProject');
+                if (!idProject) return;
+                
+                // Clear existing options except the first one
+                while (idProject.options.length > 1) {
+                    idProject.remove(1);
+                }
+                
+                // Add project options
+                projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.id_project;
+                    option.textContent = `${project.kode_project} - ${project.nama_project}`;
+                    idProject.appendChild(option);
+                });
+            }
+            
+            showAddModal() {
+                this.isEditing = false;
+                this.editingId = null;
+                
+                const modal = document.getElementById('testimoniModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const form = document.getElementById('testimoniForm');
+                
+                if (modalTitle) modalTitle.textContent = 'Tambah Testimoni Baru';
+                if (form) form.reset();
+                
+                // Reset character counter
+                const testimoniCounter = document.getElementById('testimoniCounter');
+                if (testimoniCounter) testimoniCounter.textContent = '0';
+                
+                // Reset rating display
+                this.updateRatingDisplay(0);
+                
+                // Reset featured text
+                const featuredText = document.getElementById('featuredText');
+                if (featuredText) featuredText.textContent = 'Tidak';
+                
+                // Reset image preview
+                this.resetImagePreview();
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Focus on first input
+                setTimeout(() => {
+                    const firstInput = document.getElementById('namaClient');
+                    if (firstInput) firstInput.focus();
+                }, 100);
+            }
+            
+            async editTestimoni(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showEditModal(data.data);
+                    } else {
+                        throw new Error(data.message || 'Testimoni tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading testimoni data:', error);
+                    this.showError('Gagal memuat data testimoni');
+                }
+            }
+            
+            showEditModal(testimoni) {
+                this.isEditing = true;
+                this.editingId = testimoni.id_testimoni;
+                
+                const modal = document.getElementById('testimoniModal');
+                const modalTitle = document.getElementById('modalTitle');
+                
+                if (modalTitle) modalTitle.textContent = 'Edit Data Testimoni';
+                
+                // Populate form fields
+                document.getElementById('namaClient').value = testimoni.nama_client || '';
+                document.getElementById('jenisProject').value = testimoni.jenis_project || '';
+                document.getElementById('lokasi').value = testimoni.lokasi || '';
+                document.getElementById('idProject').value = testimoni.id_project || '';
+                document.getElementById('statusTestimoni').value = testimoni.status_testimoni || 'pending';
+                document.getElementById('tanggalTestimoni').value = testimoni.tanggal_testimoni || '';
+                document.getElementById('testimoniText').value = testimoni.testimoni || '';
+                
+                // Set rating
+                if (testimoni.rating) {
+                    const ratingInput = document.querySelector(`input[name="rating"][value="${testimoni.rating}"]`);
+                    if (ratingInput) {
+                        ratingInput.checked = true;
+                        this.updateRatingDisplay(testimoni.rating);
+                    }
+                }
+                
+                // Set featured
+                const featured = document.getElementById('featured');
+                const featuredText = document.getElementById('featuredText');
+                if (featured) {
+                    featured.checked = testimoni.featured == 1;
+                    if (featuredText) featuredText.textContent = testimoni.featured == 1 ? 'Ya' : 'Tidak';
+                }
+                
+                // Update character counter
+                const testimoniCounter = document.getElementById('testimoniCounter');
+                if (testimoniCounter) testimoniCounter.textContent = testimoni.testimoni ? testimoni.testimoni.length : 0;
+                
+                // Set image preview
+                if (testimoni.foto_client) {
+                    this.setImagePreview(testimoni.foto_client);
+                } else {
+                    this.resetImagePreview();
+                }
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async viewTestimoni(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showTestimoniDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Testimoni tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading testimoni data:', error);
+                    this.showError('Gagal memuat detail testimoni');
+                }
+            }
+            
+            showTestimoniDetail(testimoni) {
+                const detailContent = document.getElementById('detailContent');
+                if (!detailContent) return;
+                
+                // Format date
+                const formattedDate = this.formatDate(testimoni.tanggal_testimoni);
+                
+                // Generate rating stars
+                const ratingStars = this.generateRatingStars(testimoni.rating);
+                
+                // Get status badge
+                const statusBadge = this.getStatusBadge(testimoni.status_testimoni);
+                
+                // Get featured badge
+                const featuredBadge = testimoni.featured == 1 ? '<span class="badge badge-warning"><i class="fas fa-crown"></i> Featured</span>' : '<span class="badge">-</span>';
+                
+                // Get image URL
+                const imageUrl = testimoni.foto_client || `https://ui-avatars.com/api/?name=${encodeURIComponent(testimoni.nama_client)}&background=059669&color=fff&size=128`;
+                
+                detailContent.innerHTML = `
+                    <div class="testimoni-detail">
+                        <div class="testimoni-header">
+                            <div class="testimoni-avatar">
+                                <img src="${imageUrl}" alt="${testimoni.nama_client}">
+                            </div>
+                            <div class="testimoni-info">
+                                <h3 class="testimoni-name">${this.escapeHtml(testimoni.nama_client)}</h3>
+                                <div class="testimoni-meta">
+                                    <div class="testimoni-rating">
+                                        ${ratingStars}
+                                        <span class="testimoni-rating-value">${testimoni.rating}</span>
+                                    </div>
+                                    ${testimoni.lokasi ? `<div class="testimoni-location"><i class="fas fa-map-marker-alt"></i> ${testimoni.lokasi}</div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="testimoni-content">
+                            <p class="testimoni-text">${this.escapeHtml(testimoni.testimoni)}</p>
+                        </div>
+                        
+                        <div class="testimoni-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Jenis Project:</span>
+                                <span class="detail-value">${testimoni.jenis_project || '-'}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">${statusBadge}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Featured:</span>
+                                <span class="detail-value">${featuredBadge}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Tanggal:</span>
+                                <span class="detail-value">${formattedDate}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Show modal
+                const detailModal = document.getElementById('detailModal');
+                detailModal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Store current ID for edit button
+                this.currentDetailId = testimoni.id_testimoni;
+            }
+            
+            closeDetailModal() {
+                const detailModal = document.getElementById('detailModal');
+                detailModal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                this.currentDetailId = null;
+            }
+            
+            editFromDetail() {
+                if (this.currentDetailId) {
+                    this.closeDetailModal();
+                    this.editTestimoni(this.currentDetailId);
+                }
+            }
+            
+            printDetail() {
+                window.print();
+            }
+            
+            async saveTestimoni() {
+                const form = document.getElementById('testimoniForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                // Get rating value
+                const ratingInput = document.querySelector('input[name="rating"]:checked');
+                if (!ratingInput) {
+                    this.showError('Silakan pilih rating');
+                    return;
+                }
+                
+                const formData = {
+                    nama_client: document.getElementById('namaClient').value.trim(),
+                    rating: parseInt(ratingInput.value),
+                    testimoni: document.getElementById('testimoniText').value.trim(),
+                    jenis_project: document.getElementById('jenisProject').value,
+                    lokasi: document.getElementById('lokasi').value.trim(),
+                    id_project: document.getElementById('idProject').value || null,
+                    status_testimoni: document.getElementById('statusTestimoni').value,
+                    featured: document.getElementById('featured').checked ? 1 : 0,
+                    tanggal_testimoni: document.getElementById('tanggalTestimoni').value,
+                    foto_client: document.getElementById('fotoClientUrl').value
+                };
+                
+                // Validate required fields
+                if (!formData.nama_client || !formData.testimoni) {
+                    this.showError('Nama client dan testimoni harus diisi');
+                    return;
+                }
+                
+                try {
+                    const url = this.isEditing 
+                        ? `${this.apiBaseUrl}/testimoni.php?action=update&id=${this.editingId}`
+                        : `${this.apiBaseUrl}/testimoni.php?action=create`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(this.isEditing ? 'Data testimoni berhasil diperbarui' : 'Testimoni baru berhasil ditambahkan');
+                        this.closeModal();
+                        this.loadTestimoniData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            this.isEditing ? 'update' : 'create',
+                            'Testimoni',
+                            this.isEditing ? `Update data testimoni: ${formData.nama_client}` : `Tambah testimoni baru: ${formData.nama_client}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menyimpan data');
+                    }
+                } catch (error) {
+                    console.error('Error saving testimoni:', error);
+                    this.showError(error.message || 'Gagal menyimpan data testimoni');
+                }
+            }
+            
+            async deleteTestimoni(id) {
+                Swal.fire({
+                    title: 'Hapus Testimoni?',
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=delete&id=${id}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess('Testimoni berhasil dihapus');
+                                this.loadTestimoniData();
+                                this.loadDashboardStats();
+                                this.updateCharts();
+                                this.logActivity(
+                                    'delete',
+                                    'Testimoni',
+                                    `Hapus testimoni ID: ${id}`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus testimoni');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting testimoni:', error);
+                            this.showError(error.message || 'Gagal menghapus testimoni');
+                        }
+                    }
+                });
+            }
+            
+            async bulkDelete() {
+                if (this.selectedTestimoni.size === 0) return;
+                
+                Swal.fire({
+                    title: `Hapus ${this.selectedTestimoni.size} Testimoni?`,
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus Semua!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=bulk_delete`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    ids: Array.from(this.selectedTestimoni)
+                                })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess(`${this.selectedTestimoni.size} testimoni berhasil dihapus`);
+                                this.cancelSelection();
+                                this.loadTestimoniData();
+                                this.loadDashboardStats();
+                                this.updateCharts();
+                                this.logActivity(
+                                    'delete',
+                                    'Testimoni',
+                                    `Hapus ${this.selectedTestimoni.size} testimoni secara massal`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus testimoni');
+                            }
+                        } catch (error) {
+                            console.error('Error bulk deleting:', error);
+                            this.showError(error.message || 'Gagal menghapus testimoni');
+                        }
+                    }
+                });
+            }
+            
+            async bulkEditStatus() {
+                if (this.selectedTestimoni.size === 0) return;
+                
+                const { value: status } = await Swal.fire({
+                    title: 'Ubah Status Testimoni',
+                    input: 'select',
+                    inputOptions: {
+                        'pending': 'Menunggu',
+                        'approved': 'Disetujui',
+                        'featured': 'Featured',
+                        'arsip': 'Arsip'
+                    },
+                    inputPlaceholder: 'Pilih status baru',
+                    showCancelButton: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Harus memilih status!';
+                        }
+                    }
+                });
+                
+                if (status) {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=bulk_update_status`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                ids: Array.from(this.selectedTestimoni),
+                                status_testimoni: status
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            this.showSuccess(`Status ${this.selectedTestimoni.size} testimoni berhasil diubah`);
+                            this.cancelSelection();
+                            this.loadTestimoniData();
+                            this.loadDashboardStats();
+                            this.updateCharts();
+                            this.logActivity(
+                                'update',
+                                'Testimoni',
+                                `Update status ${this.selectedTestimoni.size} testimoni ke: ${this.getStatusText(status)}`
+                            );
+                        } else {
+                            throw new Error(data.message || 'Gagal mengubah status');
+                        }
+                    } catch (error) {
+                        console.error('Error bulk updating status:', error);
+                        this.showError(error.message || 'Gagal mengubah status testimoni');
+                    }
+                }
+            }
+            
+            async bulkApprove() {
+                if (this.selectedTestimoni.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=bulk_update_status`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedTestimoni),
+                            status_testimoni: 'approved'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${this.selectedTestimoni.size} testimoni berhasil disetujui`);
+                        this.cancelSelection();
+                        this.loadTestimoniData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'update',
+                            'Testimoni',
+                            `Approve ${this.selectedTestimoni.size} testimoni`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menyetujui testimoni');
+                    }
+                } catch (error) {
+                    console.error('Error bulk approving:', error);
+                    this.showError(error.message || 'Gagal menyetujui testimoni');
+                }
+            }
+            
+            async bulkToggleFeatured() {
+                if (this.selectedTestimoni.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=bulk_toggle_featured`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedTestimoni)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`Status featured ${this.selectedTestimoni.size} testimoni berhasil diubah`);
+                        this.cancelSelection();
+                        this.loadTestimoniData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'update',
+                            'Testimoni',
+                            `Toggle featured ${this.selectedTestimoni.size} testimoni`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal mengubah status featured');
+                    }
+                } catch (error) {
+                    console.error('Error bulk toggling featured:', error);
+                    this.showError(error.message || 'Gagal mengubah status featured');
+                }
+            }
+            
+            toggleTestimoniSelection(e, testimoniId) {
+                if (e.target.checked) {
+                    this.selectedTestimoni.add(testimoniId);
+                } else {
+                    this.selectedTestimoni.delete(testimoniId);
+                }
+                
+                // Update selection style
+                if (this.currentView === 'grid') {
+                    const card = e.target.closest('.testimoni-card');
+                    if (card) {
+                        card.classList.toggle('selected', e.target.checked);
+                    }
+                } else {
+                    const row = e.target.closest('tr');
+                    if (row) {
+                        row.classList.toggle('selected', e.target.checked);
+                    }
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            toggleSelectAll(e) {
+                const isChecked = e.target.checked;
+                const checkboxes = document.querySelectorAll('.testimoni-checkbox');
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const testimoniId = parseInt(checkbox.dataset.id);
+                    
+                    if (isChecked) {
+                        this.selectedTestimoni.add(testimoniId);
+                    } else {
+                        this.selectedTestimoni.delete(testimoniId);
+                    }
+                    
+                    // Update selection style
+                    if (this.currentView === 'grid') {
+                        const card = checkbox.closest('.testimoni-card');
+                        if (card) {
+                            card.classList.toggle('selected', isChecked);
+                        }
+                    } else {
+                        const row = checkbox.closest('tr');
+                        if (row) {
+                            row.classList.toggle('selected', isChecked);
+                        }
+                    }
+                });
+                
+                this.updateBulkActions();
+            }
+            
+            cancelSelection() {
+                this.selectedTestimoni.clear();
+                const checkboxes = document.querySelectorAll('.testimoni-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                    
+                    // Update selection style
+                    if (this.currentView === 'grid') {
+                        const card = checkbox.closest('.testimoni-card');
+                        if (card) card.classList.remove('selected');
+                    } else {
+                        const row = checkbox.closest('tr');
+                        if (row) row.classList.remove('selected');
+                    }
+                });
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            updateBulkActions() {
+                const bulkActions = document.getElementById('bulkActions');
+                const selectedCount = document.getElementById('selectedCount');
+                const bulkEditBtn = document.getElementById('bulkEditBtn');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                
+                if (bulkActions && selectedCount) {
+                    if (this.selectedTestimoni.size > 0) {
+                        bulkActions.style.display = 'flex';
+                        selectedCount.textContent = this.selectedTestimoni.size;
+                    } else {
+                        bulkActions.style.display = 'none';
+                    }
+                }
+                
+                if (bulkEditBtn) {
+                    bulkEditBtn.style.display = this.selectedTestimoni.size > 0 ? 'inline-flex' : 'none';
+                }
+                
+                if (bulkDeleteBtn) {
+                    bulkDeleteBtn.style.display = this.selectedTestimoni.size > 0 ? 'inline-flex' : 'none';
+                }
+            }
+            
+            updateSelectAllCheckboxes() {
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const checkboxes = document.querySelectorAll('.testimoni-checkbox:checked');
+                
+                const allChecked = checkboxes.length === document.querySelectorAll('.testimoni-checkbox').length;
+                const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.testimoni-checkbox').length;
+                
+                if (selectAllHeader) {
+                    selectAllHeader.checked = allChecked;
+                    selectAllHeader.indeterminate = indeterminate;
+                }
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = indeterminate;
+                }
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadTestimoniData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            switchView(view) {
+                if (view === this.currentView) return;
+                
+                this.currentView = view;
+                
+                const gridView = document.getElementById('gridView');
+                const tableView = document.getElementById('tableView');
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                
+                if (view === 'grid') {
+                    gridView.style.display = 'block';
+                    tableView.style.display = 'none';
+                    gridViewBtn.classList.add('active');
+                    tableViewBtn.classList.remove('active');
+                } else {
+                    gridView.style.display = 'none';
+                    tableView.style.display = 'block';
+                    gridViewBtn.classList.remove('active');
+                    tableViewBtn.classList.add('active');
+                }
+                
+                // Reload data for the new view
+                this.loadTestimoniData();
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    search: '',
+                    status: '',
+                    rating: '',
+                    featured: '',
+                    dateFrom: '',
+                    dateTo: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('searchTestimoni').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('ratingFilter').value = '';
+                document.getElementById('featuredFilter').value = '';
+                document.getElementById('dateFrom').value = '';
+                document.getElementById('dateTo').value = '';
+                
+                this.currentPage = 1;
+                this.loadTestimoniData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua data';
+                
+                if (this.filters.search || this.filters.status || this.filters.rating || this.filters.featured || this.filters.dateFrom || this.filters.dateTo) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} data dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `testimoni_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                    this.logActivity('export', 'Testimoni', `Export data testimoni ke ${format.toUpperCase()}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            async exportReport() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=export_report`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `laporan_testimoni_bogorior_${new Date().toISOString().split('T')[0]}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess('Laporan berhasil diexport');
+                    this.logActivity('export', 'Testimoni', 'Export laporan testimoni PDF');
+                    
+                } catch (error) {
+                    console.error('Error exporting report:', error);
+                    this.showError('Gagal mengexport laporan');
+                }
+            }
+            
+            showImportModal() {
+                Swal.fire({
+                    title: 'Import Data Testimoni',
+                    html: `
+                        <div class="import-modal">
+                            <p>Pilih file Excel/CSV untuk import data testimoni:</p>
+                            <input type="file" id="importFile" class="form-control" accept=".xlsx,.xls,.csv">
+                            <div class="mt-3">
+                                <small class="text-muted">Format file harus sesuai dengan template:</small>
+                                <ul class="text-sm text-muted">
+                                    <li>Kolom: Nama Client, Rating, Testimoni, Jenis Project, Lokasi, Status, Featured, Tanggal</li>
+                                    <li>Rating: 1-5</li>
+                                    <li>Status: pending, approved, featured, arsip</li>
+                                    <li>Featured: 0 atau 1</li>
+                                </ul>
+                            </div>
+                            <a href="#" id="downloadTemplate" class="text-primary text-sm">Download template</a>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Import',
+                    showLoaderOnConfirm: true,
+                    preConfirm: async () => {
+                        const fileInput = document.getElementById('importFile');
+                        const file = fileInput.files[0];
+                        
+                        if (!file) {
+                            Swal.showValidationMessage('Pilih file terlebih dahulu');
+                            return;
+                        }
+                        
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/testimoni.php?action=import`, {
+                                method: 'POST',
+                                body: formData
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (!data.success) {
+                                throw new Error(data.message || 'Import gagal');
+                            }
+                            
+                            return data;
+                        } catch (error) {
+                            Swal.showValidationMessage(error.message);
+                        }
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.showSuccess(`${result.value.imported} data berhasil diimport`);
+                        this.loadTestimoniData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity('import', 'Testimoni', `Import ${result.value.imported} data testimoni`);
+                    }
+                });
+                
+                // Add template download event
+                setTimeout(() => {
+                    const downloadTemplate = document.getElementById('downloadTemplate');
+                    if (downloadTemplate) {
+                        downloadTemplate.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.downloadImportTemplate();
+                        });
+                    }
+                }, 100);
+            }
+            
+            downloadImportTemplate() {
+                const template = `Nama Client,Rating,Testimoni,Jenis Project,Lokasi,Status,Featured,Tanggal
+Budi Santoso,5,"Hasilnya melebihi ekspektasi! Desainnya sesuai banget dengan konsep yang saya inginkan.",Kitchen Set Custom,Bogor Utara,approved,1,2024-01-10
+Sari Dewi,4,"Pelayanan sangat baik, hasilnya memuaskan. Recommended!",Kitchen Set Premium,Cibinong,approved,0,2024-01-05`;
+                
+                const blob = new Blob([template], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'template_import_testimoni.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+            
+            closeModal() {
+                const modal = document.getElementById('testimoniModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const form = document.getElementById('testimoniForm');
+                if (form) form.reset();
+            }
+            
+            handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                // Check file size
+                if (file.size > 2 * 1024 * 1024) {
+                    this.showError('Ukuran file maksimal 2MB');
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.match('image.*')) {
+                    this.showError('File harus berupa gambar');
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Read and display the image
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    this.setImagePreview(event.target.result);
+                    document.getElementById('fotoClientUrl').value = event.target.result;
+                    document.getElementById('removeImageBtn').style.display = 'inline-flex';
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            setImagePreview(src) {
+                const imagePreview = document.getElementById('imagePreview');
+                if (!imagePreview) return;
+                
+                imagePreview.innerHTML = `<img src="${src}" alt="Preview">`;
+            }
+            
+            resetImagePreview() {
+                const imagePreview = document.getElementById('imagePreview');
+                if (!imagePreview) return;
+                
+                imagePreview.innerHTML = `
+                    <i class="fas fa-user-circle"></i>
+                    <p>Belum ada foto</p>
+                `;
+                
+                document.getElementById('fotoClientUrl').value = '';
+                document.getElementById('removeImageBtn').style.display = 'none';
+            }
+            
+            removeImage() {
+                document.getElementById('fotoClient').value = '';
+                this.resetImagePreview();
+            }
+            
+            updateRatingDisplay(rating) {
+                const ratingValue = document.getElementById('ratingValue');
+                if (!ratingValue) return;
+                
+                if (rating === 0) {
+                    ratingValue.textContent = 'Belum dipilih';
+                } else {
+                    const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                    ratingValue.textContent = `${rating} bintang ${stars}`;
+                }
+            }
+            
+            setupAutoRefresh() {
+                // Auto refresh every 2 minutes if tab is active
+                setInterval(() => {
+                    if (!document.hidden) {
+                        this.loadDashboardStats();
+                        this.updateProgressOverview();
+                    }
+                }, 120000);
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshTable');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshTable');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            async logActivity(type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'log',
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Error logging activity:', error);
+                }
+            }
+            
+            // Utility methods
+            getStatusText(status) {
+                const statusMap = {
+                    'pending': 'Menunggu',
+                    'approved': 'Disetujui',
+                    'featured': 'Featured',
+                    'arsip': 'Arsip'
+                };
+                return statusMap[status] || status;
+            }
+            
+            getStatusBadge(status) {
+                const statusMap = {
+                    'pending': '<span class="status-badge pending">Menunggu</span>',
+                    'approved': '<span class="status-badge approved">Disetujui</span>',
+                    'featured': '<span class="status-badge featured">Featured</span>',
+                    'arsip': '<span class="status-badge arsip">Arsip</span>'
+                };
+                return statusMap[status] || status;
+            }
+            
+            getActivityIcon(type) {
+                const iconMap = {
+                    'create': 'fas fa-plus-circle',
+                    'update': 'fas fa-edit',
+                    'delete': 'fas fa-trash',
+                    'export': 'fas fa-download',
+                    'import': 'fas fa-upload',
+                    'login': 'fas fa-sign-in-alt',
+                    'logout': 'fas fa-sign-out-alt'
+                };
+                return iconMap[type] || 'fas fa-history';
+            }
+            
+            generateRatingStars(rating) {
+                let stars = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= rating) {
+                        stars += '<i class="fas fa-star"></i>';
+                    } else {
+                        stars += '<i class="far fa-star"></i>';
+                    }
+                }
+                return stars;
+            }
+            
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            
+            timeAgo(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 0) return 'Hari ini';
+                if (diffDays === 1) return 'Kemarin';
+                if (diffDays < 7) return `${diffDays} hari lalu`;
+                if (diffDays < 30) return `${Math.floor(diffDays / 7)} minggu lalu`;
+                if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
+                return `${Math.floor(diffDays / 365)} tahun lalu`;
+            }
+            
+            truncateText(text, maxLength) {
+                if (!text) return '';
+                if (text.length <= maxLength) return this.escapeHtml(text);
+                return this.escapeHtml(text.substring(0, maxLength)) + '...';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we're on testimoni page
+            if (document.querySelector('#testimoniGrid')) {
+                window.testimoniManager = new TestimoniManager();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pelanggan - Bogorior Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/pelanggan.css">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Components akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-users"></i>
+                            Data Pelanggan
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola seluruh data pelanggan Bogorior KitchenSet. 
+                            Total: <span id="totalPelanggan">0</span> pelanggan
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="addCustomerBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Pelanggan</span>
+                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Pelanggan</div>
+                        <div class="stat-card-value" id="totalCustomers">0</div>
+                        <div class="stat-card-change" id="customerChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Prospek Baru</div>
+                        <div class="stat-card-value" id="newProspects">0</div>
+                        <div class="stat-card-change" id="prospectChange">
+                            <i class="fas fa-inbox"></i>
+                            <span>Hari ini</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Klien Aktif</div>
+                        <div class="stat-card-value" id="activeClients">0</div>
+                        <div class="stat-card-change" id="clientChange">
+                            <i class="fas fa-spinner"></i>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Pertumbuhan</div>
+                        <div class="stat-card-value" id="growthRate">0%</div>
+                        <div class="stat-card-change" id="growthChange">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Bulan ini</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari nama, WhatsApp, email, atau alamat..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="prospek">Prospek</option>
+                                <option value="klien">Klien</option>
+                                <option value="selesai">Selesai</option>
+                            </select>
+                        </div>
+
+                        <!-- Sumber -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-source"></i>
+                                Sumber
+                            </label>
+                            <select class="form-control form-select" id="sourceFilter">
+                                <option value="">Semua Sumber</option>
+                                <option value="website">Website</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="referensi">Referensi</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <!-- Tanggal -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Daftar
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Daftar Pelanggan
+                    </div>
+                    <div class="card-actions">
+                        <div class="checkbox">
+                            <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                            <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                        </div>
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Bulk Actions -->
+                    <div class="bulk-actions" id="bulkActions" style="display: none;">
+                        <div class="bulk-info">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="selectedCount">0</span> data dipilih
+                        </div>
+                        <div class="bulk-buttons">
+                            <button class="btn btn-warning btn-sm" id="bulkEditBtn">
+                                <i class="fas fa-edit"></i> Edit Status
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                            <button class="btn btn-light btn-sm" id="cancelSelection">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="customerTable">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllHeader">
+                                    </th>
+                                    <th width="60">No</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>Kontak</th>
+                                    <th>Email</th>
+                                    <th>Tanggal Daftar</th>
+                                    <th>Status</th>
+                                    <th>Sumber</th>
+                                    <th width="150" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="loadingRow">
+                                    <td colspan="9" class="text-center py-5">
+                                        <div class="loading-state">
+                                            <div class="loading-spinner"></div>
+                                            <p>Memuat data pelanggan...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> data
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Charts -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Distribusi Status Pelanggan</h3>
+                        <div class="chart-actions">
+                            <select class="form-select" id="customerPeriod">
+                                <option value="all">Semua Waktu</option>
+                                <option value="month">Bulan Ini</option>
+                                <option value="year">Tahun Ini</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="customerChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Sumber Pelanggan</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-icon" id="refreshSourceChart" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="dashboard-grid">
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <div class="activity-header">
+                        <div>
+                            <h3 class="activity-title">Aktivitas Terbaru</h3>
+                            <p class="activity-subtitle">Aktivitas pelanggan terkini</p>
+                        </div>
+                        <button class="btn btn-text" id="refreshActivities">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <div class="loading-activities">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Memuat aktivitas...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3 class="actions-title">Quick Actions</h3>
+                    <div class="actions-grid">
+                        <a href="#" class="action-btn" id="quickAddCustomer">
+                            <i class="fas fa-user-plus"></i>
+                            <span class="action-label">Tambah Pelanggan</span>
+                        </a>
+                        <a href="konsultasi.html" class="action-btn">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span class="action-label">Jadwalkan Survey</span>
+                        </a>
+                        <a href="project.html" class="action-btn">
+                            <i class="fas fa-folder-plus"></i>
+                            <span class="action-label">Buat Project</span>
+                        </a>
+                        <a href="#" class="action-btn" id="importCustomers">
+                            <i class="fas fa-file-import"></i>
+                            <span class="action-label">Import Data</span>
+                        </a>
+                        <a href="#" class="action-btn" id="exportReport">
+                            <i class="fas fa-file-export"></i>
+                            <span class="action-label">Export Laporan</span>
+                        </a>
+                        <a href="pengaturan.html" class="action-btn">
+                            <i class="fas fa-cogs"></i>
+                            <span class="action-label">Pengaturan</span>
+                        </a>
+                    </div>
+
+                    <!-- Progress Overview -->
+                    <div class="progress-overview">
+                        <h4 class="progress-title">Progress Overview</h4>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Konversi Prospek</span>
+                                <span class="progress-value" id="conversionRate">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="conversionBar"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Respon Cepat</span>
+                                <span class="progress-value" id="responseRate">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="responseBar"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Kepuasan Pelanggan</span>
+                                <span class="progress-value" id="satisfactionRate">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="satisfactionBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Modal Tambah/Edit Pelanggan -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-user-plus"></i>
+                    <span id="modalTitle">Tambah Pelanggan Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="customerForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nama Lengkap <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="namaLengkap" 
+                                   placeholder="Masukkan nama lengkap" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Nomor WhatsApp <span class="required">*</span>
+                            </label>
+                            <input type="tel" class="form-control" id="whatsapp" 
+                                   placeholder="Contoh: 081234567890" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" class="form-control" id="email" 
+                                   placeholder="Contoh: customer@email.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Alamat
+                            </label>
+                            <textarea class="form-control" id="alamat" 
+                                      placeholder="Masukkan alamat lengkap" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="status" required>
+                                <option value="">Pilih Status</option>
+                                <option value="prospek">Prospek</option>
+                                <option value="klien">Klien</option>
+                                <option value="selesai">Selesai</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-source"></i>
+                                Sumber <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="sumber" required>
+                                <option value="">Pilih Sumber</option>
+                                <option value="website">Website</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="referensi">Referensi</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-comment"></i>
+                                Catatan
+                            </label>
+                            <textarea class="form-control" id="catatan" 
+                                      placeholder="Tambahkan catatan atau informasi tambahan" 
+                                      rows="3"></textarea>
+                            <div class="char-counter">
+                                <span id="charCount">0</span>/500 karakter
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveCustomer">
+                    <i class="fas fa-save"></i>
+                    Simpan Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <!-- Pelanggan Script -->
+    <script>
+    // js/pelanggan.js - PELANGGAN MANAGEMENT SYSTEM v2.0
+class PelangganManager {
+    constructor() {
+        this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+        this.currentPage = 1;
+        this.itemsPerPage = 10;
+        this.totalPages = 0;
+        this.totalRecords = 0;
+        this.selectedCustomers = new Set();
+        this.filters = {
+            search: '',
+            status: '',
+            sumber: '',
+            dateFrom: '',
+            dateTo: ''
+        };
+        this.isEditing = false;
+        this.editingId = null;
+        this.charts = {};
+        this.isLoading = false;
+        this.init();
+    }
+    
+    init() {
+        console.log('✅ PelangganManager initialized');
+        this.loadUserData();
+        this.setupEventListeners();
+        this.loadPelangganData();
+        this.setupCharts();
+        this.loadDashboardStats();
+        this.loadRecentActivities();
+        this.updateProgressOverview();
+        this.setupAutoRefresh();
+    }
+    
+    loadUserData() {
+        try {
+            const userData = localStorage.getItem('admin_user');
+            if (userData) {
+                this.userData = JSON.parse(userData);
+                this.updateUserInfo();
+            } else {
+                // Redirect to login if no user data
+                window.location.href = 'index.html';
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+        }
+    }
+    
+    updateUserInfo() {
+        if (!this.userData) return;
+        
+        const welcomeName = document.getElementById('welcomeName');
+        if (welcomeName) {
+            welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+        }
+    }
+    
+    setupEventListeners() {
+        // Add Customer Button
+        const addCustomerBtn = document.getElementById('addCustomerBtn');
+        if (addCustomerBtn) {
+            addCustomerBtn.addEventListener('click', () => this.showAddModal());
+        }
+        
+        // Quick Add Customer
+        const quickAddCustomer = document.getElementById('quickAddCustomer');
+        if (quickAddCustomer) {
+            quickAddCustomer.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.showAddModal();
+            });
+        }
+        
+        // Modal Close
+        const closeModal = document.getElementById('closeModal');
+        const cancelModal = document.getElementById('cancelModal');
+        if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+        if (cancelModal) cancelModal.addEventListener('click', () => this.closeModal());
+        
+        // Save Customer
+        const saveCustomer = document.getElementById('saveCustomer');
+        if (saveCustomer) {
+            saveCustomer.addEventListener('click', () => this.saveCustomer());
+        }
+        
+        // Search Input
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            let searchTimer;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    this.filters.search = e.target.value;
+                    this.currentPage = 1;
+                    this.loadPelangganData();
+                }, 500);
+            });
+        }
+        
+        // Filter Controls
+        const statusFilter = document.getElementById('statusFilter');
+        const sourceFilter = document.getElementById('sourceFilter');
+        const dateFrom = document.getElementById('dateFrom');
+        const dateTo = document.getElementById('dateTo');
+        const applyFilter = document.getElementById('applyFilter');
+        const resetFilter = document.getElementById('resetFilter');
+        
+        if (statusFilter) statusFilter.addEventListener('change', (e) => {
+            this.filters.status = e.target.value;
+        });
+        if (sourceFilter) sourceFilter.addEventListener('change', (e) => {
+            this.filters.sumber = e.target.value;
+        });
+        if (dateFrom) dateFrom.addEventListener('change', (e) => {
+            this.filters.dateFrom = e.target.value;
+        });
+        if (dateTo) dateTo.addEventListener('change', (e) => {
+            this.filters.dateTo = e.target.value;
+        });
+        if (applyFilter) applyFilter.addEventListener('click', () => {
+            this.currentPage = 1;
+            this.loadPelangganData();
+        });
+        if (resetFilter) resetFilter.addEventListener('click', () => {
+            this.resetFilters();
+        });
+        
+        // Toggle Filter
+        const toggleFilter = document.getElementById('toggleFilter');
+        if (toggleFilter) {
+            toggleFilter.addEventListener('click', () => {
+                const filterBody = document.getElementById('filterBody');
+                const icon = toggleFilter.querySelector('i');
+                if (filterBody) {
+                    filterBody.classList.toggle('show');
+                    icon.classList.toggle('fa-chevron-up');
+                    icon.classList.toggle('fa-chevron-down');
+                }
+            });
+        }
+        
+        // Refresh Data
+        const refreshData = document.getElementById('refreshData');
+        if (refreshData) {
+            refreshData.addEventListener('click', () => {
+                this.loadPelangganData();
+                this.loadDashboardStats();
+                this.loadRecentActivities();
+                this.updateCharts();
+            });
+        }
+        
+        // Pagination
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+        if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+        
+        // Select All
+        const selectAllHeader = document.getElementById('selectAllHeader');
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+        if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+        
+        // Bulk Actions
+        const cancelSelection = document.getElementById('cancelSelection');
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+        const bulkEditBtn = document.getElementById('bulkEditBtn');
+        
+        if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+        if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+        if (bulkEditBtn) bulkEditBtn.addEventListener('click', () => this.bulkEditStatus());
+        
+        // Export
+        const exportDropdown = document.getElementById('exportDropdown');
+        const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+        exportItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const format = e.currentTarget.getAttribute('data-format');
+                this.exportData(format);
+            });
+        });
+        
+        // Character Counter
+        const catatanInput = document.getElementById('catatan');
+        if (catatanInput) {
+            catatanInput.addEventListener('input', (e) => {
+                const charCount = document.getElementById('charCount');
+                if (charCount) {
+                    charCount.textContent = e.target.value.length;
+                }
+            });
+        }
+        
+        // Chart Period Selector
+        const customerPeriod = document.getElementById('customerPeriod');
+        if (customerPeriod) {
+            customerPeriod.addEventListener('change', () => this.updateCharts());
+        }
+        
+        // Refresh Source Chart
+        const refreshSourceChart = document.getElementById('refreshSourceChart');
+        if (refreshSourceChart) {
+            refreshSourceChart.addEventListener('click', () => this.updateCharts());
+        }
+        
+        // Refresh Activities
+        const refreshActivities = document.getElementById('refreshActivities');
+        if (refreshActivities) {
+            refreshActivities.addEventListener('click', () => this.loadRecentActivities());
+        }
+        
+        // Import/Export Actions
+        const importCustomers = document.getElementById('importCustomers');
+        const exportReport = document.getElementById('exportReport');
+        if (importCustomers) {
+            importCustomers.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.showImportModal();
+            });
+        }
+        if (exportReport) {
+            exportReport.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.exportReport();
+            });
+        }
+        
+        // Customer Chart Period
+        const customerPeriodSelect = document.getElementById('customerPeriod');
+        if (customerPeriodSelect) {
+            customerPeriodSelect.addEventListener('change', () => this.updateCustomerChart());
+        }
+    }
+    
+    async loadPelangganData() {
+        if (this.isLoading) return;
+        
+        this.isLoading = true;
+        this.showLoadingState();
+        
+        try {
+            const params = new URLSearchParams({
+                page: this.currentPage,
+                limit: this.itemsPerPage,
+                ...this.filters
+            });
+            
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?${params}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.renderTable(data.data);
+                this.updatePagination(data.pagination);
+                this.updateFilterInfo(data.pagination);
+            } else {
+                throw new Error(data.message || 'Gagal memuat data');
+            }
+            
+        } catch (error) {
+            console.error('Error loading pelanggan data:', error);
+            this.showError('Gagal memuat data pelanggan. Silakan refresh halaman.');
+        } finally {
+            this.isLoading = false;
+            this.hideLoadingState();
+        }
+    }
+    
+    renderTable(pelangganData) {
+        const tableBody = document.getElementById('tableBody');
+        if (!tableBody) return;
+        
+        // Clear loading row
+        tableBody.innerHTML = '';
+        
+        if (!pelangganData || pelangganData.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="text-center py-8">
+                        <div class="empty-state">
+                            <i class="fas fa-users-slash fa-3x mb-3 text-gray-400"></i>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                Tidak ada data pelanggan
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                ${this.filters.search || this.filters.status || this.filters.sumber 
+                                    ? 'Coba ubah filter pencarian' 
+                                    : 'Mulai dengan menambahkan pelanggan baru'}
+                            </p>
+                            ${!this.filters.search && !this.filters.status && !this.filters.sumber 
+                                ? '<button class="btn btn-primary" id="addFirstCustomer"><i class="fas fa-plus"></i> Tambah Pelanggan Pertama</button>' 
+                                : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                        </div>
+                    </td>
+                </tr>
+            `;
+            
+            // Add event listeners for empty state buttons
+            setTimeout(() => {
+                const addFirstCustomer = document.getElementById('addFirstCustomer');
+                const resetFilterView = document.getElementById('resetFilterView');
+                if (addFirstCustomer) {
+                    addFirstCustomer.addEventListener('click', () => this.showAddModal());
+                }
+                if (resetFilterView) {
+                    resetFilterView.addEventListener('click', () => this.resetFilters());
+                }
+            }, 100);
+            return;
+        }
+        
+        // Add rows for each customer
+        pelangganData.forEach((pelanggan, index) => {
+            const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+            const row = this.createTableRow(pelanggan, rowNumber);
+            tableBody.appendChild(row);
+        });
+        
+        // Hide bulk actions if no selections
+        this.updateBulkActions();
+    }
+    
+    createTableRow(pelanggan, rowNumber) {
+        const row = document.createElement('tr');
+        row.dataset.id = pelanggan.id_pelanggan;
+        row.className = this.selectedCustomers.has(pelanggan.id_pelanggan) ? 'selected' : '';
+        
+        const isSelected = this.selectedCustomers.has(pelanggan.id_pelanggan);
+        
+        row.innerHTML = `
+            <td>
+                <input type="checkbox" class="customer-checkbox" 
+                       data-id="${pelanggan.id_pelanggan}"
+                       ${isSelected ? 'checked' : ''}>
+            </td>
+            <td>${rowNumber}</td>
+            <td>
+                <div class="customer-info">
+                    <div class="customer-name">${this.escapeHtml(pelanggan.nama_lengkap)}</div>
+                    ${pelanggan.alamat ? `<div class="customer-detail"><i class="fas fa-map-marker-alt"></i> ${this.truncateText(pelanggan.alamat, 30)}</div>` : ''}
+                </div>
+            </td>
+            <td>
+                <div class="contact-info">
+                    <div class="whatsapp-number">
+                        <i class="fab fa-whatsapp text-success"></i>
+                        ${pelanggan.no_whatsapp}
+                    </div>
+                    ${pelanggan.catatan ? `<div class="contact-note"><i class="fas fa-sticky-note"></i> ${this.truncateText(pelanggan.catatan, 20)}</div>` : ''}
+                </div>
+            </td>
+            <td>${pelanggan.email ? this.escapeHtml(pelanggan.email) : '-'}</td>
+            <td>
+                <div class="date-info">
+                    <div>${this.formatDate(pelanggan.tanggal_daftar)}</div>
+                    <div class="date-diff">${this.timeAgo(pelanggan.tanggal_daftar)}</div>
+                </div>
+            </td>
+            <td>
+                <span class="status-badge ${pelanggan.status_pelanggan}">
+                    ${this.getStatusText(pelanggan.status_pelanggan)}
+                </span>
+            </td>
+            <td>
+                <span class="source-badge ${pelanggan.sumber}">
+                    ${this.getSourceText(pelanggan.sumber)}
+                </span>
+            </td>
+            <td class="text-center">
+                <div class="table-actions">
+                    <button class="btn btn-icon btn-sm btn-outline view-customer" title="Lihat Detail" data-id="${pelanggan.id_pelanggan}">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-icon btn-sm btn-outline edit-customer" title="Edit" data-id="${pelanggan.id_pelanggan}">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-icon btn-sm btn-outline btn-danger delete-customer" title="Hapus" data-id="${pelanggan.id_pelanggan}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        
+        // Add event listeners
+        const checkbox = row.querySelector('.customer-checkbox');
+        const viewBtn = row.querySelector('.view-customer');
+        const editBtn = row.querySelector('.edit-customer');
+        const deleteBtn = row.querySelector('.delete-customer');
+        
+        if (checkbox) {
+            checkbox.addEventListener('change', (e) => this.toggleCustomerSelection(e, pelanggan.id_pelanggan));
+        }
+        if (viewBtn) {
+            viewBtn.addEventListener('click', () => this.viewCustomer(pelanggan.id_pelanggan));
+        }
+        if (editBtn) {
+            editBtn.addEventListener('click', () => this.editCustomer(pelanggan.id_pelanggan));
+        }
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', () => this.deleteCustomer(pelanggan.id_pelanggan));
+        }
+        
+        return row;
+    }
+    
+    async loadDashboardStats() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=stats`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.updateStats(data.stats);
+            }
+        } catch (error) {
+            console.error('Error loading dashboard stats:', error);
+            this.updateStats(this.getFallbackStats());
+        }
+    }
+    
+    updateStats(stats) {
+        // Total Pelanggan
+        const totalPelanggan = document.getElementById('totalPelanggan');
+        const totalCustomers = document.getElementById('totalCustomers');
+        if (totalPelanggan) totalPelanggan.textContent = stats.total_pelanggan.toLocaleString();
+        if (totalCustomers) totalCustomers.textContent = stats.total_pelanggan.toLocaleString();
+        
+        // New Prospects
+        const newProspects = document.getElementById('newProspects');
+        const prospectChange = document.getElementById('prospectChange');
+        if (newProspects) newProspects.textContent = stats.prospek_baru.toLocaleString();
+        if (prospectChange) {
+            const percentChange = stats.prospek_change >= 0 ? '+' : '';
+            prospectChange.innerHTML = `
+                <i class="fas fa-${stats.prospek_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                <span>${percentChange}${stats.prospek_change}%</span>
+            `;
+            prospectChange.className = `stat-card-change ${stats.prospek_change >= 0 ? 'positive' : 'negative'}`;
+        }
+        
+        // Active Clients
+        const activeClients = document.getElementById('activeClients');
+        const clientChange = document.getElementById('clientChange');
+        if (activeClients) activeClients.textContent = stats.klien_aktif.toLocaleString();
+        if (clientChange) {
+            const percentChange = stats.klien_change >= 0 ? '+' : '';
+            clientChange.innerHTML = `
+                <i class="fas fa-${stats.klien_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                <span>${percentChange}${stats.klien_change}%</span>
+            `;
+            clientChange.className = `stat-card-change ${stats.klien_change >= 0 ? 'positive' : 'negative'}`;
+        }
+        
+        // Growth Rate
+        const growthRate = document.getElementById('growthRate');
+        const growthChange = document.getElementById('growthChange');
+        if (growthRate) growthRate.textContent = stats.growth_rate + '%';
+        if (growthChange) {
+            growthChange.innerHTML = `
+                <i class="fas fa-${stats.growth_rate >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                <span>${stats.growth_rate >= 0 ? '+' : ''}${stats.growth_rate}%</span>
+            `;
+            growthChange.className = `stat-card-change ${stats.growth_rate >= 0 ? 'positive' : 'negative'}`;
+        }
+    }
+    
+    getFallbackStats() {
+        return {
+            total_pelanggan: 25,
+            prospek_baru: 3,
+            prospek_change: 12,
+            klien_aktif: 15,
+            klien_change: 8,
+            growth_rate: 15
+        };
+    }
+    
+    async loadRecentActivities() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=activities&limit=5`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            this.renderActivities(data.activities || []);
+        } catch (error) {
+            console.error('Error loading activities:', error);
+            this.renderActivities([]);
+        }
+    }
+    
+    renderActivities(activities) {
+        const activityList = document.getElementById('activityList');
+        if (!activityList) return;
+        
+        if (!activities || activities.length === 0) {
+            activityList.innerHTML = `
+                <div class="activity-empty">
+                    <i class="fas fa-history fa-2x mb-3"></i>
+                    <p>Tidak ada aktivitas terbaru</p>
+                </div>
+            `;
+            return;
+        }
+        
+        activityList.innerHTML = activities.map(activity => `
+            <div class="activity-item">
+                <div class="activity-icon ${activity.tipe_aktivitas}">
+                    <i class="${this.getActivityIcon(activity.tipe_aktivitas)}"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-description">
+                        ${activity.deskripsi}
+                    </div>
+                    <div class="activity-meta">
+                        <i class="fas fa-clock"></i> ${activity.time_ago}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    updateProgressOverview() {
+        // Simulated data
+        const conversionRate = Math.floor(Math.random() * 30) + 10;
+        const responseRate = Math.floor(Math.random() * 40) + 40;
+        const satisfactionRate = Math.floor(Math.random() * 20) + 75;
+        
+        // Update rates
+        document.getElementById('conversionRate').textContent = conversionRate + '%';
+        document.getElementById('responseRate').textContent = responseRate + '%';
+        document.getElementById('satisfactionRate').textContent = satisfactionRate + '%';
+        
+        // Update progress bars
+        document.getElementById('conversionBar').style.width = conversionRate + '%';
+        document.getElementById('responseBar').style.width = responseRate + '%';
+        document.getElementById('satisfactionBar').style.width = satisfactionRate + '%';
+    }
+    
+    setupCharts() {
+        this.initializeCustomerChart();
+        this.initializeSourceChart();
+        this.updateCharts();
+    }
+    
+    initializeCustomerChart() {
+        const ctx = document.getElementById('customerChart');
+        if (!ctx) return;
+        
+        this.charts.customer = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Prospek', 'Klien', 'Selesai'],
+                datasets: [{
+                    data: [0, 0, 0],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(59, 130, 246)',
+                        'rgb(16, 185, 129)',
+                        'rgb(139, 92, 246)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    initializeSourceChart() {
+        const ctx = document.getElementById('sourceChart');
+        if (!ctx) return;
+        
+        this.charts.source = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Jumlah Pelanggan',
+                    data: [],
+                    backgroundColor: 'rgba(5, 150, 105, 0.7)',
+                    borderColor: 'rgb(5, 150, 105)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    async updateCharts() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=chart_data`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.updateCustomerChart(data.customer_data);
+                this.updateSourceChart(data.source_data);
+            }
+        } catch (error) {
+            console.error('Error updating charts:', error);
+        }
+    }
+    
+    updateCustomerChart(data) {
+        if (!this.charts.customer) return;
+        
+        const labels = data.map(item => item.status);
+        const counts = data.map(item => item.count);
+        
+        this.charts.customer.data.labels = labels.map(label => this.getStatusText(label));
+        this.charts.customer.data.datasets[0].data = counts;
+        this.charts.customer.update('none');
+    }
+    
+    updateSourceChart(data) {
+        if (!this.charts.source) return;
+        
+        const labels = data.map(item => item.sumber);
+        const counts = data.map(item => item.count);
+        
+        this.charts.source.data.labels = labels.map(label => this.getSourceText(label));
+        this.charts.source.data.datasets[0].data = counts;
+        this.charts.source.update('none');
+    }
+    
+    showAddModal() {
+        this.isEditing = false;
+        this.editingId = null;
+        
+        const modal = document.getElementById('customerModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const form = document.getElementById('customerForm');
+        
+        if (modalTitle) modalTitle.textContent = 'Tambah Pelanggan Baru';
+        if (form) form.reset();
+        
+        // Reset character counter
+        const charCount = document.getElementById('charCount');
+        if (charCount) charCount.textContent = '0';
+        
+        // Show modal
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+        
+        // Focus on first input
+        setTimeout(() => {
+            const firstInput = document.getElementById('namaLengkap');
+            if (firstInput) firstInput.focus();
+        }, 100);
+    }
+    
+    async editCustomer(id) {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=get_by_id&id=${id}`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                this.showEditModal(data.data);
+            } else {
+                throw new Error(data.message || 'Pelanggan tidak ditemukan');
+            }
+        } catch (error) {
+            console.error('Error loading customer data:', error);
+            this.showError('Gagal memuat data pelanggan');
+        }
+    }
+    
+    showEditModal(customer) {
+        this.isEditing = true;
+        this.editingId = customer.id_pelanggan;
+        
+        const modal = document.getElementById('customerModal');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (modalTitle) modalTitle.textContent = 'Edit Data Pelanggan';
+        
+        // Populate form fields
+        document.getElementById('namaLengkap').value = customer.nama_lengkap || '';
+        document.getElementById('whatsapp').value = customer.no_whatsapp || '';
+        document.getElementById('email').value = customer.email || '';
+        document.getElementById('alamat').value = customer.alamat || '';
+        document.getElementById('status').value = customer.status_pelanggan || '';
+        document.getElementById('sumber').value = customer.sumber || '';
+        document.getElementById('catatan').value = customer.catatan || '';
+        
+        // Update character counter
+        const charCount = document.getElementById('charCount');
+        if (charCount) charCount.textContent = customer.catatan ? customer.catatan.length : 0;
+        
+        // Show modal
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+    }
+    
+    async viewCustomer(id) {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=get_by_id&id=${id}`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                this.showCustomerDetail(data.data);
+            } else {
+                throw new Error(data.message || 'Pelanggan tidak ditemukan');
+            }
+        } catch (error) {
+            console.error('Error loading customer data:', error);
+            this.showError('Gagal memuat detail pelanggan');
+        }
+    }
+    
+    showCustomerDetail(customer) {
+        Swal.fire({
+            title: 'Detail Pelanggan',
+            html: `
+                <div class="customer-detail-modal">
+                    <div class="detail-header">
+                        <h3 class="detail-name">${this.escapeHtml(customer.nama_lengkap)}</h3>
+                        <span class="status-badge ${customer.status_pelanggan}">
+                            ${this.getStatusText(customer.status_pelanggan)}
+                        </span>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> Informasi Kontak</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label><i class="fab fa-whatsapp"></i> WhatsApp</label>
+                                <div>${customer.no_whatsapp}</div>
+                            </div>
+                            <div class="detail-item">
+                                <label><i class="fas fa-envelope"></i> Email</label>
+                                <div>${customer.email || '-'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-map-marker-alt"></i> Alamat</h4>
+                        <div class="detail-content">${customer.alamat || '-'}</div>
+                    </div>
+                    
+                    ${customer.catatan ? `
+                    <div class="detail-section">
+                        <h4><i class="fas fa-sticky-note"></i> Catatan</h4>
+                        <div class="detail-content">${customer.catatan}</div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-chart-line"></i> Statistik</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label><i class="fas fa-calendar"></i> Tanggal Daftar</label>
+                                <div>${this.formatDate(customer.tanggal_daftar)}</div>
+                            </div>
+                            <div class="detail-item">
+                                <label><i class="fas fa-source"></i> Sumber</label>
+                                <div><span class="source-badge ${customer.sumber}">${this.getSourceText(customer.sumber)}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            showCloseButton: true,
+            showConfirmButton: false,
+            width: 600,
+            customClass: {
+                container: 'customer-detail-swal'
+            }
+        });
+    }
+    
+    async saveCustomer() {
+        const form = document.getElementById('customerForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        const formData = {
+            nama_lengkap: document.getElementById('namaLengkap').value.trim(),
+            no_whatsapp: document.getElementById('whatsapp').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            alamat: document.getElementById('alamat').value.trim(),
+            status_pelanggan: document.getElementById('status').value,
+            sumber: document.getElementById('sumber').value,
+            catatan: document.getElementById('catatan').value.trim()
+        };
+        
+        // Validate WhatsApp number
+        const whatsappRegex = /^[0-9]{10,15}$/;
+        if (!whatsappRegex.test(formData.no_whatsapp.replace(/\D/g, ''))) {
+            this.showError('Nomor WhatsApp tidak valid. Contoh: 081234567890');
+            return;
+        }
+        
+        // Validate email if provided
+        if (formData.email && !this.validateEmail(formData.email)) {
+            this.showError('Format email tidak valid');
+            return;
+        }
+        
+        try {
+            const url = this.isEditing 
+                ? `${this.apiBaseUrl}/pelanggan.php?action=update&id=${this.editingId}`
+                : `${this.apiBaseUrl}/pelanggan.php?action=create`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess(this.isEditing ? 'Data pelanggan berhasil diperbarui' : 'Pelanggan baru berhasil ditambahkan');
+                this.closeModal();
+                this.loadPelangganData();
+                this.loadDashboardStats();
+                this.updateCharts();
+                this.logActivity(
+                    this.isEditing ? 'update' : 'create',
+                    'Pelanggan',
+                    this.isEditing ? `Update data pelanggan: ${formData.nama_lengkap}` : `Tambah pelanggan baru: ${formData.nama_lengkap}`
+                );
+            } else {
+                throw new Error(data.message || 'Gagal menyimpan data');
+            }
+        } catch (error) {
+            console.error('Error saving customer:', error);
+            this.showError(error.message || 'Gagal menyimpan data pelanggan');
+        }
+    }
+    
+    async deleteCustomer(id) {
+        Swal.fire({
+            title: 'Hapus Pelanggan?',
+            text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=delete&id=${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess('Pelanggan berhasil dihapus');
+                        this.loadPelangganData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'delete',
+                            'Pelanggan',
+                            `Hapus pelanggan ID: ${id}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menghapus pelanggan');
+                    }
+                } catch (error) {
+                    console.error('Error deleting customer:', error);
+                    this.showError(error.message || 'Gagal menghapus pelanggan');
+                }
+            }
+        });
+    }
+    
+    async bulkDelete() {
+        if (this.selectedCustomers.size === 0) return;
+        
+        Swal.fire({
+            title: `Hapus ${this.selectedCustomers.size} Pelanggan?`,
+            text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus Semua!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=bulk_delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedCustomers)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${this.selectedCustomers.size} pelanggan berhasil dihapus`);
+                        this.cancelSelection();
+                        this.loadPelangganData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'delete',
+                            'Pelanggan',
+                            `Hapus ${this.selectedCustomers.size} pelanggan secara massal`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menghapus pelanggan');
+                    }
+                } catch (error) {
+                    console.error('Error bulk deleting:', error);
+                    this.showError(error.message || 'Gagal menghapus pelanggan');
+                }
+            }
+        });
+    }
+    
+    async bulkEditStatus() {
+        if (this.selectedCustomers.size === 0) return;
+        
+        const { value: status } = await Swal.fire({
+            title: 'Ubah Status Pelanggan',
+            input: 'select',
+            inputOptions: {
+                'prospek': 'Prospek',
+                'klien': 'Klien',
+                'selesai': 'Selesai'
+            },
+            inputPlaceholder: 'Pilih status baru',
+            showCancelButton: true,
+            inputValidator: (value) => {
+                if (!value) {
+                    return 'Harus memilih status!';
+                }
+            }
+        });
+        
+        if (status) {
+            try {
+                const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=bulk_update_status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ids: Array.from(this.selectedCustomers),
+                        status_pelanggan: status
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.showSuccess(`Status ${this.selectedCustomers.size} pelanggan berhasil diubah`);
+                    this.cancelSelection();
+                    this.loadPelangganData();
+                    this.loadDashboardStats();
+                    this.updateCharts();
+                    this.logActivity(
+                        'update',
+                        'Pelanggan',
+                        `Update status ${this.selectedCustomers.size} pelanggan ke: ${this.getStatusText(status)}`
+                    );
+                } else {
+                    throw new Error(data.message || 'Gagal mengubah status');
+                }
+            } catch (error) {
+                console.error('Error bulk updating status:', error);
+                this.showError(error.message || 'Gagal mengubah status pelanggan');
+            }
+        }
+    }
+    
+    toggleCustomerSelection(e, customerId) {
+        if (e.target.checked) {
+            this.selectedCustomers.add(customerId);
+        } else {
+            this.selectedCustomers.delete(customerId);
+        }
+        
+        // Update row selection style
+        const row = e.target.closest('tr');
+        if (row) {
+            row.classList.toggle('selected', e.target.checked);
+        }
+        
+        this.updateBulkActions();
+        this.updateSelectAllCheckboxes();
+    }
+    
+    toggleSelectAll(e) {
+        const isChecked = e.target.checked;
+        const checkboxes = document.querySelectorAll('.customer-checkbox');
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = isChecked;
+            const customerId = parseInt(checkbox.dataset.id);
+            
+            if (isChecked) {
+                this.selectedCustomers.add(customerId);
+            } else {
+                this.selectedCustomers.delete(customerId);
+            }
+            
+            // Update row selection style
+            const row = checkbox.closest('tr');
+            if (row) {
+                row.classList.toggle('selected', isChecked);
+            }
+        });
+        
+        this.updateBulkActions();
+    }
+    
+    cancelSelection() {
+        this.selectedCustomers.clear();
+        const checkboxes = document.querySelectorAll('.customer-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+            const row = checkbox.closest('tr');
+            if (row) row.classList.remove('selected');
+        });
+        
+        this.updateBulkActions();
+        this.updateSelectAllCheckboxes();
+    }
+    
+    updateBulkActions() {
+        const bulkActions = document.getElementById('bulkActions');
+        const selectedCount = document.getElementById('selectedCount');
+        
+        if (bulkActions && selectedCount) {
+            if (this.selectedCustomers.size > 0) {
+                bulkActions.style.display = 'flex';
+                selectedCount.textContent = this.selectedCustomers.size;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+    }
+    
+    updateSelectAllCheckboxes() {
+        const selectAllHeader = document.getElementById('selectAllHeader');
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        const checkboxes = document.querySelectorAll('.customer-checkbox:checked');
+        
+        const allChecked = checkboxes.length === document.querySelectorAll('.customer-checkbox').length;
+        const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.customer-checkbox').length;
+        
+        if (selectAllHeader) {
+            selectAllHeader.checked = allChecked;
+            selectAllHeader.indeterminate = indeterminate;
+        }
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = indeterminate;
+        }
+    }
+    
+    updatePagination(pagination) {
+        this.totalPages = pagination.total_pages;
+        this.totalRecords = pagination.total_records;
+        
+        // Update page info
+        const pageStart = document.getElementById('pageStart');
+        const pageEnd = document.getElementById('pageEnd');
+        const totalRecords = document.getElementById('totalRecords');
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        
+        if (pageStart) pageStart.textContent = pagination.start_item;
+        if (pageEnd) pageEnd.textContent = pagination.end_item;
+        if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+        if (prevPage) prevPage.disabled = this.currentPage === 1;
+        if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+        
+        // Update page numbers
+        this.renderPageNumbers();
+    }
+    
+    renderPageNumbers() {
+        const pageNumbers = document.getElementById('pageNumbers');
+        if (!pageNumbers) return;
+        
+        let pagesHtml = '';
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+        
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+        
+        // Previous ellipsis
+        if (startPage > 1) {
+            pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+            if (startPage > 2) {
+                pagesHtml += `<span class="page-ellipsis">...</span>`;
+            }
+        }
+        
+        // Page numbers
+        for (let i = startPage; i <= endPage; i++) {
+            pagesHtml += `
+                <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                        data-page="${i}">
+                    ${i}
+                </button>
+            `;
+        }
+        
+        // Next ellipsis
+        if (endPage < this.totalPages) {
+            if (endPage < this.totalPages - 1) {
+                pagesHtml += `<span class="page-ellipsis">...</span>`;
+            }
+            pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+        }
+        
+        pageNumbers.innerHTML = pagesHtml;
+        
+        // Add event listeners
+        const pageButtons = pageNumbers.querySelectorAll('.page-number');
+        pageButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const page = parseInt(e.target.dataset.page);
+                this.goToPage(page);
+            });
+        });
+    }
+    
+    prevPage() {
+        if (this.currentPage > 1) {
+            this.goToPage(this.currentPage - 1);
+        }
+    }
+    
+    nextPage() {
+        if (this.currentPage < this.totalPages) {
+            this.goToPage(this.currentPage + 1);
+        }
+    }
+    
+    goToPage(page) {
+        if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+            this.currentPage = page;
+            this.loadPelangganData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+    
+    resetFilters() {
+        this.filters = {
+            search: '',
+            status: '',
+            sumber: '',
+            dateFrom: '',
+            dateTo: ''
+        };
+        
+        // Reset form inputs
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('sourceFilter').value = '';
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        
+        this.currentPage = 1;
+        this.loadPelangganData();
+    }
+    
+    updateFilterInfo(pagination) {
+        const filterResults = document.getElementById('filterResults');
+        if (!filterResults) return;
+        
+        let filterText = 'Menampilkan semua data';
+        
+        if (this.filters.search || this.filters.status || this.filters.sumber || this.filters.dateFrom || this.filters.dateTo) {
+            filterText = `Menampilkan ${pagination.total_records.toLocaleString()} data dengan filter`;
+        }
+        
+        filterResults.textContent = filterText;
+    }
+    
+    async exportData(format) {
+        try {
+            const params = new URLSearchParams({
+                action: 'export',
+                format: format,
+                ...this.filters
+            });
+            
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?${params}`);
+            
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pelanggan_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+            this.logActivity('export', 'Pelanggan', `Export data pelanggan ke ${format.toUpperCase()}`);
+            
+        } catch (error) {
+            console.error('Error exporting data:', error);
+            this.showError('Gagal mengexport data');
+        }
+    }
+    
+    async exportReport() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=export_report`);
+            
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `laporan_pelanggan_bogorior_${new Date().toISOString().split('T')[0]}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            this.showSuccess('Laporan berhasil diexport');
+            this.logActivity('export', 'Pelanggan', 'Export laporan pelanggan PDF');
+            
+        } catch (error) {
+            console.error('Error exporting report:', error);
+            this.showError('Gagal mengexport laporan');
+        }
+    }
+    
+    showImportModal() {
+        Swal.fire({
+            title: 'Import Data Pelanggan',
+            html: `
+                <div class="import-modal">
+                    <p>Pilih file Excel/CSV untuk import data pelanggan:</p>
+                    <input type="file" id="importFile" class="form-control" accept=".xlsx,.xls,.csv">
+                    <div class="mt-3">
+                        <small class="text-muted">Format file harus sesuai dengan template:</small>
+                        <ul class="text-sm text-muted">
+                            <li>Kolom: Nama Lengkap, WhatsApp, Email, Alamat, Status, Sumber, Catatan</li>
+                            <li>Status: prospek, klien, selesai</li>
+                            <li>Sumber: website, instagram, facebook, tiktok, referensi, lainnya</li>
+                        </ul>
+                    </div>
+                    <a href="#" id="downloadTemplate" class="text-primary text-sm">Download template</a>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Import',
+            showLoaderOnConfirm: true,
+            preConfirm: async () => {
+                const fileInput = document.getElementById('importFile');
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    Swal.showValidationMessage('Pilih file terlebih dahulu');
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=import`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!data.success) {
+                        throw new Error(data.message || 'Import gagal');
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    Swal.showValidationMessage(error.message);
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.showSuccess(`${result.value.imported} data berhasil diimport`);
+                this.loadPelangganData();
+                this.loadDashboardStats();
+                this.updateCharts();
+                this.logActivity('import', 'Pelanggan', `Import ${result.value.imported} data pelanggan`);
+            }
+        });
+        
+        // Add template download event
+        setTimeout(() => {
+            const downloadTemplate = document.getElementById('downloadTemplate');
+            if (downloadTemplate) {
+                downloadTemplate.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.downloadImportTemplate();
+                });
+            }
+        }, 100);
+    }
+    
+    downloadImportTemplate() {
+        const template = `Nama Lengkap,WhatsApp,Email,Alamat,Status,Sumber,Catatan
+Budi Santoso,628123456789,budi@email.com,Jl. Contoh No. 123,klien,website,Pelanggan baru
+Sari Dewi,628987654321,sari@email.com,Jl. Test No. 456,prospek,instagram,Baru kontak kemarin`;
+        
+        const blob = new Blob([template], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'template_import_pelanggan.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }
+    
+    closeModal() {
+        const modal = document.getElementById('customerModal');
+        modal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+        const form = document.getElementById('customerForm');
+        if (form) form.reset();
+    }
+    
+    setupAutoRefresh() {
+        // Auto refresh every 2 minutes if tab is active
+        setInterval(() => {
+            if (!document.hidden) {
+                this.loadDashboardStats();
+                this.updateProgressOverview();
+            }
+        }, 120000);
+    }
+    
+    showLoadingState() {
+        const mainContent = document.getElementById('mainContent');
+        if (mainContent) {
+            mainContent.classList.add('loading');
+        }
+        
+        const refreshBtn = document.getElementById('refreshData');
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        }
+    }
+    
+    hideLoadingState() {
+        const mainContent = document.getElementById('mainContent');
+        if (mainContent) {
+            mainContent.classList.remove('loading');
+        }
+        
+        const refreshBtn = document.getElementById('refreshData');
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+        }
+    }
+    
+    showSuccess(message) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }
+    
+    showError(message) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Terjadi Kesalahan',
+            text: message,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc3545'
+        });
+    }
+    
+    async logActivity(type, module, description) {
+        try {
+            await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'log',
+                    tipe_aktivitas: type,
+                    modul: module,
+                    deskripsi: description
+                })
+            });
+        } catch (error) {
+            console.error('Error logging activity:', error);
+        }
+    }
+    
+    // Utility methods
+    getStatusText(status) {
+        const statusMap = {
+            'prospek': 'Prospek',
+            'klien': 'Klien',
+            'selesai': 'Selesai'
+        };
+        return statusMap[status] || status;
+    }
+    
+    getSourceText(source) {
+        const sourceMap = {
+            'website': 'Website',
+            'instagram': 'Instagram',
+            'facebook': 'Facebook',
+            'tiktok': 'TikTok',
+            'referensi': 'Referensi',
+            'lainnya': 'Lainnya'
+        };
+        return sourceMap[source] || source;
+    }
+    
+    getActivityIcon(type) {
+        const iconMap = {
+            'create': 'fas fa-plus-circle',
+            'update': 'fas fa-edit',
+            'delete': 'fas fa-trash',
+            'export': 'fas fa-download',
+            'import': 'fas fa-upload',
+            'login': 'fas fa-sign-in-alt',
+            'logout': 'fas fa-sign-out-alt'
+        };
+        return iconMap[type] || 'fas fa-history';
+    }
+    
+    formatDate(dateString) {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+    }
+    
+    timeAgo(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 0) return 'Hari ini';
+        if (diffDays === 1) return 'Kemarin';
+        if (diffDays < 7) return `${diffDays} hari lalu`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)} minggu lalu`;
+        if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
+        return `${Math.floor(diffDays / 365)} tahun lalu`;
+    }
+    
+    truncateText(text, maxLength) {
+        if (!text) return '';
+        if (text.length <= maxLength) return this.escapeHtml(text);
+        return this.escapeHtml(text.substring(0, maxLength)) + '...';
+    }
+    
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    validateEmail(email) {
+        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        return re.test(email);
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    // Check if we're on pelanggan page
+    if (document.querySelector('#tableBody')) {
+        window.pelangganManager = new PelangganManager();
+    }
+});
+    </script>
+</body>
+</html>

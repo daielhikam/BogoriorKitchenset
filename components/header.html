@@ -1,0 +1,92 @@
+<header class="header" id="header">
+    <div class="header-left">
+        <div class="header-search">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" placeholder="Search...">
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="header-notifications">
+            <button class="notification-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-count" id="notificationCount">3</span>
+            </button>
+            <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                    <h4>Notifications</h4>
+                    <button class="mark-all-read">Mark all as read</button>
+                </div>
+                <div class="notification-list" id="notificationList">
+                    <!-- Notifications akan diisi via JS -->
+                </div>
+                <div class="notification-footer">
+                    <a href="#" class="view-all">View all notifications</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-messages">
+            <button class="message-btn" id="messageBtn">
+                <i class="fas fa-envelope"></i>
+                <span class="message-count" id="messageCount">5</span>
+            </button>
+            <div class="message-dropdown" id="messageDropdown">
+                <div class="message-header">
+                    <h4>Messages</h4>
+                    <button class="mark-all-read">Mark all as read</button>
+                </div>
+                <div class="message-list" id="messageList">
+                    <!-- Messages akan diisi via JS -->
+                </div>
+                <div class="message-footer">
+                    <a href="#" class="view-all">View all messages</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-user">
+            <button class="user-btn" id="userDropdownBtn">
+                <div class="user-avatar-small">
+                    <img src="https://ui-avatars.com/api/?name=User&background=059669&color=fff" 
+                         alt="User" id="headerAvatar">
+                </div>
+                <div class="user-info-small">
+                    <span class="user-name" id="headerUserName">Loading...</span>
+                    <span class="user-role" id="headerUserRole">Admin</span>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+                <div class="dropdown-header">
+                    <div class="dropdown-avatar">
+                        <img src="https://ui-avatars.com/api/?name=User&background=059669&color=fff" 
+                             alt="User" id="dropdownAvatar">
+                    </div>
+                    <div class="dropdown-user-info">
+                        <h4 id="dropdownUserName">Loading...</h4>
+                        <span id="dropdownUserEmail">admin@bogorior.com</span>
+                    </div>
+                </div>
+                <div class="dropdown-menu">
+                    <a href="admin/profile.html" class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+                    <a href="admin/profile.html?tab=settings" class="dropdown-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Account Settings</span>
+                    </a>
+                    <a href="#" class="dropdown-item" id="quickLogout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+    </div>
+</header>

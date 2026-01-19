@@ -1,0 +1,3168 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Project - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/project.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-project-diagram"></i>
+                            Manajemen Project
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola semua project kitchen set dari awal hingga selesai. 
+                            Total: <span id="totalProjectsCount">0</span> project
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="json">
+                                        <i class="fas fa-file-code"></i> JSON
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="addProjectBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Project</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Project</div>
+                        <div class="stat-card-value" id="totalProjects">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua waktu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Selesai</div>
+                        <div class="stat-card-value" id="completedProjects">0</div>
+                        <div class="stat-card-change" id="completedChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Bulan ini: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Sedang Dikerjakan</div>
+                        <div class="stat-card-value" id="activeProjects">0</div>
+                        <div class="stat-card-change" id="activeChange">
+                            <i class="fas fa-spinner"></i>
+                            <span>Dalam proses</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Menunggu Approval</div>
+                        <div class="stat-card-value" id="pendingProjects">0</div>
+                        <div class="stat-card-change" id="pendingChange">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>Perlu tindakan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-secondary">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Budget</div>
+                        <div class="stat-card-value" id="totalBudget">Rp 0</div>
+                        <div class="stat-card-change" id="budgetChange">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>vs Aktual</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Summary -->
+            <div class="progress-summary">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Ringkasan Progress Project
+                        </div>
+                        <div class="card-actions">
+                            <select class="form-select" id="progressPeriod">
+                                <option value="all">Semua Waktu</option>
+                                <option value="month">Bulan Ini</option>
+                                <option value="year">Tahun Ini</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress-grid">
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span class="progress-label">Desain</span>
+                                    <span class="progress-value" id="progressDesain">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill info" id="progressDesainBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span class="progress-label">Produksi</span>
+                                    <span class="progress-value" id="progressProduksi">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill warning" id="progressProduksiBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span class="progress-label">Pemasangan</span>
+                                    <span class="progress-value" id="progressPemasangan">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill primary" id="progressPemasanganBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span class="progress-label">Selesai</span>
+                                    <span class="progress-value" id="progressSelesai">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" id="progressSelesaiBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-up"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchProject" 
+                                       placeholder="Cari berdasarkan kode, nama project, atau nama pelanggan..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status Project
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="desain">Desain</option>
+                                <option value="approval_desain">Approval Desain</option>
+                                <option value="produksi">Produksi</option>
+                                <option value="pemasangan">Pemasangan</option>
+                                <option value="finishing">Finishing</option>
+                                <option value="selesai">Selesai</option>
+                                <option value="garansi">Garansi</option>
+                            </select>
+                        </div>
+
+                        <!-- Type -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-cube"></i>
+                                Jenis Project
+                            </label>
+                            <select class="form-control form-select" id="typeFilter">
+                                <option value="">Semua Jenis</option>
+                                <option value="custom">Custom</option>
+                                <option value="premium">Premium</option>
+                                <option value="renovasi">Renovasi</option>
+                                <option value="interior">Interior</option>
+                                <option value="konsultasi_desain">Konsultasi Desain</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Mulai
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+
+                        <!-- Customer -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Pelanggan
+                            </label>
+                            <select class="form-control form-select" id="customerFilter">
+                                <option value="">Semua Pelanggan</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Budget Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill-wave"></i>
+                                Range Budget
+                            </label>
+                            <div class="budget-range-filter">
+                                <input type="number" class="form-control" id="budgetMin" placeholder="Min">
+                                <span class="budget-separator">-</span>
+                                <input type="number" class="form-control" id="budgetMax" placeholder="Max">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua project</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Daftar Project
+                    </div>
+                    <div class="card-actions">
+                        <div class="checkbox">
+                            <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                            <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                        </div>
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Bulk Actions -->
+                    <div class="bulk-actions" id="bulkActions" style="display: none;">
+                        <div class="bulk-info">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="selectedCount">0</span> project terpilih
+                        </div>
+                        <div class="bulk-buttons">
+                            <button class="btn btn-warning btn-sm" id="bulkEditStatusBtn">
+                                <i class="fas fa-edit"></i> Update Status
+                            </button>
+                            <button class="btn btn-success btn-sm" id="bulkMarkCompleteBtn">
+                                <i class="fas fa-check"></i> Mark Selesai
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                            <button class="btn btn-light btn-sm" id="cancelSelection">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="projectsTable">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllHeader">
+                                    </th>
+                                    <th width="120">Kode Project</th>
+                                    <th>Nama Project</th>
+                                    <th>Pelanggan</th>
+                                    <th width="100">Jenis</th>
+                                    <th width="100">Status</th>
+                                    <th width="100">Budget</th>
+                                    <th width="120">Tanggal Mulai</th>
+                                    <th width="150">Progress</th>
+                                    <th width="180" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTableBody">
+                                <!-- Data akan di-load oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> project
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Charts -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Distribusi Status Project</h3>
+                        <div class="chart-actions">
+                            <select class="form-select" id="projectPeriod">
+                                <option value="all">Semua Waktu</option>
+                                <option value="month">Bulan Ini</option>
+                                <option value="year">Tahun Ini</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="projectChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Revenue vs Budget</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-icon" id="refreshRevenueChart" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Projects -->
+            <div class="recent-projects">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-history"></i>
+                            Project Terbaru
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-text" id="refreshRecentProjects">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="recent-list" id="recentList">
+                            <!-- Data akan di-load oleh JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Add/Edit Project Modal -->
+    <div class="modal" id="projectModal">
+        <div class="modal-content modal-xl">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="modalTitle">Tambah Project Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="projectForm">
+                    <input type="hidden" id="projectId">
+                    
+                    <!-- Project Tabs -->
+                    <div class="project-tabs">
+                        <div class="tabs-header">
+                            <button type="button" class="tab-btn active" data-tab="basic-info">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Informasi Dasar</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="specifications">
+                                <i class="fas fa-cogs"></i>
+                                <span>Spesifikasi</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="budget-schedule">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Budget & Jadwal</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="materials">
+                                <i class="fas fa-box-open"></i>
+                                <span>Material</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="gallery">
+                                <i class="fas fa-images"></i>
+                                <span>Gallery</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Tab Content -->
+                        <div class="tabs-content">
+                            <!-- Basic Information Tab -->
+                            <div class="tab-pane active" id="basic-info">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-file-alt"></i>
+                                            Nama Project <span class="required">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="namaProject" required
+                                               placeholder="Masukkan nama project">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-cube"></i>
+                                            Jenis Project <span class="required">*</span>
+                                        </label>
+                                        <select class="form-control form-select" id="jenisProject" required>
+                                            <option value="">Pilih Jenis Project</option>
+                                            <option value="custom">Custom</option>
+                                            <option value="premium">Premium</option>
+                                            <option value="renovasi">Renovasi</option>
+                                            <option value="interior">Interior</option>
+                                            <option value="konsultasi_desain">Konsultasi Desain</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-user"></i>
+                                            Pelanggan <span class="required">*</span>
+                                        </label>
+                                        <select class="form-control form-select" id="pelangganId" required>
+                                            <option value="">Pilih Pelanggan</option>
+                                            <!-- Options will be loaded dynamically -->
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-comments"></i>
+                                            Konsultasi
+                                        </label>
+                                        <select class="form-control form-select" id="konsultasiId">
+                                            <option value="">Tidak Ada</option>
+                                            <!-- Options will be loaded dynamically -->
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-palette"></i>
+                                            Kategori Desain <span class="required">*</span>
+                                        </label>
+                                        <select class="form-control form-select" id="kategoriDesain" required>
+                                            <option value="">Pilih Kategori Desain</option>
+                                            <option value="minimalist">Minimalist</option>
+                                            <option value="modern">Modern</option>
+                                            <option value="classic">Classic</option>
+                                            <option value="luxury">Luxury</option>
+                                            <option value="contemporary">Contemporary</option>
+                                            <option value="industrial">Industrial</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-tag"></i>
+                                            Status Project <span class="required">*</span>
+                                        </label>
+                                        <select class="form-control form-select" id="statusProject" required>
+                                            <option value="desain">Desain</option>
+                                            <option value="approval_desain">Approval Desain</option>
+                                            <option value="produksi">Produksi</option>
+                                            <option value="pemasangan">Pemasangan</option>
+                                            <option value="finishing">Finishing</option>
+                                            <option value="selesai">Selesai</option>
+                                            <option value="garansi">Garansi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Specifications Tab -->
+                            <div class="tab-pane" id="specifications">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-ruler-combined"></i>
+                                            Luas Area (m²) <span class="required">*</span>
+                                        </label>
+                                        <input type="number" class="form-control" id="luasArea" 
+                                               step="0.01" min="0" required placeholder="0.00">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            Lokasi Project <span class="required">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="lokasiProject" required
+                                               placeholder="Masukkan lokasi project">
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label class="form-label">
+                                            <i class="fas fa-home"></i>
+                                            Alamat Lengkap
+                                        </label>
+                                        <textarea class="form-control" id="alamatLengkap" 
+                                                  rows="3" placeholder="Masukkan alamat lengkap..."></textarea>
+                                        <div class="char-counter">
+                                            <span id="alamatCounter">0</span>/500 karakter
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label class="form-label">
+                                            <i class="fas fa-align-left"></i>
+                                            Deskripsi Project
+                                        </label>
+                                        <textarea class="form-control" id="deskripsiProject" 
+                                                  rows="5" placeholder="Masukkan deskripsi project..."></textarea>
+                                        <div class="char-counter">
+                                            <span id="deskripsiCounter">0</span>/1000 karakter
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Budget & Schedule Tab -->
+                            <div class="tab-pane" id="budget-schedule">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                            Budget Project (Rp) <span class="required">*</span>
+                                        </label>
+                                        <input type="number" class="form-control" id="budgetProject" 
+                                               step="100000" min="0" required placeholder="0">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-money-bill"></i>
+                                            Biaya Aktual (Rp)
+                                        </label>
+                                        <input type="number" class="form-control" id="biayaActual" 
+                                               step="100000" min="0" placeholder="0">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar-alt"></i>
+                                            Durasi Pengerjaan
+                                        </label>
+                                        <input type="text" class="form-control" id="durasiPengerjaan" 
+                                               placeholder="Contoh: 4 minggu">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar-plus"></i>
+                                            Tanggal Mulai
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggalMulai">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar-check"></i>
+                                            Tanggal Selesai
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggalSelesai">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar"></i>
+                                            Tanggal Garansi
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggalGaransi">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Materials Tab -->
+                            <div class="tab-pane" id="materials">
+                                <div class="materials-section">
+                                    <div class="section-header">
+                                        <h4 class="section-title">Material Project</h4>
+                                        <button type="button" class="btn btn-sm btn-primary" id="addMaterialBtn">
+                                            <i class="fas fa-plus"></i> Tambah Material
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="materials-list" id="materialsList">
+                                        <!-- Materials will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Gallery Tab -->
+                            <div class="tab-pane" id="gallery">
+                                <div class="gallery-section">
+                                    <div class="section-header">
+                                        <h4 class="section-title">Gallery Project</h4>
+                                        <div class="gallery-controls">
+                                            <select class="form-select" id="galleryTypeFilter">
+                                                <option value="">Semua Jenis</option>
+                                                <option value="sebelum">Sebelum</option>
+                                                <option value="proses">Proses</option>
+                                                <option value="sesudah">Sesudah</option>
+                                                <option value="detail">Detail</option>
+                                                <option value="desain">Desain</option>
+                                                <option value="material">Material</option>
+                                            </select>
+                                            <button type="button" class="btn btn-sm btn-primary" id="uploadGalleryBtn">
+                                                <i class="fas fa-upload"></i> Upload Foto
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="gallery-grid" id="galleryGrid">
+                                        <!-- Gallery will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveProject">
+                    <i class="fas fa-save"></i>
+                    Simpan Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material Modal -->
+    <div class="modal" id="materialModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-box-open"></i>
+                    <span id="materialModalTitle">Tambah Material</span>
+                </h3>
+                <button class="modal-close" id="closeMaterialModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="materialForm">
+                    <input type="hidden" id="materialId">
+                    <input type="hidden" id="materialProjectId">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Nama Material <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="namaMaterial" required
+                                   placeholder="Contoh: Multipleks 18mm">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Jenis Material <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="jenisMaterial" required>
+                                <option value="">Pilih Jenis Material</option>
+                                <option value="kabinet">Kabinet</option>
+                                <option value="countertop">Countertop</option>
+                                <option value="hardware">Hardware</option>
+                                <option value="finishing">Finishing</option>
+                                <option value="aksesoris">Aksesoris</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Merk
+                            </label>
+                            <input type="text" class="form-control" id="merkMaterial"
+                                   placeholder="Contoh: Jati Lestari">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Jumlah
+                            </label>
+                            <input type="number" class="form-control" id="jumlahMaterial" min="1" value="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Satuan
+                            </label>
+                            <input type="text" class="form-control" id="satuanMaterial"
+                                   placeholder="Contoh: lembar, roll, pcs">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                Spesifikasi
+                            </label>
+                            <textarea class="form-control" id="spesifikasiMaterial" 
+                                      rows="3" placeholder="Detail spesifikasi material..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelMaterialModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveMaterial">
+                    <i class="fas fa-save"></i>
+                    Simpan Material
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div class="modal" id="galleryModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-upload"></i>
+                    Upload Foto Gallery
+                </h3>
+                <button class="modal-close" id="closeGalleryModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="galleryForm">
+                    <div class="image-upload-container">
+                        <div class="image-preview" id="galleryPreview">
+                            <i class="fas fa-image"></i>
+                            <p>Drag & drop atau klik untuk memilih foto</p>
+                        </div>
+                        <input type="file" id="galleryFile" accept="image/*" multiple style="display: none;">
+                    </div>
+                    
+                    <div class="form-grid mt-4">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Jenis Foto <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="jenisFoto" required>
+                                <option value="">Pilih Jenis Foto</option>
+                                <option value="sebelum">Sebelum</option>
+                                <option value="proses">Proses</option>
+                                <option value="sesudah">Sesudah</option>
+                                <option value="detail">Detail</option>
+                                <option value="desain">Desain</option>
+                                <option value="material">Material</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Deskripsi Foto
+                            </label>
+                            <input type="text" class="form-control" id="deskripsiFoto"
+                                   placeholder="Deskripsi singkat foto...">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Set sebagai Thumbnail
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="thumbnail" name="thumbnail" value="1">
+                                <label for="thumbnail" class="toggle-label"></label>
+                                <span class="toggle-text" id="thumbnailText">Tidak</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Urutan
+                            </label>
+                            <input type="number" class="form-control" id="urutanFoto" min="0" value="0">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelGalleryModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveGallery">
+                    <i class="fas fa-upload"></i>
+                    Upload Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Project Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content modal-xl">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Detail Project
+                </h3>
+                <button class="modal-close" id="closeDetailModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent">
+                    <!-- Detail content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="printDetail">
+                    <i class="fas fa-print"></i>
+                    Print
+                </button>
+                <button class="btn btn-primary" id="editDetail">
+                    <i class="fas fa-edit"></i>
+                    Edit Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        // js/project.js - PROJECT MANAGEMENT SYSTEM v2.0
+        class ProjectManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.selectedProjects = new Set();
+                this.filters = {
+                    search: '',
+                    status: '',
+                    type: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    customer: '',
+                    budgetMin: '',
+                    budgetMax: ''
+                };
+                this.isEditing = false;
+                this.editingId = null;
+                this.charts = {};
+                this.isLoading = false;
+                this.materials = [];
+                this.gallery = [];
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ ProjectManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.loadProjectData();
+                this.setupCharts();
+                this.loadDashboardStats();
+                this.loadRecentProjects();
+                this.loadCustomers();
+                this.loadConsultations();
+                this.setupAutoRefresh();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        // Redirect to login if no user data
+                        window.location.href = '../index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Add Project Button
+                const addProjectBtn = document.getElementById('addProjectBtn');
+                if (addProjectBtn) {
+                    addProjectBtn.addEventListener('click', () => this.showAddModal());
+                }
+                
+                // Modal Close
+                const closeModal = document.getElementById('closeModal');
+                const cancelModal = document.getElementById('cancelModal');
+                if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+                if (cancelModal) cancelModal.addEventListener('click', () => this.closeModal());
+                
+                // Save Project
+                const saveProject = document.getElementById('saveProject');
+                if (saveProject) {
+                    saveProject.addEventListener('click', () => this.saveProject());
+                }
+                
+                // Tab switching
+                const tabBtns = document.querySelectorAll('.tab-btn');
+                tabBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const tabId = e.currentTarget.getAttribute('data-tab');
+                        this.switchTab(tabId);
+                    });
+                });
+                
+                // Material Modal
+                const addMaterialBtn = document.getElementById('addMaterialBtn');
+                if (addMaterialBtn) {
+                    addMaterialBtn.addEventListener('click', () => this.showMaterialModal());
+                }
+                
+                const closeMaterialModal = document.getElementById('closeMaterialModal');
+                const cancelMaterialModal = document.getElementById('cancelMaterialModal');
+                const saveMaterial = document.getElementById('saveMaterial');
+                
+                if (closeMaterialModal) closeMaterialModal.addEventListener('click', () => this.closeMaterialModal());
+                if (cancelMaterialModal) cancelMaterialModal.addEventListener('click', () => this.closeMaterialModal());
+                if (saveMaterial) saveMaterial.addEventListener('click', () => this.saveMaterial());
+                
+                // Gallery Modal
+                const uploadGalleryBtn = document.getElementById('uploadGalleryBtn');
+                if (uploadGalleryBtn) {
+                    uploadGalleryBtn.addEventListener('click', () => this.showGalleryModal());
+                }
+                
+                const closeGalleryModal = document.getElementById('closeGalleryModal');
+                const cancelGalleryModal = document.getElementById('cancelGalleryModal');
+                const saveGallery = document.getElementById('saveGallery');
+                
+                if (closeGalleryModal) closeGalleryModal.addEventListener('click', () => this.closeGalleryModal());
+                if (cancelGalleryModal) cancelGalleryModal.addEventListener('click', () => this.closeGalleryModal());
+                if (saveGallery) saveGallery.addEventListener('click', () => this.saveGallery());
+                
+                // Gallery file upload
+                const galleryPreview = document.getElementById('galleryPreview');
+                const galleryFile = document.getElementById('galleryFile');
+                
+                if (galleryPreview) {
+                    galleryPreview.addEventListener('click', () => {
+                        galleryFile.click();
+                    });
+                }
+                
+                if (galleryFile) {
+                    galleryFile.addEventListener('change', (e) => {
+                        this.previewGalleryImages(e.target.files);
+                    });
+                }
+                
+                // Detail Modal
+                const closeDetailModal = document.getElementById('closeDetailModal');
+                const editDetail = document.getElementById('editDetail');
+                const printDetail = document.getElementById('printDetail');
+                
+                if (closeDetailModal) closeDetailModal.addEventListener('click', () => this.closeDetailModal());
+                if (editDetail) editDetail.addEventListener('click', () => this.editFromDetail());
+                if (printDetail) printDetail.addEventListener('click', () => this.printDetail());
+                
+                // Search Input
+                const searchInput = document.getElementById('searchProject');
+                if (searchInput) {
+                    let searchTimer;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                            this.currentPage = 1;
+                            this.loadProjectData();
+                        }, 500);
+                    });
+                }
+                
+                // Filter Controls
+                const statusFilter = document.getElementById('statusFilter');
+                const typeFilter = document.getElementById('typeFilter');
+                const dateFrom = document.getElementById('dateFrom');
+                const dateTo = document.getElementById('dateTo');
+                const customerFilter = document.getElementById('customerFilter');
+                const budgetMin = document.getElementById('budgetMin');
+                const budgetMax = document.getElementById('budgetMax');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (statusFilter) statusFilter.addEventListener('change', (e) => {
+                    this.filters.status = e.target.value;
+                });
+                if (typeFilter) typeFilter.addEventListener('change', (e) => {
+                    this.filters.type = e.target.value;
+                });
+                if (dateFrom) dateFrom.addEventListener('change', (e) => {
+                    this.filters.dateFrom = e.target.value;
+                });
+                if (dateTo) dateTo.addEventListener('change', (e) => {
+                    this.filters.dateTo = e.target.value;
+                });
+                if (customerFilter) customerFilter.addEventListener('change', (e) => {
+                    this.filters.customer = e.target.value;
+                });
+                if (budgetMin) budgetMin.addEventListener('change', (e) => {
+                    this.filters.budgetMin = e.target.value;
+                });
+                if (budgetMax) budgetMax.addEventListener('change', (e) => {
+                    this.filters.budgetMax = e.target.value;
+                });
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadProjectData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Refresh Data
+                const refreshData = document.getElementById('refreshData');
+                if (refreshData) {
+                    refreshData.addEventListener('click', () => {
+                        this.loadProjectData();
+                        this.loadDashboardStats();
+                        this.loadRecentProjects();
+                        this.updateCharts();
+                    });
+                }
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Select All
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+                if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+                
+                // Bulk Actions
+                const cancelSelection = document.getElementById('cancelSelection');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                const bulkEditStatusBtn = document.getElementById('bulkEditStatusBtn');
+                const bulkMarkCompleteBtn = document.getElementById('bulkMarkCompleteBtn');
+                
+                if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+                if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+                if (bulkEditStatusBtn) bulkEditStatusBtn.addEventListener('click', () => this.bulkEditStatus());
+                if (bulkMarkCompleteBtn) bulkMarkCompleteBtn.addEventListener('click', () => this.bulkMarkComplete());
+                
+                // Export
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // Character Counter
+                const alamatLengkap = document.getElementById('alamatLengkap');
+                const deskripsiProject = document.getElementById('deskripsiProject');
+                
+                if (alamatLengkap) {
+                    alamatLengkap.addEventListener('input', (e) => {
+                        const counter = document.getElementById('alamatCounter');
+                        if (counter) {
+                            counter.textContent = e.target.value.length;
+                        }
+                    });
+                }
+                
+                if (deskripsiProject) {
+                    deskripsiProject.addEventListener('input', (e) => {
+                        const counter = document.getElementById('deskripsiCounter');
+                        if (counter) {
+                            counter.textContent = e.target.value.length;
+                        }
+                    });
+                }
+                
+                // Thumbnail toggle
+                const thumbnail = document.getElementById('thumbnail');
+                const thumbnailText = document.getElementById('thumbnailText');
+                
+                if (thumbnail && thumbnailText) {
+                    thumbnail.addEventListener('change', (e) => {
+                        thumbnailText.textContent = e.target.checked ? 'Ya' : 'Tidak';
+                    });
+                }
+                
+                // Chart Period Selector
+                const projectPeriod = document.getElementById('projectPeriod');
+                const progressPeriod = document.getElementById('progressPeriod');
+                
+                if (projectPeriod) {
+                    projectPeriod.addEventListener('change', () => this.updateCharts());
+                }
+                
+                if (progressPeriod) {
+                    progressPeriod.addEventListener('change', () => this.updateProgressSummary());
+                }
+                
+                // Refresh Revenue Chart
+                const refreshRevenueChart = document.getElementById('refreshRevenueChart');
+                if (refreshRevenueChart) {
+                    refreshRevenueChart.addEventListener('click', () => this.updateCharts());
+                }
+                
+                // Refresh Recent Projects
+                const refreshRecentProjects = document.getElementById('refreshRecentProjects');
+                if (refreshRecentProjects) {
+                    refreshRecentProjects.addEventListener('click', () => this.loadRecentProjects());
+                }
+            }
+            
+            async loadProjectData() {
+                if (this.isLoading) return;
+                
+                this.isLoading = true;
+                this.showLoadingState();
+                
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.renderTable(data.data);
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading project data:', error);
+                    this.showError('Gagal memuat data project. Silakan refresh halaman.');
+                } finally {
+                    this.isLoading = false;
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderTable(projectData) {
+                const tableBody = document.getElementById('projectsTableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!projectData || projectData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="10" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-folder-open fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Tidak ada data project
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.filters.search || this.filters.status || this.filters.type 
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Mulai dengan menambahkan project baru'}
+                                    </p>
+                                    ${!this.filters.search && !this.filters.status && !this.filters.type 
+                                        ? '<button class="btn btn-primary" id="addFirstProject"><i class="fas fa-plus"></i> Tambah Project Pertama</button>' 
+                                        : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstProject = document.getElementById('addFirstProject');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstProject) {
+                            addFirstProject.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each project
+                projectData.forEach((project, index) => {
+                    const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+                    const row = this.createTableRow(project, rowNumber);
+                    tableBody.appendChild(row);
+                });
+                
+                // Hide bulk actions if no selections
+                this.updateBulkActions();
+            }
+            
+            createTableRow(project, rowNumber) {
+                const row = document.createElement('tr');
+                row.dataset.id = project.id_project;
+                row.className = this.selectedProjects.has(project.id_project) ? 'selected' : '';
+                
+                const isSelected = this.selectedProjects.has(project.id_project);
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="project-checkbox" 
+                               data-id="${project.id_project}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                    <td>
+                        <span class="kode-project">${project.kode_project}</span>
+                    </td>
+                    <td>
+                        <div class="project-info">
+                            <div class="project-title">${this.escapeHtml(project.nama_project)}</div>
+                            ${project.deskripsi_project ? `<div class="project-desc">${this.truncateText(project.deskripsi_project, 50)}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="customer-info">
+                            <div class="customer-name">${this.escapeHtml(project.nama_pelanggan || '-')}</div>
+                            ${project.no_whatsapp ? `<div class="customer-contact"><i class="fab fa-whatsapp text-success"></i> ${project.no_whatsapp}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="type-badge ${project.jenis_project}">
+                            ${this.getTypeText(project.jenis_project)}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${project.status_project}">
+                            ${this.getStatusText(project.status_project)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="budget-value">${this.formatCurrency(project.budget_project)}</div>
+                        ${project.biaya_actual ? `<div class="actual-cost">Aktual: ${this.formatCurrency(project.biaya_actual)}</div>` : ''}
+                    </td>
+                    <td>
+                        <div class="project-date">
+                            <i class="fas fa-calendar"></i>
+                            ${this.formatDate(project.tanggal_mulai)}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="table-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill ${this.getProgressColor(project.status_project)}" 
+                                     style="width: ${this.calculateProgress(project.status_project)}%"></div>
+                            </div>
+                            <div class="progress-text">${this.calculateProgress(project.status_project)}%</div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="action-buttons">
+                            <button class="btn-icon btn-view" title="Lihat Detail" data-id="${project.id_project}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon btn-edit" title="Edit" data-id="${project.id_project}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon btn-delete" title="Hapus" data-id="${project.id_project}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Add event listeners
+                const checkbox = row.querySelector('.project-checkbox');
+                const viewBtn = row.querySelector('.btn-view');
+                const editBtn = row.querySelector('.btn-edit');
+                const deleteBtn = row.querySelector('.btn-delete');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleProjectSelection(e, project.id_project));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewProject(project.id_project));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editProject(project.id_project));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteProject(project.id_project));
+                }
+                
+                return row;
+            }
+            
+            async loadDashboardStats() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=stats`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                    }
+                } catch (error) {
+                    console.error('Error loading dashboard stats:', error);
+                    this.updateStats(this.getFallbackStats());
+                }
+            }
+            
+            updateStats(stats) {
+                // Total Projects
+                const totalProjectsCount = document.getElementById('totalProjectsCount');
+                const totalProjects = document.getElementById('totalProjects');
+                if (totalProjectsCount) totalProjectsCount.textContent = stats.total_projects.toLocaleString();
+                if (totalProjects) totalProjects.textContent = stats.total_projects.toLocaleString();
+                
+                // Completed Projects
+                const completedProjects = document.getElementById('completedProjects');
+                const completedChange = document.getElementById('completedChange');
+                if (completedProjects) completedProjects.textContent = stats.completed_projects.toLocaleString();
+                if (completedChange) {
+                    const percentChange = stats.completed_change >= 0 ? '+' : '';
+                    completedChange.innerHTML = `
+                        <i class="fas fa-${stats.completed_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        <span>Bulan ini: ${percentChange}${stats.completed_change}</span>
+                    `;
+                    completedChange.className = `stat-card-change ${stats.completed_change >= 0 ? 'positive' : 'negative'}`;
+                }
+                
+                // Active Projects
+                const activeProjects = document.getElementById('activeProjects');
+                const activeChange = document.getElementById('activeChange');
+                if (activeProjects) activeProjects.textContent = stats.active_projects.toLocaleString();
+                if (activeChange) {
+                    const percentChange = stats.active_change >= 0 ? '+' : '';
+                    activeChange.innerHTML = `
+                        <i class="fas fa-${stats.active_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        <span>${percentChange}${stats.active_change}%</span>
+                    `;
+                    activeChange.className = `stat-card-change ${stats.active_change >= 0 ? 'positive' : 'negative'}`;
+                }
+                
+                // Pending Projects
+                const pendingProjects = document.getElementById('pendingProjects');
+                const pendingChange = document.getElementById('pendingChange');
+                if (pendingProjects) pendingProjects.textContent = stats.pending_projects.toLocaleString();
+                if (pendingChange) {
+                    pendingChange.innerHTML = `
+                        <i class="fas fa-hourglass-half"></i>
+                        <span>Perlu tindakan</span>
+                    `;
+                }
+                
+                // Total Budget
+                const totalBudget = document.getElementById('totalBudget');
+                const budgetChange = document.getElementById('budgetChange');
+                if (totalBudget) totalBudget.textContent = this.formatCurrency(stats.total_budget);
+                if (budgetChange) {
+                    const percentDiff = stats.total_budget > 0 
+                        ? Math.round(((stats.total_budget - stats.total_actual) / stats.total_budget) * 100)
+                        : 0;
+                    const isOverBudget = stats.total_actual > stats.total_budget;
+                    
+                    budgetChange.innerHTML = `
+                        <i class="fas fa-${isOverBudget ? 'arrow-up text-danger' : 'arrow-down text-success'}"></i>
+                        <span>${isOverBudget ? 'Melebihi' : 'Di bawah'} ${Math.abs(percentDiff)}%</span>
+                    `;
+                }
+            }
+            
+            getFallbackStats() {
+                return {
+                    total_projects: 25,
+                    completed_projects: 15,
+                    completed_change: 12,
+                    active_projects: 8,
+                    active_change: 5,
+                    pending_projects: 2,
+                    total_budget: 500000000,
+                    total_actual: 450000000
+                };
+            }
+            
+            async loadRecentProjects() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=recent&limit=5`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    this.renderRecentProjects(data.projects || []);
+                } catch (error) {
+                    console.error('Error loading recent projects:', error);
+                    this.renderRecentProjects([]);
+                }
+            }
+            
+            renderRecentProjects(projects) {
+                const recentList = document.getElementById('recentList');
+                if (!recentList) return;
+                
+                if (!projects || projects.length === 0) {
+                    recentList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-history fa-2x mb-3"></i>
+                            <p>Tidak ada project terbaru</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                recentList.innerHTML = projects.map(project => `
+                    <div class="recent-project-item">
+                        <div class="recent-project-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div class="recent-project-content">
+                            <div class="recent-project-title">${this.escapeHtml(project.nama_project)}</div>
+                            <div class="recent-project-meta">
+                                <span><i class="fas fa-user"></i> ${this.escapeHtml(project.nama_pelanggan || '-')}</span>
+                                <span><i class="fas fa-calendar"></i> ${this.formatDate(project.tanggal_mulai)}</span>
+                                <span><i class="fas fa-tag"></i> ${this.getTypeText(project.jenis_project)}</span>
+                            </div>
+                        </div>
+                        <div class="recent-project-actions">
+                            <button class="btn-icon btn-sm btn-outline view-project" title="Lihat Detail" data-id="${project.id_project}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Add event listeners
+                const viewButtons = recentList.querySelectorAll('.view-project');
+                viewButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const projectId = e.currentTarget.getAttribute('data-id');
+                        this.viewProject(projectId);
+                    });
+                });
+            }
+            
+            async loadCustomers() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/pelanggan.php?action=get_all_simple`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.populateCustomerSelect(data.data);
+                    }
+                } catch (error) {
+                    console.error('Error loading customers:', error);
+                }
+            }
+            
+            populateCustomerSelect(customers) {
+                const customerFilter = document.getElementById('customerFilter');
+                const pelangganId = document.getElementById('pelangganId');
+                
+                if (!customerFilter || !pelangganId) return;
+                
+                // Clear existing options except the first one
+                while (customerFilter.children.length > 1) {
+                    customerFilter.removeChild(customerFilter.lastChild);
+                }
+                
+                while (pelangganId.children.length > 1) {
+                    pelangganId.removeChild(pelangganId.lastChild);
+                }
+                
+                // Add customer options
+                customers.forEach(customer => {
+                    const option1 = document.createElement('option');
+                    option1.value = customer.id_pelanggan;
+                    option1.textContent = customer.nama_lengkap;
+                    customerFilter.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = customer.id_pelanggan;
+                    option2.textContent = customer.nama_lengkap;
+                    pelangganId.appendChild(option2);
+                });
+            }
+            
+            async loadConsultations() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=get_all_simple`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.populateConsultationSelect(data.data);
+                    }
+                } catch (error) {
+                    console.error('Error loading consultations:', error);
+                }
+            }
+            
+            populateConsultationSelect(consultations) {
+                const konsultasiId = document.getElementById('konsultasiId');
+                
+                if (!konsultasiId) return;
+                
+                // Clear existing options except the first one
+                while (konsultasiId.children.length > 1) {
+                    konsultasiId.removeChild(konsultasiId.lastChild);
+                }
+                
+                // Add consultation options
+                consultations.forEach(consultation => {
+                    const option = document.createElement('option');
+                    option.value = consultation.id_konsultasi;
+                    option.textContent = `#${consultation.id_konsultasi} - ${consultation.nama_konsultan}`;
+                    konsultasiId.appendChild(option);
+                });
+            }
+            
+            setupCharts() {
+                this.initializeProjectChart();
+                this.initializeRevenueChart();
+                this.updateCharts();
+            }
+            
+            initializeProjectChart() {
+                const ctx = document.getElementById('projectChart');
+                if (!ctx) return;
+                
+                this.charts.project = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            data: [],
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(245, 158, 11, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(139, 92, 246, 0.8)',
+                                'rgba(239, 68, 68, 0.8)',
+                                'rgba(107, 114, 128, 0.8)',
+                                'rgba(5, 150, 105, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(245, 158, 11)',
+                                'rgb(16, 185, 129)',
+                                'rgb(139, 92, 246)',
+                                'rgb(239, 68, 68)',
+                                'rgb(107, 114, 128)',
+                                'rgb(5, 150, 105)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            initializeRevenueChart() {
+                const ctx = document.getElementById('revenueChart');
+                if (!ctx) return;
+                
+                this.charts.revenue = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Budget',
+                                data: [],
+                                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                borderColor: 'rgb(59, 130, 246)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Aktual',
+                                data: [],
+                                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                                borderColor: 'rgb(16, 185, 129)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Rp ' + value.toLocaleString('id-ID');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            async updateCharts() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=chart_data`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateProjectChart(data.status_data);
+                        this.updateRevenueChart(data.revenue_data);
+                    }
+                } catch (error) {
+                    console.error('Error updating charts:', error);
+                }
+            }
+            
+            updateProjectChart(data) {
+                if (!this.charts.project) return;
+                
+                const labels = data.map(item => item.status);
+                const counts = data.map(item => item.count);
+                
+                this.charts.project.data.labels = labels.map(label => this.getStatusText(label));
+                this.charts.project.data.datasets[0].data = counts;
+                this.charts.project.update('none');
+            }
+            
+            updateRevenueChart(data) {
+                if (!this.charts.revenue) return;
+                
+                const labels = data.map(item => item.month);
+                const budgets = data.map(item => item.budget);
+                const actuals = data.map(item => item.actual);
+                
+                this.charts.revenue.data.labels = labels;
+                this.charts.revenue.data.datasets[0].data = budgets;
+                this.charts.revenue.data.datasets[1].data = actuals;
+                this.charts.revenue.update('none');
+            }
+            
+            async updateProgressSummary() {
+                try {
+                    const period = document.getElementById('progressPeriod').value;
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=progress_summary&period=${period}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateProgressBars(data.progress);
+                    }
+                } catch (error) {
+                    console.error('Error updating progress summary:', error);
+                }
+            }
+            
+            updateProgressBars(progress) {
+                // Update progress values and bars
+                Object.keys(progress).forEach(status => {
+                    const valueElement = document.getElementById(`progress${this.capitalizeFirst(status)}`);
+                    const barElement = document.getElementById(`progress${this.capitalizeFirst(status)}Bar`);
+                    
+                    if (valueElement) valueElement.textContent = `${progress[status]}%`;
+                    if (barElement) barElement.style.width = `${progress[status]}%`;
+                });
+            }
+            
+            showAddModal() {
+                this.isEditing = false;
+                this.editingId = null;
+                this.materials = [];
+                this.gallery = [];
+                
+                const modal = document.getElementById('projectModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const form = document.getElementById('projectForm');
+                
+                if (modalTitle) modalTitle.textContent = 'Tambah Project Baru';
+                if (form) form.reset();
+                
+                // Reset character counters
+                const alamatCounter = document.getElementById('alamatCounter');
+                const deskripsiCounter = document.getElementById('deskripsiCounter');
+                if (alamatCounter) alamatCounter.textContent = '0';
+                if (deskripsiCounter) deskripsiCounter.textContent = '0';
+                
+                // Reset materials and gallery
+                this.renderMaterialsList();
+                this.renderGalleryGrid();
+                
+                // Switch to first tab
+                this.switchTab('basic-info');
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Focus on first input
+                setTimeout(() => {
+                    const firstInput = document.getElementById('namaProject');
+                    if (firstInput) firstInput.focus();
+                }, 100);
+            }
+            
+            async editProject(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showEditModal(data.data);
+                    } else {
+                        throw new Error(data.message || 'Project tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading project data:', error);
+                    this.showError('Gagal memuat data project');
+                }
+            }
+            
+            showEditModal(project) {
+                this.isEditing = true;
+                this.editingId = project.id_project;
+                
+                const modal = document.getElementById('projectModal');
+                const modalTitle = document.getElementById('modalTitle');
+                
+                if (modalTitle) modalTitle.textContent = 'Edit Data Project';
+                
+                // Populate form fields
+                document.getElementById('namaProject').value = project.nama_project || '';
+                document.getElementById('jenisProject').value = project.jenis_project || '';
+                document.getElementById('pelangganId').value = project.id_pelanggan || '';
+                document.getElementById('konsultasiId').value = project.id_konsultasi || '';
+                document.getElementById('kategoriDesain').value = project.kategori_desain || '';
+                document.getElementById('statusProject').value = project.status_project || '';
+                document.getElementById('luasArea').value = project.luas_area || '';
+                document.getElementById('lokasiProject').value = project.lokasi_project || '';
+                document.getElementById('alamatLengkap').value = project.alamat_lengkap || '';
+                document.getElementById('deskripsiProject').value = project.deskripsi_project || '';
+                document.getElementById('budgetProject').value = project.budget_project || '';
+                document.getElementById('biayaActual').value = project.biaya_actual || '';
+                document.getElementById('durasiPengerjaan').value = project.durasi_pengerjaan || '';
+                document.getElementById('tanggalMulai').value = project.tanggal_mulai || '';
+                document.getElementById('tanggalSelesai').value = project.tanggal_selesai || '';
+                document.getElementById('tanggalGaransi').value = project.tanggal_garansi || '';
+                
+                // Update character counters
+                const alamatCounter = document.getElementById('alamatCounter');
+                const deskripsiCounter = document.getElementById('deskripsiCounter');
+                if (alamatCounter) alamatCounter.textContent = project.alamat_lengkap ? project.alamat_lengkap.length : 0;
+                if (deskripsiCounter) deskripsiCounter.textContent = project.deskripsi_project ? project.deskripsi_project.length : 0;
+                
+                // Load materials and gallery
+                this.loadProjectMaterials(project.id_project);
+                this.loadProjectGallery(project.id_project);
+                
+                // Switch to first tab
+                this.switchTab('basic-info');
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async loadProjectMaterials(projectId) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=get_materials&id=${projectId}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.materials = data.materials || [];
+                        this.renderMaterialsList();
+                    }
+                } catch (error) {
+                    console.error('Error loading materials:', error);
+                    this.materials = [];
+                    this.renderMaterialsList();
+                }
+            }
+            
+            async loadProjectGallery(projectId) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=get_gallery&id=${projectId}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.gallery = data.gallery || [];
+                        this.renderGalleryGrid();
+                    }
+                } catch (error) {
+                    console.error('Error loading gallery:', error);
+                    this.gallery = [];
+                    this.renderGalleryGrid();
+                }
+            }
+            
+            async viewProject(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showProjectDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Project tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading project data:', error);
+                    this.showError('Gagal memuat detail project');
+                }
+            }
+            
+            async showProjectDetail(project) {
+                try {
+                    // Get materials and gallery
+                    const materialsResponse = await fetch(`${this.apiBaseUrl}/project.php?action=get_materials&id=${project.id_project}`);
+                    const galleryResponse = await fetch(`${this.apiBaseUrl}/project.php?action=get_gallery&id=${project.id_project}`);
+                    
+                    const materialsData = await materialsResponse.json();
+                    const galleryData = await galleryResponse.json();
+                    
+                    const materials = materialsData.success ? materialsData.materials || [] : [];
+                    const gallery = galleryData.success ? galleryData.gallery || [] : [];
+                    
+                    // Render detail content
+                    const detailContent = document.getElementById('detailContent');
+                    if (detailContent) {
+                        detailContent.innerHTML = `
+                            <div class="project-detail">
+                                <div class="detail-header">
+                                    <h2 class="detail-title">${this.escapeHtml(project.nama_project)}</h2>
+                                    <div class="detail-meta">
+                                        <span class="kode-project">${project.kode_project}</span>
+                                        <span class="status-badge ${project.status_project}">${this.getStatusText(project.status_project)}</span>
+                                        <span class="type-badge ${project.jenis_project}">${this.getTypeText(project.jenis_project)}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-grid">
+                                    <div class="detail-section">
+                                        <h5><i class="fas fa-info-circle"></i> Informasi Dasar</h5>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Pelanggan</span>
+                                            <span class="detail-value">${this.escapeHtml(project.nama_pelanggan || '-')}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Konsultasi</span>
+                                            <span class="detail-value">${project.id_konsultasi ? `#${project.id_konsultasi}` : '-'}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Kategori Desain</span>
+                                            <span class="detail-value">${this.capitalizeFirst(project.kategori_desain || '-')}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Status</span>
+                                            <span class="detail-value">${this.getStatusText(project.status_project)}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="detail-section">
+                                        <h5><i class="fas fa-ruler-combined"></i> Spesifikasi</h5>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Luas Area</span>
+                                            <span class="detail-value">${project.luas_area || 0} m²</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Lokasi</span>
+                                            <span class="detail-value">${this.escapeHtml(project.lokasi_project || '-')}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Alamat</span>
+                                            <span class="detail-value">${this.escapeHtml(project.alamat_lengkap || '-')}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Deskripsi</span>
+                                            <span class="detail-value">${this.escapeHtml(project.deskripsi_project || '-')}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="detail-section">
+                                        <h5><i class="fas fa-money-bill-wave"></i> Budget & Jadwal</h5>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Budget</span>
+                                            <span class="detail-value">${this.formatCurrency(project.budget_project)}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Biaya Aktual</span>
+                                            <span class="detail-value">${this.formatCurrency(project.biaya_actual || 0)}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Durasi</span>
+                                            <span class="detail-value">${project.durasi_pengerjaan || '-'}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Tanggal Mulai</span>
+                                            <span class="detail-value">${this.formatDate(project.tanggal_mulai)}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Tanggal Selesai</span>
+                                            <span class="detail-value">${this.formatDate(project.tanggal_selesai)}</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Tanggal Garansi</span>
+                                            <span class="detail-value">${this.formatDate(project.tanggal_garansi)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                ${materials.length > 0 ? `
+                                <div class="detail-section">
+                                    <h5><i class="fas fa-box-open"></i> Material Project</h5>
+                                    <div class="materials-list">
+                                        ${materials.map(material => `
+                                            <div class="material-item">
+                                                <div class="material-info">
+                                                    <div class="material-name">${this.escapeHtml(material.nama_material)}</div>
+                                                    <div class="material-spec">
+                                                        <span class="material-type">${this.capitalizeFirst(material.jenis_material)}</span>
+                                                        ${material.merk ? `<span class="material-brand">${this.escapeHtml(material.merk)}</span>` : ''}
+                                                        ${material.jumlah ? `<span class="material-qty">${material.jumlah} ${material.satuan || 'unit'}</span>` : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                ` : ''}
+                                
+                                ${gallery.length > 0 ? `
+                                <div class="detail-section">
+                                    <h5><i class="fas fa-images"></i> Gallery Project</h5>
+                                    <div class="gallery-grid">
+                                        ${gallery.map(item => `
+                                            <div class="gallery-item">
+                                                <div class="gallery-thumbnail">
+                                                    <img src="${item.url_foto}" alt="${this.escapeHtml(item.deskripsi_foto || 'Gallery image')}">
+                                                </div>
+                                                <div class="gallery-filename">${this.escapeHtml(item.nama_file)}</div>
+                                                <div class="gallery-desc">${this.escapeHtml(item.deskripsi_foto || '')}</div>
+                                                ${item.thumbnail ? '<span class="gallery-type thumbnail">Thumbnail</span>' : ''}
+                                                <span class="gallery-type ${item.jenis_foto}">${this.capitalizeFirst(item.jenis_foto)}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+                    
+                    // Show modal
+                    const modal = document.getElementById('detailModal');
+                    modal.classList.add('show');
+                    document.body.classList.add('modal-open');
+                    
+                    // Set edit button
+                    const editDetailBtn = document.getElementById('editDetail');
+                    if (editDetailBtn) {
+                        editDetailBtn.setAttribute('data-id', project.id_project);
+                    }
+                    
+                } catch (error) {
+                    console.error('Error showing project detail:', error);
+                    this.showError('Gagal memuat detail project');
+                }
+            }
+            
+            editFromDetail() {
+                const editDetailBtn = document.getElementById('editDetail');
+                const projectId = editDetailBtn.getAttribute('data-id');
+                
+                this.closeDetailModal();
+                this.editProject(projectId);
+            }
+            
+            printDetail() {
+                window.print();
+            }
+            
+            switchTab(tabId) {
+                // Update tab buttons
+                const tabBtns = document.querySelectorAll('.tab-btn');
+                tabBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-tab') === tabId) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // Update tab panes
+                const tabPanes = document.querySelectorAll('.tab-pane');
+                tabPanes.forEach(pane => {
+                    pane.classList.remove('active');
+                });
+                
+                const activePane = document.getElementById(tabId);
+                if (activePane) {
+                    activePane.classList.add('active');
+                }
+            }
+            
+            showMaterialModal(materialId = null) {
+                const material = materialId ? this.materials.find(m => m.id_material == materialId) : null;
+                
+                const modal = document.getElementById('materialModal');
+                const modalTitle = document.getElementById('materialModalTitle');
+                const form = document.getElementById('materialForm');
+                
+                if (modalTitle) modalTitle.textContent = material ? 'Edit Material' : 'Tambah Material';
+                
+                // Populate form fields
+                document.getElementById('materialId').value = material ? material.id_material : '';
+                document.getElementById('materialProjectId').value = this.editingId;
+                document.getElementById('namaMaterial').value = material ? material.nama_material : '';
+                document.getElementById('jenisMaterial').value = material ? material.jenis_material : '';
+                document.getElementById('merkMaterial').value = material ? material.merk : '';
+                document.getElementById('jumlahMaterial').value = material ? material.jumlah : 1;
+                document.getElementById('satuanMaterial').value = material ? material.satuan : '';
+                document.getElementById('spesifikasiMaterial').value = material ? material.spesifikasi : '';
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Focus on first input
+                setTimeout(() => {
+                    const firstInput = document.getElementById('namaMaterial');
+                    if (firstInput) firstInput.focus();
+                }, 100);
+            }
+            
+            showGalleryModal() {
+                const modal = document.getElementById('galleryModal');
+                const form = document.getElementById('galleryForm');
+                
+                // Reset form
+                form.reset();
+                
+                // Reset thumbnail text
+                const thumbnailText = document.getElementById('thumbnailText');
+                if (thumbnailText) thumbnailText.textContent = 'Tidak';
+                
+                // Reset preview
+                const galleryPreview = document.getElementById('galleryPreview');
+                if (galleryPreview) {
+                    galleryPreview.innerHTML = `
+                        <i class="fas fa-image"></i>
+                        <p>Drag & drop atau klik untuk memilih foto</p>
+                    `;
+                }
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            previewGalleryImages(files) {
+                const galleryPreview = document.getElementById('galleryPreview');
+                if (!galleryPreview) return;
+                
+                if (files.length === 0) {
+                    galleryPreview.innerHTML = `
+                        <i class="fas fa-image"></i>
+                        <p>Drag & drop atau klik untuk memilih foto</p>
+                    `;
+                    return;
+                }
+                
+                // Show first image as preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    galleryPreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(files[0]);
+                
+                // If multiple files, show count
+                if (files.length > 1) {
+                    const countText = document.createElement('p');
+                    countText.textContent = `${files.length} file dipilih`;
+                    galleryPreview.appendChild(countText);
+                }
+            }
+            
+            async saveProject() {
+                const form = document.getElementById('projectForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const formData = {
+                    nama_project: document.getElementById('namaProject').value.trim(),
+                    jenis_project: document.getElementById('jenisProject').value,
+                    id_pelanggan: document.getElementById('pelangganId').value,
+                    id_konsultasi: document.getElementById('konsultasiId').value || null,
+                    kategori_desain: document.getElementById('kategoriDesain').value,
+                    status_project: document.getElementById('statusProject').value,
+                    luas_area: parseFloat(document.getElementById('luasArea').value) || 0,
+                    lokasi_project: document.getElementById('lokasiProject').value.trim(),
+                    alamat_lengkap: document.getElementById('alamatLengkap').value.trim(),
+                    deskripsi_project: document.getElementById('deskripsiProject').value.trim(),
+                    budget_project: parseFloat(document.getElementById('budgetProject').value) || 0,
+                    biaya_actual: parseFloat(document.getElementById('biayaActual').value) || null,
+                    durasi_pengerjaan: document.getElementById('durasiPengerjaan').value.trim(),
+                    tanggal_mulai: document.getElementById('tanggalMulai').value || null,
+                    tanggal_selesai: document.getElementById('tanggalSelesai').value || null,
+                    tanggal_garansi: document.getElementById('tanggalGaransi').value || null,
+                    materials: this.materials,
+                    gallery: this.gallery
+                };
+                
+                try {
+                    const url = this.isEditing 
+                        ? `${this.apiBaseUrl}/project.php?action=update&id=${this.editingId}`
+                        : `${this.apiBaseUrl}/project.php?action=create`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(this.isEditing ? 'Data project berhasil diperbarui' : 'Project baru berhasil ditambahkan');
+                        this.closeModal();
+                        this.loadProjectData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            this.isEditing ? 'update' : 'create',
+                            'Project',
+                            this.isEditing ? `Update data project: ${formData.nama_project}` : `Tambah project baru: ${formData.nama_project}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menyimpan data');
+                    }
+                } catch (error) {
+                    console.error('Error saving project:', error);
+                    this.showError(error.message || 'Gagal menyimpan data project');
+                }
+            }
+            
+            async saveMaterial() {
+                const form = document.getElementById('materialForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const materialData = {
+                    nama_material: document.getElementById('namaMaterial').value.trim(),
+                    jenis_material: document.getElementById('jenisMaterial').value,
+                    merk: document.getElementById('merkMaterial').value.trim(),
+                    jumlah: parseInt(document.getElementById('jumlahMaterial').value) || 1,
+                    satuan: document.getElementById('satuanMaterial').value.trim(),
+                    spesifikasi: document.getElementById('spesifikasiMaterial').value.trim()
+                };
+                
+                const materialId = document.getElementById('materialId').value;
+                
+                if (materialId) {
+                    // Update existing material
+                    const index = this.materials.findIndex(m => m.id_material == materialId);
+                    if (index !== -1) {
+                        this.materials[index] = { ...this.materials[index], ...materialData };
+                    }
+                } else {
+                    // Add new material
+                    this.materials.push({
+                        id_material: 'temp_' + Date.now(), // Temporary ID
+                        ...materialData
+                    });
+                }
+                
+                this.renderMaterialsList();
+                this.closeMaterialModal();
+                this.showSuccess('Material berhasil disimpan');
+            }
+            
+            async saveGallery() {
+                const galleryFile = document.getElementById('galleryFile');
+                const files = galleryFile.files;
+                
+                if (files.length === 0) {
+                    this.showError('Pilih setidaknya satu foto');
+                    return;
+                }
+                
+                const galleryData = {
+                    jenis_foto: document.getElementById('jenisFoto').value,
+                    deskripsi_foto: document.getElementById('deskripsiFoto').value.trim(),
+                    thumbnail: document.getElementById('thumbnail').checked,
+                    urutan: parseInt(document.getElementById('urutanFoto').value) || 0
+                };
+                
+                // In a real implementation, you would upload the files to the server
+                // For this example, we'll simulate the upload
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    
+                    // Create a temporary URL for preview (in real implementation, this would be a server URL)
+                    const tempUrl = URL.createObjectURL(file);
+                    
+                    this.gallery.push({
+                        id_gallery: 'temp_' + Date.now() + '_' + i, // Temporary ID
+                        nama_file: file.name,
+                        url_foto: tempUrl,
+                        ...galleryData
+                    });
+                }
+                
+                this.renderGalleryGrid();
+                this.closeGalleryModal();
+                this.showSuccess(`${files.length} foto berhasil ditambahkan`);
+            }
+            
+            renderMaterialsList() {
+                const materialsList = document.getElementById('materialsList');
+                if (!materialsList) return;
+                
+                if (this.materials.length === 0) {
+                    materialsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-box-open fa-2x mb-3"></i>
+                            <p>Belum ada material</p>
+                            <p class="text-sm">Klik "Tambah Material" untuk menambahkan material project</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                materialsList.innerHTML = this.materials.map(material => `
+                    <div class="material-item">
+                        <div class="material-info">
+                            <div class="material-name">${this.escapeHtml(material.nama_material)}</div>
+                            <div class="material-spec">
+                                <span class="material-type">${this.capitalizeFirst(material.jenis_material)}</span>
+                                ${material.merk ? `<span class="material-brand">${this.escapeHtml(material.merk)}</span>` : ''}
+                                ${material.jumlah ? `<span class="material-qty">${material.jumlah} ${material.satuan || 'unit'}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="material-actions">
+                            <button class="btn-icon btn-sm btn-outline edit-material" title="Edit" data-id="${material.id_material}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon btn-sm btn-outline btn-danger delete-material" title="Hapus" data-id="${material.id_material}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Add event listeners
+                const editButtons = materialsList.querySelectorAll('.edit-material');
+                const deleteButtons = materialsList.querySelectorAll('.delete-material');
+                
+                editButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const materialId = e.currentTarget.getAttribute('data-id');
+                        this.showMaterialModal(materialId);
+                    });
+                });
+                
+                deleteButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const materialId = e.currentTarget.getAttribute('data-id');
+                        this.deleteMaterial(materialId);
+                    });
+                });
+            }
+            
+            renderGalleryGrid() {
+                const galleryGrid = document.getElementById('galleryGrid');
+                if (!galleryGrid) return;
+                
+                if (this.gallery.length === 0) {
+                    galleryGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-images fa-2x mb-3"></i>
+                            <p>Belum ada foto</p>
+                            <p class="text-sm">Klik "Upload Foto" untuk menambahkan foto project</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort by urutan
+                const sortedGallery = [...this.gallery].sort((a, b) => a.urutan - b.urutan);
+                
+                galleryGrid.innerHTML = sortedGallery.map(item => `
+                    <div class="gallery-item">
+                        <div class="gallery-thumbnail">
+                            <img src="${item.url_foto}" alt="${this.escapeHtml(item.deskripsi_foto || 'Gallery image')}">
+                        </div>
+                        <div class="gallery-filename">${this.escapeHtml(item.nama_file)}</div>
+                        <div class="gallery-desc">${this.escapeHtml(item.deskripsi_foto || '')}</div>
+                        ${item.thumbnail ? '<span class="gallery-type thumbnail">Thumbnail</span>' : ''}
+                        <span class="gallery-type ${item.jenis_foto}">${this.capitalizeFirst(item.jenis_foto)}</span>
+                        <div class="gallery-actions">
+                            <button class="btn-icon btn-sm btn-outline delete-gallery" title="Hapus" data-id="${item.id_gallery}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Add event listeners
+                const deleteButtons = galleryGrid.querySelectorAll('.delete-gallery');
+                
+                deleteButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const galleryId = e.currentTarget.getAttribute('data-id');
+                        this.deleteGallery(galleryId);
+                    });
+                });
+            }
+            
+            deleteMaterial(materialId) {
+                this.materials = this.materials.filter(m => m.id_material != materialId);
+                this.renderMaterialsList();
+                this.showSuccess('Material berhasil dihapus');
+            }
+            
+            deleteGallery(galleryId) {
+                this.gallery = this.gallery.filter(g => g.id_gallery != galleryId);
+                this.renderGalleryGrid();
+                this.showSuccess('Foto berhasil dihapus');
+            }
+            
+            async deleteProject(id) {
+                Swal.fire({
+                    title: 'Hapus Project?',
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/project.php?action=delete&id=${id}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess('Project berhasil dihapus');
+                                this.loadProjectData();
+                                this.loadDashboardStats();
+                                this.updateCharts();
+                                this.logActivity(
+                                    'delete',
+                                    'Project',
+                                    `Hapus project ID: ${id}`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus project');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting project:', error);
+                            this.showError(error.message || 'Gagal menghapus project');
+                        }
+                    }
+                });
+            }
+            
+            async bulkDelete() {
+                if (this.selectedProjects.size === 0) return;
+                
+                Swal.fire({
+                    title: `Hapus ${this.selectedProjects.size} Project?`,
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus Semua!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/project.php?action=bulk_delete`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    ids: Array.from(this.selectedProjects)
+                                })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess(`${this.selectedProjects.size} project berhasil dihapus`);
+                                this.cancelSelection();
+                                this.loadProjectData();
+                                this.loadDashboardStats();
+                                this.updateCharts();
+                                this.logActivity(
+                                    'delete',
+                                    'Project',
+                                    `Hapus ${this.selectedProjects.size} project secara massal`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus project');
+                            }
+                        } catch (error) {
+                            console.error('Error bulk deleting:', error);
+                            this.showError(error.message || 'Gagal menghapus project');
+                        }
+                    }
+                });
+            }
+            
+            async bulkEditStatus() {
+                if (this.selectedProjects.size === 0) return;
+                
+                const { value: status } = await Swal.fire({
+                    title: 'Ubah Status Project',
+                    input: 'select',
+                    inputOptions: {
+                        'desain': 'Desain',
+                        'approval_desain': 'Approval Desain',
+                        'produksi': 'Produksi',
+                        'pemasangan': 'Pemasangan',
+                        'finishing': 'Finishing',
+                        'selesai': 'Selesai',
+                        'garansi': 'Garansi'
+                    },
+                    inputPlaceholder: 'Pilih status baru',
+                    showCancelButton: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Harus memilih status!';
+                        }
+                    }
+                });
+                
+                if (status) {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/project.php?action=bulk_update_status`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                ids: Array.from(this.selectedProjects),
+                                status_project: status
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            this.showSuccess(`Status ${this.selectedProjects.size} project berhasil diubah`);
+                            this.cancelSelection();
+                            this.loadProjectData();
+                            this.loadDashboardStats();
+                            this.updateCharts();
+                            this.logActivity(
+                                'update',
+                                'Project',
+                                `Update status ${this.selectedProjects.size} project ke: ${this.getStatusText(status)}`
+                            );
+                        } else {
+                            throw new Error(data.message || 'Gagal mengubah status');
+                        }
+                    } catch (error) {
+                        console.error('Error bulk updating status:', error);
+                        this.showError(error.message || 'Gagal mengubah status project');
+                    }
+                }
+            }
+            
+            async bulkMarkComplete() {
+                if (this.selectedProjects.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?action=bulk_update_status`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedProjects),
+                            status_project: 'selesai'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${this.selectedProjects.size} project berhasil ditandai sebagai selesai`);
+                        this.cancelSelection();
+                        this.loadProjectData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'update',
+                            'Project',
+                            `Tandai ${this.selectedProjects.size} project sebagai selesai`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menandai project sebagai selesai');
+                    }
+                } catch (error) {
+                    console.error('Error bulk marking complete:', error);
+                    this.showError(error.message || 'Gagal menandai project sebagai selesai');
+                }
+            }
+            
+            toggleProjectSelection(e, projectId) {
+                if (e.target.checked) {
+                    this.selectedProjects.add(projectId);
+                } else {
+                    this.selectedProjects.delete(projectId);
+                }
+                
+                // Update row selection style
+                const row = e.target.closest('tr');
+                if (row) {
+                    row.classList.toggle('selected', e.target.checked);
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            toggleSelectAll(e) {
+                const isChecked = e.target.checked;
+                const checkboxes = document.querySelectorAll('.project-checkbox');
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const projectId = parseInt(checkbox.dataset.id);
+                    
+                    if (isChecked) {
+                        this.selectedProjects.add(projectId);
+                    } else {
+                        this.selectedProjects.delete(projectId);
+                    }
+                    
+                    // Update row selection style
+                    const row = checkbox.closest('tr');
+                    if (row) {
+                        row.classList.toggle('selected', isChecked);
+                    }
+                });
+                
+                this.updateBulkActions();
+            }
+            
+            cancelSelection() {
+                this.selectedProjects.clear();
+                const checkboxes = document.querySelectorAll('.project-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                    const row = checkbox.closest('tr');
+                    if (row) row.classList.remove('selected');
+                });
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            updateBulkActions() {
+                const bulkActions = document.getElementById('bulkActions');
+                const selectedCount = document.getElementById('selectedCount');
+                
+                if (bulkActions && selectedCount) {
+                    if (this.selectedProjects.size > 0) {
+                        bulkActions.style.display = 'flex';
+                        selectedCount.textContent = this.selectedProjects.size;
+                    } else {
+                        bulkActions.style.display = 'none';
+                    }
+                }
+            }
+            
+            updateSelectAllCheckboxes() {
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const checkboxes = document.querySelectorAll('.project-checkbox:checked');
+                
+                const allChecked = checkboxes.length === document.querySelectorAll('.project-checkbox').length;
+                const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.project-checkbox').length;
+                
+                if (selectAllHeader) {
+                    selectAllHeader.checked = allChecked;
+                    selectAllHeader.indeterminate = indeterminate;
+                }
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = indeterminate;
+                }
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadProjectData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    search: '',
+                    status: '',
+                    type: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    customer: '',
+                    budgetMin: '',
+                    budgetMax: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('searchProject').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('typeFilter').value = '';
+                document.getElementById('dateFrom').value = '';
+                document.getElementById('dateTo').value = '';
+                document.getElementById('customerFilter').value = '';
+                document.getElementById('budgetMin').value = '';
+                document.getElementById('budgetMax').value = '';
+                
+                this.currentPage = 1;
+                this.loadProjectData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua project';
+                
+                if (this.filters.search || this.filters.status || this.filters.type || 
+                    this.filters.dateFrom || this.filters.dateTo || this.filters.customer ||
+                    this.filters.budgetMin || this.filters.budgetMax) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} project dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/project.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `project_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                    this.logActivity('export', 'Project', `Export data project ke ${format.toUpperCase()}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            closeModal() {
+                const modal = document.getElementById('projectModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const form = document.getElementById('projectForm');
+                if (form) form.reset();
+            }
+            
+            closeMaterialModal() {
+                const modal = document.getElementById('materialModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+            }
+            
+            closeGalleryModal() {
+                const modal = document.getElementById('galleryModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+            }
+            
+            closeDetailModal() {
+                const modal = document.getElementById('detailModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+            }
+            
+            setupAutoRefresh() {
+                // Auto refresh every 2 minutes if tab is active
+                setInterval(() => {
+                    if (!document.hidden) {
+                        this.loadDashboardStats();
+                        this.updateProgressSummary();
+                    }
+                }, 120000);
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            async logActivity(type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'log',
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Error logging activity:', error);
+                }
+            }
+            
+            // Utility methods
+            getStatusText(status) {
+                const statusMap = {
+                    'desain': 'Desain',
+                    'approval_desain': 'Approval Desain',
+                    'produksi': 'Produksi',
+                    'pemasangan': 'Pemasangan',
+                    'finishing': 'Finishing',
+                    'selesai': 'Selesai',
+                    'garansi': 'Garansi'
+                };
+                return statusMap[status] || status;
+            }
+            
+            getTypeText(type) {
+                const typeMap = {
+                    'custom': 'Custom',
+                    'premium': 'Premium',
+                    'renovasi': 'Renovasi',
+                    'interior': 'Interior',
+                    'konsultasi_desain': 'Konsultasi Desain'
+                };
+                return typeMap[type] || type;
+            }
+            
+            getProgressColor(status) {
+                const colorMap = {
+                    'desain': 'info',
+                    'approval_desain': 'warning',
+                    'produksi': 'warning',
+                    'pemasangan': 'primary',
+                    'finishing': 'primary',
+                    'selesai': 'success',
+                    'garansi': 'secondary'
+                };
+                return colorMap[status] || 'info';
+            }
+            
+            calculateProgress(status) {
+                const progressMap = {
+                    'desain': 10,
+                    'approval_desain': 20,
+                    'produksi': 50,
+                    'pemasangan': 80,
+                    'finishing': 90,
+                    'selesai': 100,
+                    'garansi': 100
+                };
+                return progressMap[status] || 0;
+            }
+            
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            
+            formatCurrency(amount) {
+                if (!amount) return 'Rp 0';
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            }
+            
+            truncateText(text, maxLength) {
+                if (!text) return '';
+                if (text.length <= maxLength) return this.escapeHtml(text);
+                return this.escapeHtml(text.substring(0, maxLength)) + '...';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            capitalizeFirst(str) {
+                if (!str) return '';
+                return str.charAt(0).toUpperCase() + str.slice(1);
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we're on project page
+            if (document.querySelector('#projectsTableBody')) {
+                window.projectManager = new ProjectManager();
+            }
+        });
+    </script>
+</body>
+</html>

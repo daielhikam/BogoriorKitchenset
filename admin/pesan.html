@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan Kontak - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/pesan.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-envelope"></i>
+                            Pesan Kontak
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola semua pesan dari form kontak website Bogorior KitchenSet. 
+                            Total: <span id="totalPesan">0</span> pesan
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Pesan</div>
+                        <div class="stat-card-value" id="totalMessages">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua waktu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Pesan Baru</div>
+                        <div class="stat-card-value" id="newMessages">0</div>
+                        <div class="stat-card-change" id="newChange">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>Perlu ditindaklanjuti</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Sudah Dibalas</div>
+                        <div class="stat-card-value" id="repliedMessages">0</div>
+                        <div class="stat-card-change" id="repliedChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Respon cepat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Hari Ini</div>
+                        <div class="stat-card-value" id="todayMessages">0</div>
+                        <div class="stat-card-change" id="todayChange">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>vs kemarin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Statistics -->
+            <div class="message-statistics">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Statistik Pesan
+                        </div>
+                        <div class="card-actions">
+                            <select class="form-select" id="statPeriod">
+                                <option value="week">7 Hari Terakhir</option>
+                                <option value="month">30 Hari Terakhir</option>
+                                <option value="quarter">3 Bulan Terakhir</option>
+                                <option value="year" selected>Tahun Ini</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-chart-container">
+                            <canvas id="messageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status Pesan
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="baru">Baru</option>
+                                <option value="dibaca">Sudah Dibaca</option>
+                                <option value="dibalas">Sudah Dibalas</option>
+                                <option value="selesai">Selesai</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Periode
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan nama, email, subjek, atau pesan..."
+                                       class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages Section -->
+            <div class="messages-section">
+                <!-- View Toggle -->
+                <div class="view-toggle-group">
+                    <div class="view-toggle">
+                        <button class="btn btn-outline active" id="cardViewBtn">
+                            <i class="fas fa-th-large"></i>
+                            <span>Card View</span>
+                        </button>
+                        <button class="btn btn-outline" id="listViewBtn">
+                            <i class="fas fa-list"></i>
+                            <span>List View</span>
+                        </button>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="btn btn-outline" id="markAllRead">
+                            <i class="fas fa-envelope-open"></i>
+                            <span>Tandai Semua Dibaca</span>
+                        </button>
+                        <button class="btn btn-primary" id="composeReply">
+                            <i class="fas fa-reply"></i>
+                            <span>Balas Pesan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Grid View -->
+                <div class="messages-grid" id="gridView">
+                    <!-- Messages will be loaded here -->
+                    <div class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <p>Memuat pesan...</p>
+                    </div>
+                </div>
+
+                <!-- Messages List View -->
+                <div class="messages-list" id="listView" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-list"></i>
+                                Daftar Pesan
+                            </div>
+                            <div class="card-actions">
+                                <div class="checkbox">
+                                    <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                    <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                                </div>
+                                <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <!-- Bulk Actions -->
+                            <div class="bulk-actions" id="bulkActions" style="display: none;">
+                                <div class="bulk-info">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span id="selectedCount">0</span> pesan terpilih
+                                </div>
+                                <div class="bulk-buttons">
+                                    <button class="btn btn-warning btn-sm" id="bulkMarkRead">
+                                        <i class="fas fa-envelope-open"></i> Tandai Dibaca
+                                    </button>
+                                    <button class="btn btn-success btn-sm" id="bulkReply">
+                                        <i class="fas fa-reply"></i> Balas
+                                    </button>
+                                    <button class="btn btn-info btn-sm" id="bulkMarkReplied">
+                                        <i class="fas fa-check"></i> Tandai Dibalas
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" id="bulkDelete">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                    <button class="btn btn-light btn-sm" id="cancelSelection">
+                                        <i class="fas fa-times"></i> Batal
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="messagesTable">
+                                    <thead>
+                                        <tr>
+                                            <th width="50">
+                                                <input type="checkbox" id="selectAllHeader">
+                                            </th>
+                                            <th width="80">Status</th>
+                                            <th>Pengirim</th>
+                                            <th width="150">Email & WhatsApp</th>
+                                            <th>Subjek</th>
+                                            <th width="120">Tanggal</th>
+                                            <th width="150" class="text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tableBody">
+                                        <tr id="loadingRow">
+                                            <td colspan="7" class="text-center py-5">
+                                                <div class="loading-state">
+                                                    <div class="loading-spinner"></div>
+                                                    <p>Memuat data pesan...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="table-pagination">
+                                <div class="pagination-info">
+                                    Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                                    <span id="totalRecords">0</span> pesan
+                                </div>
+                                <div class="pagination-controls">
+                                    <button class="page-btn" id="prevPage" disabled>
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div id="pageNumbers" class="page-numbers">
+                                        <!-- Page numbers will be inserted here -->
+                                    </div>
+                                    <button class="page-btn" id="nextPage" disabled>
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Messages -->
+            <div class="recent-messages">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-history"></i>
+                            Pesan Terbaru
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-text" id="refreshRecent">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="recent-list" id="recentList">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Memuat pesan terbaru...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- View Message Modal -->
+    <div class="modal" id="viewMessageModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Detail Pesan
+                </h3>
+                <button class="modal-close" id="closeViewModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="messageContent">
+                    <!-- Message content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="printMessage">
+                    <i class="fas fa-print"></i>
+                    Print
+                </button>
+                <button class="btn btn-primary" id="replyMessage">
+                    <i class="fas fa-reply"></i>
+                    Balas Pesan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reply Message Modal -->
+    <div class="modal" id="replyModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-reply"></i>
+                    Balas Pesan
+                </h3>
+                <button class="modal-close" id="closeReplyModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="replyForm">
+                    <input type="hidden" id="messageId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-user"></i>
+                            Kepada
+                        </label>
+                        <div class="recipient-info">
+                            <span id="recipientName">Nama Pengirim</span>
+                            <span id="recipientEmail">email@pengirim.com</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>
+                            Subjek
+                        </label>
+                        <input type="text" class="form-control" id="replySubject" 
+                               placeholder="Subjek balasan" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-envelope"></i>
+                            Pesan Asli
+                        </label>
+                        <div class="original-message" id="originalMessage">
+                            <!-- Original message will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">
+                            <i class="fas fa-edit"></i>
+                            Balasan Anda
+                        </label>
+                        <textarea class="form-control" id="replyMessageText" 
+                                  rows="8" required
+                                  placeholder="Tulis balasan Anda di sini..."></textarea>
+                        <div class="char-counter">
+                            <span id="replyCounter">0</span>/5000 karakter
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-paperclip"></i>
+                            Lampiran
+                        </label>
+                        <div class="attachment-upload">
+                            <button type="button" class="btn btn-outline" id="addAttachment">
+                                <i class="fas fa-paperclip"></i> Tambah Lampiran
+                            </button>
+                            <input type="file" id="attachmentFile" style="display: none;" multiple>
+                            <div id="attachmentList" class="attachment-list">
+                                <!-- Attachments will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-copy"></i>
+                            CC
+                        </label>
+                        <input type="text" class="form-control" id="replyCC" 
+                               placeholder="Email CC (pisahkan dengan koma)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-eye-slash"></i>
+                            BCC
+                        </label>
+                        <input type="text" class="form-control" id="replyBCC" 
+                               placeholder="Email BCC (pisahkan dengan koma)">
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-toggle">
+                            <input type="checkbox" id="markAsReplied" name="markAsReplied" checked>
+                            <label for="markAsReplied" class="toggle-label"></label>
+                            <span class="toggle-text" id="markAsRepliedText">Tandai sudah dibalas</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelReply">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-secondary" id="saveDraft">
+                    <i class="fas fa-save"></i>
+                    Simpan Draft
+                </button>
+                <button class="btn btn-primary" id="sendReply">
+                    <i class="fas fa-paper-plane"></i>
+                    Kirim Balasan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reply Modal -->
+    <div class="modal" id="quickReplyModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-comment"></i>
+                    Balasan Cepat
+                </h3>
+                <button class="modal-close" id="closeQuickReplyModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="quickReplyForm">
+                    <input type="hidden" id="quickMessageId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>
+                            Template Balasan
+                        </label>
+                        <select class="form-control form-select" id="replyTemplate">
+                            <option value="">Pilih Template</option>
+                            <option value="terimakasih">Terima Kasih atas Pesan</option>
+                            <option value="informasi">Informasi Lebih Lanjut</option>
+                            <option value="jadwalkan">Jadwalkan Konsultasi</option>
+                            <option value="followup">Follow Up</option>
+                            <option value="selesai">Penanganan Selesai</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">
+                            <i class="fas fa-edit"></i>
+                            Pesan
+                        </label>
+                        <textarea class="form-control" id="quickReplyMessage" 
+                                  rows="4" required
+                                  placeholder="Tulis balasan cepat Anda..."></textarea>
+                        <div class="char-counter">
+                            <span id="quickReplyCounter">0</span>/1000 karakter
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-toggle">
+                            <input type="checkbox" id="quickMarkAsReplied" name="quickMarkAsReplied" checked>
+                            <label for="quickMarkAsReplied" class="toggle-label"></label>
+                            <span class="toggle-text" id="quickMarkAsRepliedText">Tandai sudah dibalas</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelQuickReply">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="sendQuickReply">
+                    <i class="fas fa-paper-plane"></i>
+                    Kirim
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script> 
+    <script>
+        // js/pesan.js - JavaScript untuk halaman Pesan
+class PesanManager {
+    constructor() {
+        this.currentPage = 1;
+        this.itemsPerPage = 10;
+        this.totalPages = 1;
+        this.totalItems = 0;
+        this.selectedMessages = new Set();
+        this.currentView = 'grid'; // 'grid' or 'list'
+        this.filters = {
+            status: '',
+            search: '',
+            dateFrom: '',
+            dateTo: ''
+        };
+        
+        this.initializeElements();
+        this.bindEvents();
+        this.loadData();
+        this.loadStats();
+        this.loadChartData();
+        this.loadRecentMessages();
+    }
+    
+    initializeElements() {
+        // Stats elements
+        this.totalMessagesEl = document.getElementById('totalMessages');
+        this.newMessagesEl = document.getElementById('newMessages');
+        this.repliedMessagesEl = document.getElementById('repliedMessages');
+        this.todayMessagesEl = document.getElementById('todayMessages');
+        
+        // Filter elements
+        this.statusFilter = document.getElementById('statusFilter');
+        this.searchInput = document.getElementById('searchInput');
+        this.dateFrom = document.getElementById('dateFrom');
+        this.dateTo = document.getElementById('dateTo');
+        this.applyFilterBtn = document.getElementById('applyFilter');
+        this.resetFilterBtn = document.getElementById('resetFilter');
+        this.toggleFilterBtn = document.getElementById('toggleFilter');
+        this.filterBody = document.getElementById('filterBody');
+        
+        // View toggle
+        this.cardViewBtn = document.getElementById('cardViewBtn');
+        this.listViewBtn = document.getElementById('listViewBtn');
+        this.gridView = document.getElementById('gridView');
+        this.listView = document.getElementById('listView');
+        
+        // Bulk actions
+        this.selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        this.selectAllHeader = document.getElementById('selectAllHeader');
+        this.bulkActions = document.getElementById('bulkActions');
+        this.selectedCount = document.getElementById('selectedCount');
+        this.bulkMarkRead = document.getElementById('bulkMarkRead');
+        this.bulkReply = document.getElementById('bulkReply');
+        this.bulkMarkReplied = document.getElementById('bulkMarkReplied');
+        this.bulkDelete = document.getElementById('bulkDelete');
+        this.cancelSelection = document.getElementById('cancelSelection');
+        
+        // Pagination
+        this.prevPage = document.getElementById('prevPage');
+        this.nextPage = document.getElementById('nextPage');
+        this.pageNumbers = document.getElementById('pageNumbers');
+        this.pageStart = document.getElementById('pageStart');
+        this.pageEnd = document.getElementById('pageEnd');
+        this.totalRecords = document.getElementById('totalRecords');
+        
+        // Modals
+        this.viewModal = document.getElementById('viewMessageModal');
+        this.replyModal = document.getElementById('replyModal');
+        this.quickReplyModal = document.getElementById('quickReplyModal');
+        
+        // Action buttons
+        this.refreshData = document.getElementById('refreshData');
+        this.markAllRead = document.getElementById('markAllRead');
+        this.composeReply = document.getElementById('composeReply');
+        this.refreshRecent = document.getElementById('refreshRecent');
+        
+        // Chart elements
+        this.messageChart = null;
+        this.statPeriod = document.getElementById('statPeriod');
+        
+        // Table body
+        this.tableBody = document.getElementById('tableBody');
+        
+        // Export
+        this.exportDropdown = document.getElementById('exportDropdown');
+        
+        // Initialize counters
+        this.replyCounter = document.getElementById('replyCounter');
+        this.quickReplyCounter = document.getElementById('quickReplyCounter');
+    }
+    
+    bindEvents() {
+        // Filter events
+        this.applyFilterBtn.addEventListener('click', () => this.applyFilters());
+        this.resetFilterBtn.addEventListener('click', () => this.resetFilters());
+        this.toggleFilterBtn.addEventListener('click', () => this.toggleFilter());
+        
+        // View toggle events
+        this.cardViewBtn.addEventListener('click', () => this.setView('grid'));
+        this.listViewBtn.addEventListener('click', () => this.setView('list'));
+        
+        // Search events
+        this.searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.applyFilters();
+        });
+        
+        // Refresh events
+        this.refreshData.addEventListener('click', () => this.refreshAllData());
+        this.refreshRecent.addEventListener('click', () => this.loadRecentMessages());
+        this.markAllRead.addEventListener('click', () => this.markAllAsRead());
+        
+        // Bulk action events
+        this.selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e.target.checked));
+        this.selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e.target.checked));
+        this.bulkMarkRead.addEventListener('click', () => this.performBulkAction('mark_read'));
+        this.bulkMarkReplied.addEventListener('click', () => this.performBulkAction('mark_replied'));
+        this.bulkDelete.addEventListener('click', () => this.performBulkAction('delete'));
+        this.bulkReply.addEventListener('click', () => this.performBulkAction('reply'));
+        this.cancelSelection.addEventListener('click', () => this.clearSelection());
+        
+        // Pagination events
+        this.prevPage.addEventListener('click', () => this.previousPage());
+        this.nextPage.addEventListener('click', () => this.nextPage());
+        
+        // Export events
+        document.querySelectorAll('#exportDropdown + .dropdown-menu .dropdown-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.exportMessages(e.target.dataset.format || e.target.closest('.dropdown-item').dataset.format);
+            });
+        });
+        
+        // Chart period change
+        this.statPeriod.addEventListener('change', () => this.loadChartData());
+        
+        // Modal close events
+        document.querySelectorAll('.modal-close, .modal .btn-outline').forEach(btn => {
+            btn.addEventListener('click', () => this.closeAllModals());
+        });
+        
+        // Character counters
+        const replyText = document.getElementById('replyMessageText');
+        const quickReplyText = document.getElementById('quickReplyMessage');
+        
+        if (replyText) {
+            replyText.addEventListener('input', () => {
+                this.replyCounter.textContent = replyText.value.length;
+            });
+        }
+        
+        if (quickReplyText) {
+            quickReplyText.addEventListener('input', () => {
+                this.quickReplyCounter.textContent = quickReplyText.value.length;
+            });
+        }
+        
+        // Quick reply template
+        const replyTemplate = document.getElementById('replyTemplate');
+        if (replyTemplate) {
+            replyTemplate.addEventListener('change', (e) => this.loadTemplate(e.target.value));
+        }
+    }
+    
+    async loadData() {
+        try {
+            this.showLoading();
+            
+            const params = new URLSearchParams({
+                action: 'get_all',
+                page: this.currentPage,
+                limit: this.itemsPerPage,
+                ...this.filters
+            });
+            
+            const response = await fetch(`../api/pesan.php?${params}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.renderData(data.data);
+                this.updatePagination(data.pagination);
+            } else {
+                this.showError('Gagal memuat data pesan');
+            }
+        } catch (error) {
+            console.error('Error loading messages:', error);
+            this.showError('Terjadi kesalahan saat memuat data');
+        }
+    }
+    
+    async loadStats() {
+        try {
+            const response = await fetch('../api/pesan.php?action=count_stats');
+            const data = await response.json();
+            
+            if (data.success) {
+                this.updateStats(data.data);
+            }
+        } catch (error) {
+            console.error('Error loading stats:', error);
+        }
+    }
+    
+    async loadChartData() {
+        try {
+            const period = this.statPeriod.value;
+            const response = await fetch(`../api/pesan.php?action=get_chart_data&period=${period}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.renderChart(data.chart);
+            }
+        } catch (error) {
+            console.error('Error loading chart data:', error);
+        }
+    }
+    
+    async loadRecentMessages() {
+        try {
+            const recentList = document.getElementById('recentList');
+            recentList.innerHTML = '<div class="loading-state"><i class="fas fa-spinner fa-spin"></i><p>Memuat pesan terbaru...</p></div>';
+            
+            const response = await fetch('../api/pesan.php?action=get_recent&limit=5');
+            const data = await response.json();
+            
+            if (data.success) {
+                this.renderRecentMessages(data.data);
+            }
+        } catch (error) {
+            console.error('Error loading recent messages:', error);
+        }
+    }
+    
+    renderData(messages) {
+        if (this.currentView === 'grid') {
+            this.renderGridView(messages);
+        } else {
+            this.renderListView(messages);
+        }
+    }
+    
+    renderGridView(messages) {
+        const gridView = document.getElementById('gridView');
+        
+        if (messages.length === 0) {
+            gridView.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-envelope-open"></i>
+                    <h3>Tidak ada pesan</h3>
+                    <p>Tidak ditemukan pesan yang sesuai dengan filter yang dipilih.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const cards = messages.map(message => `
+            <div class="message-card ${message.is_unread ? 'unread' : ''}" data-id="${message.id_pesan}">
+                <div class="message-header">
+                    <div class="message-sender">
+                        <div class="sender-avatar">${message.avatar_initial}</div>
+                        <div class="sender-info">
+                            <div class="sender-name">${this.escapeHtml(message.nama_pengirim)}</div>
+                            <div class="sender-contact">
+                                <i class="fas fa-envelope"></i>
+                                <span>${this.escapeHtml(message.email_pengirim)}</span>
+                                ${message.no_whatsapp ? `
+                                    <i class="fas fa-phone"></i>
+                                    <span>${this.escapeHtml(message.no_whatsapp)}</span>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message-status">
+                        <div class="message-time">${message.time_ago}</div>
+                        <span class="status-badge ${message.badge_class}">${message.status_pesan}</span>
+                    </div>
+                </div>
+                <div class="message-subject">${this.escapeHtml(message.subjek)}</div>
+                <div class="message-preview">${this.escapeHtml(message.message_preview)}</div>
+                <div class="message-footer">
+                    <div class="message-tags">
+                        <span class="tag">${this.getTagFromSubject(message.subjek)}</span>
+                    </div>
+                    <div class="message-actions">
+                        <button class="btn btn-sm btn-outline view-message" data-id="${message.id_pesan}">
+                            <i class="fas fa-eye"></i> Lihat
+                        </button>
+                        <button class="btn btn-sm btn-primary reply-message" data-id="${message.id_pesan}">
+                            <i class="fas fa-reply"></i> Balas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        gridView.innerHTML = cards;
+        
+        // Bind click events for cards
+        gridView.querySelectorAll('.message-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (!e.target.closest('.message-actions')) {
+                    const id = card.dataset.id;
+                    this.viewMessage(id);
+                }
+            });
+        });
+        
+        // Bind action buttons
+        gridView.querySelectorAll('.view-message').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.dataset.id;
+                this.viewMessage(id);
+            });
+        });
+        
+        gridView.querySelectorAll('.reply-message').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.dataset.id;
+                this.replyMessage(id);
+            });
+        });
+    }
+    
+    renderListView(messages) {
+        if (messages.length === 0) {
+            this.tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-envelope-open"></i>
+                            <p>Tidak ditemukan pesan yang sesuai dengan filter yang dipilih.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        const rows = messages.map(message => `
+            <tr class="${message.is_unread ? 'selected' : ''}" data-id="${message.id_pesan}">
+                <td>
+                    <input type="checkbox" class="message-checkbox" value="${message.id_pesan}">
+                </td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span class="status-indicator ${message.badge_class}"></span>
+                        <span class="status-badge ${message.badge_class}">${message.status_pesan}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex flex-column">
+                        <strong>${this.escapeHtml(message.nama_pengirim)}</strong>
+                        <small class="text-muted">${message.email_pengirim}</small>
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex flex-column">
+                        <small><i class="fas fa-envelope"></i> ${this.escapeHtml(message.email_pengirim)}</small>
+                        ${message.no_whatsapp ? `<small><i class="fas fa-phone"></i> ${this.escapeHtml(message.no_whatsapp)}</small>` : ''}
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex flex-column">
+                        <strong>${this.escapeHtml(message.subjek)}</strong>
+                        <small class="text-muted">${this.escapeHtml(message.message_preview)}</small>
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex flex-column">
+                        <small>${message.formatted_date}</small>
+                        <small class="text-muted">${message.time_ago}</small>
+                    </div>
+                </td>
+                <td>
+                    <div class="table-actions">
+                        <button class="btn btn-sm btn-outline view-message" data-id="${message.id_pesan}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-primary reply-message" data-id="${message.id_pesan}">
+                            <i class="fas fa-reply"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-message" data-id="${message.id_pesan}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        
+        this.tableBody.innerHTML = rows;
+        
+        // Bind events
+        this.tableBody.querySelectorAll('.message-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => this.toggleMessageSelection(e.target.value, e.target.checked));
+        });
+        
+        this.tableBody.querySelectorAll('.view-message').forEach(btn => {
+            btn.addEventListener('click', () => this.viewMessage(btn.dataset.id));
+        });
+        
+        this.tableBody.querySelectorAll('.reply-message').forEach(btn => {
+            btn.addEventListener('click', () => this.replyMessage(btn.dataset.id));
+        });
+        
+        this.tableBody.querySelectorAll('.delete-message').forEach(btn => {
+            btn.addEventListener('click', () => this.deleteMessage(btn.dataset.id));
+        });
+    }
+    
+    renderRecentMessages(messages) {
+        const recentList = document.getElementById('recentList');
+        
+        if (messages.length === 0) {
+            recentList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-envelope-open"></i>
+                    <p>Tidak ada pesan terbaru</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const items = messages.map(message => `
+            <div class="recent-item ${message.is_unread ? 'unread' : ''}" data-id="${message.id_pesan}">
+                <div class="recent-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="recent-content">
+                    <div class="recent-sender">${this.escapeHtml(message.nama_pengirim)}</div>
+                    <div class="recent-subject">${this.escapeHtml(message.subjek)}</div>
+                    <div class="recent-meta">
+                        <span><i class="fas fa-clock"></i> ${message.time_display}</span>
+                        <span class="status-badge ${message.status_pesan}">${message.status_pesan}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        recentList.innerHTML = items;
+        
+        // Bind click events
+        recentList.querySelectorAll('.recent-item').forEach(item => {
+            item.addEventListener('click', () => this.viewMessage(item.dataset.id));
+        });
+    }
+    
+    updateStats(stats) {
+        if (this.totalMessagesEl) this.totalMessagesEl.textContent = stats.total_messages.toLocaleString();
+        if (this.newMessagesEl) this.newMessagesEl.textContent = stats.new_messages.toLocaleString();
+        if (this.repliedMessagesEl) this.repliedMessagesEl.textContent = stats.replied_messages.toLocaleString();
+        if (this.todayMessagesEl) this.todayMessagesEl.textContent = stats.today_messages.toLocaleString();
+        
+        // Update change indicators
+        this.updateChangeIndicator('newChange', stats.new_messages > 0, stats.new_messages);
+        this.updateChangeIndicator('repliedChange', stats.replied_percentage > 50, stats.replied_percentage + '%');
+        this.updateChangeIndicator('todayChange', stats.today_change > 0, stats.today_change + '%');
+        
+        // Update total in header
+        const totalPesanEl = document.getElementById('totalPesan');
+        if (totalPesanEl) totalPesanEl.textContent = stats.total_messages.toLocaleString();
+    }
+    
+    updateChangeIndicator(elementId, isPositive, value) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        element.innerHTML = isPositive ? 
+            `<i class="fas fa-arrow-up"></i><span>${value}</span>` :
+            `<i class="fas fa-arrow-down"></i><span>${value}</span>`;
+            
+        element.className = `stat-card-change ${isPositive ? 'positive' : 'negative'}`;
+    }
+    
+    renderChart(chartData) {
+        const ctx = document.getElementById('messageChart');
+        if (!ctx) return;
+        
+        // Destroy existing chart
+        if (this.messageChart) {
+            this.messageChart.destroy();
+        }
+        
+        this.messageChart = new Chart(ctx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: chartData.labels,
+                datasets: [
+                    {
+                        label: 'Total Pesan',
+                        data: chartData.datasets.total,
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Pesan Baru',
+                        data: chartData.datasets.baru,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Sudah Dibalas',
+                        data: chartData.datasets.dibalas,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'nearest'
+                }
+            }
+        });
+    }
+    
+    updatePagination(pagination) {
+        this.currentPage = pagination.current_page;
+        this.totalPages = pagination.total_pages;
+        this.totalItems = pagination.total_items;
+        
+        // Update pagination info
+        this.pageStart.textContent = ((this.currentPage - 1) * this.itemsPerPage) + 1;
+        this.pageEnd.textContent = Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+        this.totalRecords.textContent = this.totalItems;
+        
+        // Update button states
+        this.prevPage.disabled = !pagination.has_prev;
+        this.nextPage.disabled = !pagination.has_next;
+        
+        // Generate page numbers
+        this.generatePageNumbers();
+    }
+    
+    generatePageNumbers() {
+        const pages = [];
+        const maxVisible = 5;
+        let start = Math.max(1, this.currentPage - Math.floor(maxVisible / 2));
+        let end = Math.min(this.totalPages, start + maxVisible - 1);
+        
+        if (end - start + 1 < maxVisible) {
+            start = Math.max(1, end - maxVisible + 1);
+        }
+        
+        // First page
+        if (start > 1) {
+            pages.push(this.createPageNumber(1));
+            if (start > 2) pages.push('<span class="page-number">...</span>');
+        }
+        
+        // Middle pages
+        for (let i = start; i <= end; i++) {
+            pages.push(this.createPageNumber(i));
+        }
+        
+        // Last page
+        if (end < this.totalPages) {
+            if (end < this.totalPages - 1) pages.push('<span class="page-number">...</span>');
+            pages.push(this.createPageNumber(this.totalPages));
+        }
+        
+        this.pageNumbers.innerHTML = pages.join('');
+        
+        // Bind page number clicks
+        this.pageNumbers.querySelectorAll('.page-number').forEach(page => {
+            if (page.dataset.page) {
+                page.addEventListener('click', () => this.goToPage(parseInt(page.dataset.page)));
+            }
+        });
+    }
+    
+    createPageNumber(number) {
+        const isActive = number === this.currentPage;
+        return `
+            <button class="page-number ${isActive ? 'active' : ''}" 
+                    data-page="${number}"
+                    ${isActive ? 'disabled' : ''}>
+                ${number}
+            </button>
+        `;
+    }
+    
+    async viewMessage(id) {
+        try {
+            const response = await fetch(`../api/pesan.php?action=get_by_id&id=${id}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showMessageModal(data.data);
+            } else {
+                this.showError('Gagal memuat detail pesan');
+            }
+        } catch (error) {
+            console.error('Error viewing message:', error);
+            this.showError('Terjadi kesalahan saat memuat detail pesan');
+        }
+    }
+    
+    showMessageModal(message) {
+        const modal = document.getElementById('viewMessageModal');
+        const content = document.getElementById('messageContent');
+        
+        content.innerHTML = `
+            <div class="message-detail-header">
+                <div class="message-detail-info">
+                    <div class="message-detail-sender">
+                        <div class="sender-avatar">${message.nama_pengirim.charAt(0).toUpperCase()}</div>
+                        <div class="message-detail-contact">
+                            <div>
+                                <i class="fas fa-user"></i>
+                                <strong>${this.escapeHtml(message.nama_pengirim)}</strong>
+                            </div>
+                            <div>
+                                <i class="fas fa-envelope"></i>
+                                <span>${this.escapeHtml(message.email_pengirim)}</span>
+                            </div>
+                            ${message.no_whatsapp ? `
+                                <div>
+                                    <i class="fas fa-phone"></i>
+                                    <span>${this.escapeHtml(message.no_whatsapp)}</span>
+                                </div>
+                            ` : ''}
+                            <div>
+                                <i class="fas fa-calendar"></i>
+                                <span>${message.formatted_date}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="status-badge ${message.status_pesan}">${message.status_pesan}</div>
+            </div>
+            
+            <div class="message-detail-subject">${this.escapeHtml(message.subjek)}</div>
+            
+            <div class="message-detail-body">
+                ${this.formatMessageContent(message.pesan)}
+            </div>
+            
+            <div class="message-detail-meta">
+                <div>
+                    Status: 
+                    <span class="status-badge ${message.status_pesan}">${message.status_pesan}</span>
+                </div>
+                <div>
+                    ${message.dibaca_pada ? `Dibaca: ${new Date(message.dibaca_pada).toLocaleString()}` : 'Belum dibaca'}
+                </div>
+            </div>
+        `;
+        
+        // Bind reply button
+        document.getElementById('replyMessage').onclick = () => {
+            this.closeAllModals();
+            this.replyMessage(message.id_pesan);
+        };
+        
+        this.showModal(modal);
+    }
+    
+    async replyMessage(id) {
+        try {
+            const response = await fetch(`../api/pesan.php?action=get_by_id&id=${id}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showReplyModal(data.data);
+            }
+        } catch (error) {
+            console.error('Error loading message for reply:', error);
+        }
+    }
+    
+    showReplyModal(message) {
+        const modal = document.getElementById('replyModal');
+        
+        // Update form fields
+        document.getElementById('messageId').value = message.id_pesan;
+        document.getElementById('recipientName').textContent = message.nama_pengirim;
+        document.getElementById('recipientEmail').textContent = message.email_pengirim;
+        document.getElementById('replySubject').value = `Re: ${message.subjek}`;
+        document.getElementById('originalMessage').textContent = message.pesan;
+        
+        // Bind send button
+        document.getElementById('sendReply').onclick = () => this.sendReply();
+        
+        this.showModal(modal);
+    }
+    
+    async sendReply() {
+        const form = document.getElementById('replyForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        
+        try {
+            const response = await fetch('../api/pesan.php?action=reply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                this.showSuccess('Balasan berhasil dikirim');
+                this.closeAllModals();
+                this.refreshAllData();
+            } else {
+                this.showError('Gagal mengirim balasan: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error sending reply:', error);
+            this.showError('Terjadi kesalahan saat mengirim balasan');
+        }
+    }
+    
+    async deleteMessage(id) {
+        if (!confirm('Apakah Anda yakin ingin menghapus pesan ini?')) return;
+        
+        try {
+            const response = await fetch(`../api/pesan.php?action=delete&id=${id}`, {
+                method: 'DELETE'
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess('Pesan berhasil dihapus');
+                this.refreshAllData();
+            } else {
+                this.showError('Gagal menghapus pesan');
+            }
+        } catch (error) {
+            console.error('Error deleting message:', error);
+            this.showError('Terjadi kesalahan saat menghapus pesan');
+        }
+    }
+    
+    applyFilters() {
+        this.filters = {
+            status: this.statusFilter.value,
+            search: this.searchInput.value.trim(),
+            dateFrom: this.dateFrom.value,
+            dateTo: this.dateTo.value
+        };
+        
+        this.currentPage = 1;
+        this.loadData();
+        this.updateFilterResults();
+    }
+    
+    resetFilters() {
+        this.statusFilter.value = '';
+        this.searchInput.value = '';
+        this.dateFrom.value = '';
+        this.dateTo.value = '';
+        
+        this.filters = {
+            status: '',
+            search: '',
+            dateFrom: '',
+            dateTo: ''
+        };
+        
+        this.currentPage = 1;
+        this.loadData();
+        this.updateFilterResults();
+    }
+    
+    toggleFilter() {
+        const isHidden = this.filterBody.style.display === 'none';
+        this.filterBody.style.display = isHidden ? 'block' : 'none';
+        this.toggleFilterBtn.querySelector('i').className = isHidden ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+    }
+    
+    setView(view) {
+        this.currentView = view;
+        
+        if (view === 'grid') {
+            this.gridView.style.display = 'grid';
+            this.listView.style.display = 'none';
+            this.cardViewBtn.classList.add('active');
+            this.listViewBtn.classList.remove('active');
+        } else {
+            this.gridView.style.display = 'none';
+            this.listView.style.display = 'block';
+            this.cardViewBtn.classList.remove('active');
+            this.listViewBtn.classList.add('active');
+        }
+        
+        // Reload data for current view
+        this.loadData();
+    }
+    
+    toggleSelectAll(checked) {
+        this.selectedMessages.clear();
+        
+        const checkboxes = document.querySelectorAll('.message-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = checked;
+            if (checked) {
+                this.selectedMessages.add(checkbox.value);
+            }
+        });
+        
+        this.updateBulkActions();
+    }
+    
+    toggleMessageSelection(id, checked) {
+        if (checked) {
+            this.selectedMessages.add(id);
+        } else {
+            this.selectedMessages.delete(id);
+        }
+        
+        this.updateBulkActions();
+    }
+    
+    updateBulkActions() {
+        const count = this.selectedMessages.size;
+        
+        if (count > 0) {
+            this.bulkActions.style.display = 'flex';
+            this.selectedCount.textContent = count;
+            
+            // Update select all checkbox state
+            const allCheckboxes = document.querySelectorAll('.message-checkbox');
+            const allChecked = allCheckboxes.length === this.selectedMessages.size;
+            this.selectAllCheckbox.checked = allChecked;
+            this.selectAllHeader.checked = allChecked;
+        } else {
+            this.bulkActions.style.display = 'none';
+        }
+    }
+    
+    clearSelection() {
+        this.selectedMessages.clear();
+        document.querySelectorAll('.message-checkbox').forEach(cb => cb.checked = false);
+        this.updateBulkActions();
+    }
+    
+    async performBulkAction(action) {
+        if (this.selectedMessages.size === 0) {
+            this.showWarning('Tidak ada pesan yang dipilih');
+            return;
+        }
+        
+        const messageIds = Array.from(this.selectedMessages);
+        
+        try {
+            let url, method, body;
+            
+            switch (action) {
+                case 'mark_read':
+                    method = 'POST';
+                    url = '../api/pesan.php?action=mark_read';
+                    body = { message_ids: messageIds };
+                    break;
+                    
+                case 'mark_replied':
+                    method = 'POST';
+                    url = '../api/pesan.php?action=mark_replied';
+                    body = { message_ids: messageIds };
+                    break;
+                    
+                case 'delete':
+                    if (!confirm(`Apakah Anda yakin ingin menghapus ${messageIds.length} pesan?`)) return;
+                    method = 'POST';
+                    url = '../api/pesan.php?action=bulk_update';
+                    body = { message_ids: messageIds, action: 'delete' };
+                    break;
+                    
+                case 'reply':
+                    if (messageIds.length === 1) {
+                        this.replyMessage(messageIds[0]);
+                        return;
+                    } else {
+                        this.showWarning('Pilih hanya satu pesan untuk membalas');
+                        return;
+                    }
+            }
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(body)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess(data.message);
+                this.clearSelection();
+                this.refreshAllData();
+            } else {
+                this.showError('Gagal melakukan aksi bulk');
+            }
+        } catch (error) {
+            console.error('Error performing bulk action:', error);
+            this.showError('Terjadi kesalahan saat melakukan aksi bulk');
+        }
+    }
+    
+    async markAllAsRead() {
+        if (!confirm('Apakah Anda yakin ingin menandai semua pesan sebagai sudah dibaca?')) return;
+        
+        try {
+            // Get all unread message IDs
+            const response = await fetch('../api/pesan.php?action=get_all&status=baru&limit=1000');
+            const data = await response.json();
+            
+            if (data.success && data.data.length > 0) {
+                const messageIds = data.data.map(msg => msg.id_pesan);
+                
+                const bulkResponse = await fetch('../api/pesan.php?action=bulk_update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message_ids: messageIds,
+                        action: 'mark_read'
+                    })
+                });
+                
+                const bulkData = await bulkResponse.json();
+                
+                if (bulkData.success) {
+                    this.showSuccess(`Berhasil menandai ${bulkData.count} pesan sebagai sudah dibaca`);
+                    this.refreshAllData();
+                } else {
+                    this.showError('Gagal menandai pesan sebagai sudah dibaca');
+                }
+            } else {
+                this.showInfo('Tidak ada pesan baru yang perlu ditandai');
+            }
+        } catch (error) {
+            console.error('Error marking all as read:', error);
+            this.showError('Terjadi kesalahan saat menandai pesan');
+        }
+    }
+    
+    async exportMessages(format) {
+        const params = new URLSearchParams({
+            action: 'export',
+            format: format,
+            ...this.filters
+        });
+        
+        // Open in new window for download
+        window.open(`../api/pesan.php?${params}`, '_blank');
+    }
+    
+    previousPage() {
+        if (this.currentPage > 1) {
+            this.currentPage--;
+            this.loadData();
+        }
+    }
+    
+    nextPage() {
+        if (this.currentPage < this.totalPages) {
+            this.currentPage++;
+            this.loadData();
+        }
+    }
+    
+    goToPage(page) {
+        if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+            this.currentPage = page;
+            this.loadData();
+        }
+    }
+    
+    refreshAllData() {
+        this.loadData();
+        this.loadStats();
+        this.loadChartData();
+        this.loadRecentMessages();
+    }
+    
+    updateFilterResults() {
+        const filterResults = document.getElementById('filterResults');
+        if (!filterResults) return;
+        
+        const filters = [];
+        if (this.filters.status) filters.push(`Status: ${this.filters.status}`);
+        if (this.filters.search) filters.push(`Pencarian: "${this.filters.search}"`);
+        if (this.filters.dateFrom || this.filters.dateTo) {
+            const dateFilter = `${this.filters.dateFrom || ''} - ${this.filters.dateTo || ''}`;
+            filters.push(`Periode: ${dateFilter}`);
+        }
+        
+        if (filters.length > 0) {
+            filterResults.textContent = `Filter aktif: ${filters.join(', ')}`;
+        } else {
+            filterResults.textContent = 'Menampilkan semua pesan';
+        }
+    }
+    
+    loadTemplate(template) {
+        const templates = {
+            terimakasih: 'Terima kasih atas pesan Anda. Kami akan segera menindaklanjuti permintaan Anda.',
+            informasi: 'Untuk informasi lebih lanjut, silakan hubungi kami di nomor WhatsApp yang tertera.',
+            jadwalkan: 'Kami dapat menjadwalkan konsultasi dan survey gratis untuk Anda.',
+            followup: 'Kami akan melakukan follow up untuk memastikan kebutuhan Anda terpenuhi.',
+            selesai: 'Permintaan Anda sudah kami tindaklanjuti. Terima kasih.'
+        };
+        
+        const textarea = document.getElementById('quickReplyMessage');
+        if (textarea && templates[template]) {
+            textarea.value = templates[template];
+            textarea.dispatchEvent(new Event('input'));
+        }
+    }
+    
+    showModal(modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    closeAllModals() {
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.classList.remove('show');
+        });
+        document.body.style.overflow = 'auto';
+    }
+    
+    showLoading() {
+        if (this.currentView === 'grid') {
+            this.gridView.innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>Memuat pesan...</p>
+                </div>
+            `;
+        } else {
+            this.tableBody.innerHTML = `
+                <tr id="loadingRow">
+                    <td colspan="7" class="text-center py-5">
+                        <div class="loading-state">
+                            <div class="loading-spinner"></div>
+                            <p>Memuat data pesan...</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    showError(message) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: message,
+            timer: 3000
+        });
+    }
+    
+    showSuccess(message) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Sukses',
+            text: message,
+            timer: 2000
+        });
+    }
+    
+    showWarning(message) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Peringatan',
+            text: message,
+            timer: 3000
+        });
+    }
+    
+    showInfo(message) {
+        Swal.fire({
+            icon: 'info',
+            title: 'Informasi',
+            text: message,
+            timer: 3000
+        });
+    }
+    
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    formatMessageContent(text) {
+        // Convert newlines to <br>
+        return text.replace(/\n/g, '<br>');
+    }
+    
+    getTagFromSubject(subject) {
+        const subjectLower = subject.toLowerCase();
+        
+        if (subjectLower.includes('konsultasi') || subjectLower.includes('tanya')) {
+            return 'konsultasi';
+        } else if (subjectLower.includes('harga') || subjectLower.includes('budget')) {
+            return 'harga';
+        } else if (subjectLower.includes('desain') || subjectLower.includes('layout')) {
+            return 'desain';
+        } else if (subjectLower.includes('material') || subjectLower.includes('bahan')) {
+            return 'material';
+        } else if (subjectLower.includes('garansi') || subjectLower.includes('keluhan')) {
+            return 'garansi';
+        } else {
+            return 'umum';
+        }
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    window.pesanManager = new PesanManager();
+});
+    </script>
+</body>
+</html>

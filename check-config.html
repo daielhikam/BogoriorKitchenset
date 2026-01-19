@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Tool - Bogorior Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .diagnostic-panel {
+            padding: 30px;
+        }
+        
+        .test-section {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .test-section h3 {
+            color: #059669;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-section h3 i {
+            font-size: 20px;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #059669;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #047857;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .result-container {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            border: 1px solid #e5e7eb;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            padding: 10px;
+            border-bottom: 1px solid #f1f1f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+        
+        .status-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .status-loading {
+            background: #dbeafe;
+            color: #3b82f6;
+        }
+        
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        
+        .log-output {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #059669;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .config-form {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-group input {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+        
+        .summary {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .summary h4 {
+            color: #0369a1;
+            margin-bottom: 10px;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #059669;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+            font-size: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-tools"></i> Diagnostic Tool - Bogorior Admin</h1>
+            <p>Cek koneksi dan konfigurasi sistem Anda</p>
+        </div>
+        
+        <div class="diagnostic-panel">
+            <!-- SECTION 1: API Connection Test -->
+            <div class="test-section">
+                <h3><i class="fas fa-plug"></i> 1. Test Koneksi API</h3>
+                <div class="test-buttons">
+                    <button class="btn btn-primary" onclick="testAPIConnection()">
+                        <i class="fas fa-bolt"></i> Test API Connection
+                    </button>
+                    <button class="btn btn-secondary" onclick="testLoginAPI()">
+                        <i class="fas fa-sign-in-alt"></i> Test Login API
+                    </button>
+                    <button class="btn btn-secondary" onclick="testRegisterAPI()">
+                        <i class="fas fa-user-plus"></i> Test Register API
+                    </button>
+                </div>
+                <div id="api-result" class="result-container"></div>
+            </div>
+            
+            <!-- SECTION 2: Database Test -->
+            <div class="test-section">
+                <h3><i class="fas fa-database"></i> 2. Test Koneksi Database</h3>
+                <div class="test-buttons">
+                    <button class="btn btn-primary" onclick="testDatabaseConnection()">
+                        <i class="fas fa-database"></i> Test Database
+                    </button>
+                    <button class="btn btn-secondary" onclick="testDatabaseTables()">
+                        <i class="fas fa-table"></i> Cek Tabel
+                    </button>
+                    <button class="btn btn-secondary" onclick="testAdminUsers()">
+                        <i class="fas fa-users"></i> Cek Admin Users
+                    </button>
+                </div>
+                <div class="config-form">
+                    <div class="form-group">
+                        <label>Database Host:</label>
+                        <input type="text" id="db-host" value="localhost" placeholder="localhost">
+                    </div>
+                    <div class="form-group">
+                        <label>Database Name:</label>
+                        <input type="text" id="db-name" value="bogorior_db" placeholder="bogorior_db">
+                    </div>
+                    <div class="form-group">
+                        <label>Username:</label>
+                        <input type="text" id="db-user" value="root" placeholder="root">
+                    </div>
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="db-pass" value="" placeholder="Password database">
+                    </div>
+                </div>
+                <div id="db-result" class="result-container"></div>
+            </div>
+            
+            <!-- SECTION 3: File Structure Check -->
+            <div class="test-section">
+                <h3><i class="fas fa-folder"></i> 3. Cek Struktur File</h3>
+                <div class="test-buttons">
+                    <button class="btn btn-primary" onclick="checkFileStructure()">
+                        <i class="fas fa-folder-open"></i> Cek Struktur
+                    </button>
+                    <button class="btn btn-secondary" onclick="checkRequiredFiles()">
+                        <i class="fas fa-file"></i> Cek File Penting
+                    </button>
+                    <button class="btn btn-danger" onclick="clearLocalStorage()">
+                        <i class="fas fa-trash"></i> Clear Local Storage
+                    </button>
+                </div>
+                <div id="file-result" class="result-container"></div>
+            </div>
+            
+            <!-- SECTION 4: Configuration Summary -->
+            <div class="summary">
+                <h4><i class="fas fa-chart-bar"></i> Status Sistem</h4>
+                <div class="summary-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">API Status</div>
+                        <div class="stat-value" id="api-status">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Database Status</div>
+                        <div class="stat-value" id="db-status">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">File Structure</div>
+                        <div class="stat-value" id="file-status">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">PHP Version</div>
+                        <div class="stat-value" id="php-version">-</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION 5: Quick Fix -->
+            <div class="test-section">
+                <h3><i class="fas fa-magic"></i> 4. Quick Fix & Solutions</h3>
+                <div class="test-buttons">
+                    <button class="btn btn-primary" onclick="generateConfigFile()">
+                        <i class="fas fa-file-code"></i> Generate Config File
+                    </button>
+                    <button class="btn btn-secondary" onclick="fixAPICors()">
+                        <i class="fas fa-cog"></i> Fix CORS Issues
+                    </button>
+                    <button class="btn btn-danger" onclick="resetDatabase()">
+                        <i class="fas fa-redo"></i> Reset Test Database
+                    </button>
+                </div>
+                <div id="fix-result" class="result-container"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Bogorior Admin System Diagnostic Tool v1.0 | &copy; 2024
+        </div>
+    </div>
+
+    <script>
+    class DiagnosticTool {
+        constructor() {
+            this.apiUrl = 'api/auth.php';
+            this.results = {
+                api: { status: 'unknown', message: '' },
+                database: { status: 'unknown', message: '' },
+                files: { status: 'unknown', message: '' }
+            };
+        }
+        
+        async testAPIConnection() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Testing API connection...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch(this.apiUrl + '?action=check_username&username=test');
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+                
+                let resultHTML = '';
+                
+                // Check response status
+                resultHTML += `<div class="result-item">
+                    <span>HTTP Status</span>
+                    <span class="status ${response.status === 200 ? 'status-success' : 'status-error'}">
+                        ${response.status} ${response.statusText}
+                    </span>
+                </div>`;
+                
+                // Check content type
+                const contentType = response.headers.get('content-type');
+                resultHTML += `<div class="result-item">
+                    <span>Content Type</span>
+                    <span class="status ${contentType && contentType.includes('json') ? 'status-success' : 'status-warning'}">
+                        ${contentType || 'Unknown'}
+                    </span>
+                </div>`;
+                
+                // Check response time
+                resultHTML += `<div class="result-item">
+                    <span>Response Time</span>
+                    <span class="status ${responseTime < 500 ? 'status-success' : responseTime < 2000 ? 'status-warning' : 'status-error'}">
+                        ${responseTime}ms
+                    </span>
+                </div>`;
+                
+                // Try to parse response
+                try {
+                    const text = await response.text();
+                    const isJson = text.trim().startsWith('{') || text.trim().startsWith('[');
+                    
+                    resultHTML += `<div class="result-item">
+                        <span>Response Format</span>
+                        <span class="status ${isJson ? 'status-success' : 'status-error'}">
+                            ${isJson ? 'Valid JSON' : 'Not JSON'}
+                        </span>
+                    </div>`;
+                    
+                    if (isJson) {
+                        const data = JSON.parse(text);
+                        resultHTML += `<div class="result-item">
+                            <span>API Response</span>
+                            <span class="status ${data.success !== false ? 'status-success' : 'status-error'}">
+                                ${data.success !== false ? 'Success' : 'Error'}
+                            </span>
+                        </div>`;
+                        
+                        resultHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                        
+                        this.results.api.status = data.success !== false ? 'success' : 'error';
+                        this.results.api.message = data.message || 'API responding';
+                    } else {
+                        resultHTML += `<div class="log-output">${text.substring(0, 500)}</div>`;
+                        this.results.api.status = 'error';
+                        this.results.api.message = 'API returned non-JSON response';
+                    }
+                } catch (parseError) {
+                    resultHTML += `<div class="result-item">
+                        <span>Parse Error</span>
+                        <span class="status status-error">${parseError.message}</span>
+                    </div>`;
+                    this.results.api.status = 'error';
+                    this.results.api.message = 'Failed to parse response';
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                this.updateSummary();
+                
+            } catch (error) {
+                document.getElementById('api-result').innerHTML = `
+                    <div class="result-item">
+                        <span>Connection Error</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                    <div class="log-output">${error.stack}</div>
+                `;
+                this.results.api.status = 'error';
+                this.results.api.message = error.message;
+                this.updateSummary();
+            }
+        }
+        
+        async testLoginAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Testing login API...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                const formData = new URLSearchParams({
+                    action: 'login',
+                    username: 'admin',
+                    password: 'password'
+                });
+                
+                const response = await fetch(this.apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                const text = await response.text();
+                let resultHTML = '';
+                
+                resultHTML += `<div class="result-item">
+                    <span>Login Test with admin/password</span>
+                    <span class="status ${response.status === 200 ? 'status-success' : 'status-error'}">
+                        ${response.status}
+                    </span>
+                </div>`;
+                
+                try {
+                    const data = JSON.parse(text);
+                    resultHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                    if (data.success) {
+                        resultHTML += `<div class="result-item">
+                            <span>Login Result</span>
+                            <span class="status status-success">SUCCESS - Token received</span>
+                        </div>`;
+                    } else {
+                        resultHTML += `<div class="result-item">
+                            <span>Login Result</span>
+                            <span class="status status-error">FAILED - ${data.message}</span>
+                        </div>`;
+                    }
+                } catch (e) {
+                    resultHTML += `<div class="log-output">${text}</div>`;
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Login Test Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        async testRegisterAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Testing register API...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                const randomId = Math.floor(Math.random() * 1000);
+                const testUsername = `testuser_${randomId}`;
+                const testEmail = `test${randomId}@test.com`;
+                
+                const formData = new URLSearchParams({
+                    action: 'register',
+                    username: testUsername,
+                    password: 'Test123!@#',
+                    full_name: 'Test User',
+                    email: testEmail,
+                    role: 'admin',
+                    registration_key: 'BOGORIOR-ADMIN-KEY-2024'
+                });
+                
+                const response = await fetch(this.apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                const text = await response.text();
+                let resultHTML = '';
+                
+                resultHTML += `<div class="result-item">
+                    <span>Register Test User</span>
+                    <span class="status ${response.status === 200 ? 'status-success' : 'status-error'}">
+                        ${response.status}
+                    </span>
+                </div>`;
+                
+                try {
+                    const data = JSON.parse(text);
+                    resultHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                    if (data.success) {
+                        resultHTML += `<div class="result-item">
+                            <span>Register Result</span>
+                            <span class="status status-success">SUCCESS - User created</span>
+                        </div>`;
+                    } else {
+                        resultHTML += `<div class="result-item">
+                            <span>Register Result</span>
+                            <span class="status status-warning">FAILED - ${data.message}</span>
+                        </div>`;
+                    }
+                } catch (e) {
+                    resultHTML += `<div class="log-output">${text.substring(0, 500)}</div>`;
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Register Test Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        async testDatabaseConnection() {
+            const resultDiv = document.getElementById('db-result');
+            const host = document.getElementById('db-host').value;
+            const name = document.getElementById('db-name').value;
+            const user = document.getElementById('db-user').value;
+            const pass = document.getElementById('db-pass').value;
+            
+            resultDiv.innerHTML = '<div class="result-item"><span>Testing database connection...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                // Test via API
+                const formData = new URLSearchParams({
+                    action: 'test_db',
+                    host: host,
+                    database: name,
+                    username: user,
+                    password: pass
+                });
+                
+                const response = await fetch('api/test_db.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                const text = await response.text();
+                let resultHTML = '';
+                
+                try {
+                    const data = JSON.parse(text);
+                    
+                    if (data.success) {
+                        resultHTML += `<div class="result-item">
+                            <span>Database Connection</span>
+                            <span class="status status-success">SUCCESS</span>
+                        </div>`;
+                        
+                        resultHTML += `<div class="result-item">
+                            <span>Server Version</span>
+                            <span>${data.version}</span>
+                        </div>`;
+                        
+                        resultHTML += `<div class="result-item">
+                            <span>Database Name</span>
+                            <span>${data.database}</span>
+                        </div>`;
+                        
+                        this.results.database.status = 'success';
+                        this.results.database.message = 'Connected to database';
+                        
+                    } else {
+                        resultHTML += `<div class="result-item">
+                            <span>Database Connection</span>
+                            <span class="status status-error">FAILED</span>
+                        </div>`;
+                        
+                        resultHTML += `<div class="result-item">
+                            <span>Error Message</span>
+                            <span class="status status-error">${data.message}</span>
+                        </div>`;
+                        
+                        this.results.database.status = 'error';
+                        this.results.database.message = data.message;
+                    }
+                    
+                    resultHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                } catch (e) {
+                    // If no test_db.php, try direct connection via current API
+                    resultHTML += `<div class="result-item">
+                        <span>Direct Connection Test</span>
+                        <span class="status status-warning">Using fallback method</span>
+                    </div>`;
+                    
+                    // Try to get any data from API that requires DB
+                    const apiResponse = await fetch(this.apiUrl + '?action=check_username&username=admin');
+                    const apiText = await apiResponse.text();
+                    
+                    try {
+                        const apiData = JSON.parse(apiText);
+                        if (apiData.success !== undefined) {
+                            resultHTML += `<div class="result-item">
+                                <span>Database Status via API</span>
+                                <span class="status status-success">CONNECTED</span>
+                            </div>`;
+                            this.results.database.status = 'success';
+                            this.results.database.message = 'Database connected via API';
+                        }
+                    } catch (apiError) {
+                        resultHTML += `<div class="result-item">
+                            <span>Database Status</span>
+                            <span class="status status-error">DISCONNECTED</span>
+                        </div>`;
+                        this.results.database.status = 'error';
+                        this.results.database.message = 'Cannot connect to database';
+                    }
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                this.updateSummary();
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Database Test Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+                this.results.database.status = 'error';
+                this.results.database.message = error.message;
+                this.updateSummary();
+            }
+        }
+        
+        async testDatabaseTables() {
+            const resultDiv = document.getElementById('db-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Checking database tables...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                // Try to check tables via custom endpoint
+                const response = await fetch('api/test_db.php?action=check_tables');
+                const text = await response.text();
+                
+                let resultHTML = '';
+                
+                try {
+                    const data = JSON.parse(text);
+                    
+                    if (data.success) {
+                        resultHTML += `<div class="result-item">
+                            <span>Table Check</span>
+                            <span class="status status-success">SUCCESS</span>
+                        </div>`;
+                        
+                        if (data.tables && data.tables.length > 0) {
+                            resultHTML += `<div class="result-item">
+                                <span>Total Tables Found</span>
+                                <span class="status status-success">${data.tables.length}</span>
+                            </div>`;
+                            
+                            data.tables.forEach(table => {
+                                const statusClass = table.exists ? 'status-success' : 'status-error';
+                                const statusText = table.exists ? 'Exists' : 'Missing';
+                                
+                                resultHTML += `<div class="result-item">
+                                    <span>${table.name}</span>
+                                    <span class="status ${statusClass}">${statusText}</span>
+                                </div>`;
+                            });
+                        }
+                    } else {
+                        resultHTML += `<div class="result-item">
+                            <span>Table Check</span>
+                            <span class="status status-error">FAILED</span>
+                        </div>`;
+                    }
+                    
+                } catch (e) {
+                    // Fallback: check via API responses
+                    resultHTML += `<div class="result-item">
+                        <span>Table Check Method</span>
+                        <span class="status status-warning">Using API fallback</span>
+                    </div>`;
+                    
+                    // Check admin_users table via login attempt
+                    const loginResponse = await fetch(this.apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: 'action=login&username=admin&password=password'
+                    });
+                    
+                    const loginText = await loginResponse.text();
+                    
+                    try {
+                        const loginData = JSON.parse(loginText);
+                        
+                        if (loginData.message && loginData.message.includes('tidak ditemukan')) {
+                            resultHTML += `<div class="result-item">
+                                <span>admin_users Table</span>
+                                <span class="status status-error">MISSING or EMPTY</span>
+                            </div>`;
+                        } else {
+                            resultHTML += `<div class="result-item">
+                                <span>admin_users Table</span>
+                                <span class="status status-success">EXISTS</span>
+                            </div>`;
+                        }
+                    } catch (parseError) {
+                        resultHTML += `<div class="result-item">
+                            <span>admin_users Table</span>
+                            <span class="status status-error">UNKNOWN</span>
+                        </div>`;
+                    }
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Table Check Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        async testAdminUsers() {
+            const resultDiv = document.getElementById('db-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Checking admin users...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                // Try to get users via API
+                const response = await fetch('api/test_db.php?action=get_users');
+                const text = await response.text();
+                
+                let resultHTML = '';
+                
+                try {
+                    const data = JSON.parse(text);
+                    
+                    if (data.success && data.users) {
+                        resultHTML += `<div class="result-item">
+                            <span>Total Admin Users</span>
+                            <span class="status status-success">${data.users.length}</span>
+                        </div>`;
+                        
+                        data.users.forEach(user => {
+                            resultHTML += `<div class="result-item">
+                                <span>${user.username} (${user.role})</span>
+                                <span class="status ${user.aktif == 1 ? 'status-success' : 'status-error'}">
+                                    ${user.aktif == 1 ? 'Active' : 'Inactive'}
+                                </span>
+                            </div>`;
+                        });
+                    } else {
+                        resultHTML += `<div class="result-item">
+                            <span>Admin Users</span>
+                            <span class="status status-error">No users found</span>
+                        </div>`;
+                    }
+                    
+                } catch (e) {
+                    // Fallback method
+                    resultHTML += `<div class="result-item">
+                        <span>Admin Users Check</span>
+                        <span class="status status-warning">Using fallback method</span>
+                    </div>`;
+                    
+                    // Try login with known users
+                    const testUsers = [
+                        {username: 'admin', password: 'password'},
+                        {username: 'desainer', password: 'password'},
+                        {username: 'marketing', password: 'password'}
+                    ];
+                    
+                    for (const user of testUsers) {
+                        const loginResponse = await fetch(this.apiUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: `action=login&username=${user.username}&password=${user.password}`
+                        });
+                        
+                        const loginText = await loginResponse.text();
+                        
+                        try {
+                            const loginData = JSON.parse(loginText);
+                            resultHTML += `<div class="result-item">
+                                <span>${user.username}</span>
+                                <span class="status ${loginData.success ? 'status-success' : 'status-error'}">
+                                    ${loginData.success ? 'Valid' : 'Invalid'}
+                                </span>
+                            </div>`;
+                        } catch (parseError) {
+                            resultHTML += `<div class="result-item">
+                                <span>${user.username}</span>
+                                <span class="status status-error">Check failed</span>
+                            </div>`;
+                        }
+                    }
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Admin Users Check Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        async checkFileStructure() {
+            const resultDiv = document.getElementById('file-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Checking file structure...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                const requiredFiles = [
+                    'index.html',
+                    'register.html',
+                    'api/auth.php',
+                    'css/login.css',
+                    'css/register.css',
+                    'database.sql'
+                ];
+                
+                let resultHTML = '';
+                let missingFiles = [];
+                let existingFiles = [];
+                
+                // Check each file
+                for (const file of requiredFiles) {
+                    try {
+                        const response = await fetch(file, { method: 'HEAD' });
+                        if (response.status === 200 || response.status === 0) {
+                            existingFiles.push(file);
+                            resultHTML += `<div class="result-item">
+                                <span>${file}</span>
+                                <span class="status status-success">Found</span>
+                            </div>`;
+                        } else {
+                            missingFiles.push(file);
+                            resultHTML += `<div class="result-item">
+                                <span>${file}</span>
+                                <span class="status status-error">Missing</span>
+                            </div>`;
+                        }
+                    } catch {
+                        missingFiles.push(file);
+                        resultHTML += `<div class="result-item">
+                            <span>${file}</span>
+                            <span class="status status-error">Missing</span>
+                        </div>`;
+                    }
+                }
+                
+                // Summary
+                resultHTML += `<div class="result-item" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+                    <span><strong>Summary</strong></span>
+                    <span class="status ${missingFiles.length === 0 ? 'status-success' : missingFiles.length < 3 ? 'status-warning' : 'status-error'}">
+                        ${existingFiles.length}/${requiredFiles.length} Files Found
+                    </span>
+                </div>`;
+                
+                if (missingFiles.length > 0) {
+                    resultHTML += `<div class="result-item">
+                        <span>Missing Files:</span>
+                        <span>${missingFiles.join(', ')}</span>
+                    </div>`;
+                }
+                
+                this.results.files.status = missingFiles.length === 0 ? 'success' : 
+                                           missingFiles.length < 3 ? 'warning' : 'error';
+                this.results.files.message = `${existingFiles.length}/${requiredFiles.length} files found`;
+                
+                resultDiv.innerHTML = resultHTML;
+                this.updateSummary();
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>File Check Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+                this.results.files.status = 'error';
+                this.results.files.message = error.message;
+                this.updateSummary();
+            }
+        }
+        
+        async checkRequiredFiles() {
+            const resultDiv = document.getElementById('file-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Checking required files...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                const criticalFiles = [
+                    { path: 'api/auth.php', description: 'Main API File' },
+                    { path: 'index.html', description: 'Login Page' },
+                    { path: 'css/login.css', description: 'Login Styles' }
+                ];
+                
+                let resultHTML = '';
+                let allCriticalOk = true;
+                
+                for (const file of criticalFiles) {
+                    try {
+                        const response = await fetch(file.path);
+                        const status = response.status;
+                        
+                        if (status === 200 || status === 0) {
+                            // Try to get file size
+                            let sizeInfo = '';
+                            try {
+                                const blob = await response.blob();
+                                sizeInfo = ` (${(blob.size / 1024).toFixed(1)} KB)`;
+                            } catch {}
+                            
+                            resultHTML += `<div class="result-item">
+                                <span>${file.description}</span>
+                                <span class="status status-success">OK${sizeInfo}</span>
+                            </div>`;
+                        } else {
+                            resultHTML += `<div class="result-item">
+                                <span>${file.description}</span>
+                                <span class="status status-error">HTTP ${status}</span>
+                            </div>`;
+                            allCriticalOk = false;
+                        }
+                    } catch {
+                        resultHTML += `<div class="result-item">
+                            <span>${file.description}</span>
+                            <span class="status status-error">Not Found</span>
+                        </div>`;
+                        allCriticalOk = false;
+                    }
+                }
+                
+                resultHTML += `<div class="result-item" style="margin-top: 20px;">
+                    <span><strong>Critical Files Status</strong></span>
+                    <span class="status ${allCriticalOk ? 'status-success' : 'status-error'}">
+                        ${allCriticalOk ? 'ALL OK' : 'ISSUES FOUND'}
+                    </span>
+                </div>`;
+                
+                if (!allCriticalOk) {
+                    resultHTML += `<div style="margin-top: 15px; padding: 15px; background: #fee2e2; border-radius: 6px;">
+                        <strong>Solution:</strong> Pastikan semua file critical sudah ada di server. 
+                        Periksa struktur folder dan permissions.
+                    </div>`;
+                }
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>File Check Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        clearLocalStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            document.getElementById('file-result').innerHTML = `
+                <div class="result-item">
+                    <span>Local Storage</span>
+                    <span class="status status-success">Cleared</span>
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: #d1fae5; border-radius: 6px;">
+                    Semua data local storage telah dihapus. Refresh halaman untuk efek penuh.
+                </div>
+            `;
+        }
+        
+        updateSummary() {
+            // Update API status
+            const apiStatusElement = document.getElementById('api-status');
+            if (this.results.api.status === 'success') {
+                apiStatusElement.textContent = '✓ OK';
+                apiStatusElement.style.color = '#059669';
+            } else if (this.results.api.status === 'error') {
+                apiStatusElement.textContent = '✗ Error';
+                apiStatusElement.style.color = '#ef4444';
+            } else {
+                apiStatusElement.textContent = '? Unknown';
+                apiStatusElement.style.color = '#6b7280';
+            }
+            
+            // Update DB status
+            const dbStatusElement = document.getElementById('db-status');
+            if (this.results.database.status === 'success') {
+                dbStatusElement.textContent = '✓ OK';
+                dbStatusElement.style.color = '#059669';
+            } else if (this.results.database.status === 'error') {
+                dbStatusElement.textContent = '✗ Error';
+                dbStatusElement.style.color = '#ef4444';
+            } else {
+                dbStatusElement.textContent = '? Unknown';
+                dbStatusElement.style.color = '#6b7280';
+            }
+            
+            // Update File status
+            const fileStatusElement = document.getElementById('file-status');
+            if (this.results.files.status === 'success') {
+                fileStatusElement.textContent = '✓ OK';
+                fileStatusElement.style.color = '#059669';
+            } else if (this.results.files.status === 'error') {
+                fileStatusElement.textContent = '✗ Error';
+                fileStatusElement.style.color = '#ef4444';
+            } else if (this.results.files.status === 'warning') {
+                fileStatusElement.textContent = '⚠ Warning';
+                fileStatusElement.style.color = '#d97706';
+            } else {
+                fileStatusElement.textContent = '? Unknown';
+                fileStatusElement.style.color = '#6b7280';
+            }
+            
+            // Try to detect PHP version
+            this.detectPHPVersion();
+        }
+        
+        async detectPHPVersion() {
+            try {
+                const response = await fetch('api/auth.php?action=phpinfo');
+                const text = await response.text();
+                
+                // Look for PHP version in response
+                const versionMatch = text.match(/PHP Version ([\d\.]+)/i);
+                if (versionMatch) {
+                    document.getElementById('php-version').textContent = versionMatch[1];
+                } else {
+                    // Try another method
+                    const testResponse = await fetch('api/auth.php');
+                    const headers = testResponse.headers;
+                    
+                    // Check Server header
+                    const serverHeader = headers.get('Server');
+                    if (serverHeader && serverHeader.includes('PHP')) {
+                        document.getElementById('php-version').textContent = 'Detected';
+                    } else {
+                        document.getElementById('php-version').textContent = 'Unknown';
+                    }
+                }
+            } catch {
+                document.getElementById('php-version').textContent = 'Not detected';
+            }
+        }
+        
+        async generateConfigFile() {
+            const resultDiv = document.getElementById('fix-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Generating configuration files...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                // Create config.php content
+                const configContent = `<?php
+// Database Configuration
+define('DB_HOST', '${document.getElementById('db-host').value}');
+define('DB_USER', '${document.getElementById('db-user').value}');
+define('DB_PASS', '${document.getElementById('db-pass').value}');
+define('DB_NAME', '${document.getElementById('db-name').value}');
+
+// Application Configuration
+define('APP_NAME', 'Bogorior Admin');
+define('APP_VERSION', '2.0');
+define('APP_URL', 'http://' . \$_SERVER['HTTP_HOST'] . dirname(\$_SERVER['PHP_SELF']));
+
+// Security
+define('SECRET_KEY', 'bogorior_${Date.now()}');
+define('TOKEN_EXPIRE', 86400); // 24 jam
+
+// CORS Settings
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+
+// Error Reporting (development only)
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Timezone
+date_default_timezone_set('Asia/Jakarta');
+?>`;
+                
+                // Create .htaccess content
+                const htaccessContent = `# API .htaccess
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "POST, GET, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    
+    # Handle preflight requests
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule ^(.*)$ $1 [R=200,L]
+</IfModule>
+
+# PHP Settings
+php_flag display_errors on
+php_value error_reporting E_ALL
+`;
+                
+                let resultHTML = `
+                    <div class="result-item">
+                        <span>Configuration Generated</span>
+                        <span class="status status-success">Ready</span>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <h4>config.php</h4>
+                        <pre style="font-size: 11px;">${configContent.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+                        
+                        <h4>.htaccess</h4>
+                        <pre style="font-size: 11px;">${htaccessContent}</pre>
+                        
+                        <div style="margin-top: 15px; padding: 15px; background: #d1fae5; border-radius: 6px;">
+                            <strong>Instructions:</strong><br>
+                            1. Create file <code>config.php</code> in api/ folder<br>
+                            2. Create file <code>.htaccess</code> in api/ folder<br>
+                            3. Update auth.php to include config.php
+                        </div>
+                    </div>
+                `;
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Config Generation Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        async fixAPICors() {
+            const resultDiv = document.getElementById('fix-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Fixing CORS issues...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                // Create a test to check current CORS headers
+                const testResponse = await fetch(this.apiUrl);
+                const corsHeaders = {};
+                
+                // Check existing headers
+                ['Access-Control-Allow-Origin', 'Access-Control-Allow-Methods', 'Access-Control-Allow-Headers'].forEach(header => {
+                    const value = testResponse.headers.get(header);
+                    corsHeaders[header] = value;
+                });
+                
+                let resultHTML = `
+                    <div class="result-item">
+                        <span>Current CORS Headers</span>
+                        <span class="status ${corsHeaders['Access-Control-Allow-Origin'] ? 'status-success' : 'status-error'}">
+                            ${corsHeaders['Access-Control-Allow-Origin'] ? 'Set' : 'Not Set'}
+                        </span>
+                    </div>
+                `;
+                
+                // Show current headers
+                Object.entries(corsHeaders).forEach(([header, value]) => {
+                    if (value) {
+                        resultHTML += `<div class="result-item">
+                            <span>${header}</span>
+                            <span>${value}</span>
+                        </div>`;
+                    }
+                });
+                
+                // Provide solution
+                resultHTML += `
+                    <div style="margin-top: 15px; padding: 15px; background: #fef3c7; border-radius: 6px;">
+                        <strong>Solution untuk CORS Issues:</strong><br><br>
+                        
+                        1. <strong>Update auth.php</strong> - Tambahkan di paling atas:<br>
+                        <code style="font-size: 11px; display: block; margin: 5px 0; padding: 5px; background: white;">
+                            header('Access-Control-Allow-Origin: *');<br>
+                            header('Access-Control-Allow-Methods: POST, GET, OPTIONS');<br>
+                            header('Access-Control-Allow-Headers: Content-Type');<br>
+                            if (\$_SERVER['REQUEST_METHOD'] === 'OPTIONS') {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;http_response_code(200);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;exit();<br>
+                            }
+                        </code><br>
+                        
+                        2. <strong>Create .htaccess file</strong> in api/ folder dengan content diatas<br><br>
+                        
+                        3. <strong>Test dengan curl:</strong><br>
+                        <code>curl -X OPTIONS http://localhost/bogorior-admin/api/auth.php -I</code>
+                    </div>
+                `;
+                
+                resultDiv.innerHTML = resultHTML;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>CORS Fix Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        async resetDatabase() {
+            const resultDiv = document.getElementById('fix-result');
+            resultDiv.innerHTML = '<div class="result-item"><span>Resetting test database...</span><span class="status status-loading">Loading...</span></div>';
+            
+            try {
+                // Create SQL for reset
+                const resetSQL = `-- Reset Bogorior Database
+DELETE FROM aktivitas_admin;
+DELETE FROM admin_users WHERE username LIKE 'testuser_%';
+
+-- Insert default admin users if not exists
+INSERT IGNORE INTO admin_users (username, password, nama_lengkap, email, role, registration_key, aktif) VALUES
+('admin', '\$2y\$10\$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administrator Utama', 'admin@bogorior.com', 'super_admin', 'BOGORIOR-ADMIN-KEY-2024', 1),
+('desainer', '\$2y\$10\$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Ahmad Rizki', 'desainer@bogorior.com', 'desainer', 'BOGORIOR-DESIGNER-KEY-2024', 1),
+('marketing', '\$2y\$10\$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Sarah Wijaya', 'marketing@bogorior.com', 'marketing', 'BOGORIOR-MARKETING-KEY-2024', 1);
+`;
+
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Database Reset Script</span>
+                        <span class="status status-success">Generated</span>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <h4>SQL Reset Script:</h4>
+                        <pre style="font-size: 11px;">${resetSQL.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+                        
+                        <div style="margin-top: 15px; padding: 15px; background: #fee2e2; border-radius: 6px;">
+                            <strong>Warning:</strong> Jalankan script ini di phpMyAdmin untuk mereset data test dan mengembalikan user default.
+                            <br><br>
+                            <strong>Default Login:</strong><br>
+                            • Username: <code>admin</code> | Password: <code>password</code><br>
+                            • Username: <code>desainer</code> | Password: <code>password</code><br>
+                            • Username: <code>marketing</code> | Password: <code>password</code>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-item">
+                        <span>Reset Failed</span>
+                        <span class="status status-error">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    // Initialize diagnostic tool
+    const diagnostic = new DiagnosticTool();
+    
+    // Auto-run basic tests on load
+    window.addEventListener('load', function() {
+        setTimeout(() => {
+            diagnostic.testAPIConnection();
+            diagnostic.checkFileStructure();
+        }, 1000);
+    });
+    
+    // Make functions global
+    window.testAPIConnection = () => diagnostic.testAPIConnection();
+    window.testLoginAPI = () => diagnostic.testLoginAPI();
+    window.testRegisterAPI = () => diagnostic.testRegisterAPI();
+    window.testDatabaseConnection = () => diagnostic.testDatabaseConnection();
+    window.testDatabaseTables = () => diagnostic.testDatabaseTables();
+    window.testAdminUsers = () => diagnostic.testAdminUsers();
+    window.checkFileStructure = () => diagnostic.checkFileStructure();
+    window.checkRequiredFiles = () => diagnostic.checkRequiredFiles();
+    window.clearLocalStorage = () => diagnostic.clearLocalStorage();
+    window.generateConfigFile = () => diagnostic.generateConfigFile();
+    window.fixAPICors = () => diagnostic.fixAPICors();
+    window.resetDatabase = () => diagnostic.resetDatabase();
+    </script>
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery Project - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/gallery_project.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-images"></i>
+                            Gallery Project
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola foto-foto project kitchen set dari semua tahapan pengerjaan. 
+                            Total: <span id="totalGallery">0</span> foto
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="uploadPhotosBtn">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload Foto</span>
+                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="zip">
+                                        <i class="fas fa-file-archive"></i> Download ZIP
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Foto</div>
+                        <div class="stat-card-value" id="totalPhotos">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua waktu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Foto Proses</div>
+                        <div class="stat-card-value" id="processPhotos">0</div>
+                        <div class="stat-card-change" id="processChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Project aktif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Foto Hasil</div>
+                        <div class="stat-card-value" id="resultPhotos">0</div>
+                        <div class="stat-card-change" id="resultChange">
+                            <i class="fas fa-star"></i>
+                            <span>Project selesai</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Project Bergambar</div>
+                        <div class="stat-card-value" id="projectsWithPhotos">0</div>
+                        <div class="stat-card-change" id="projectsChange">
+                            <i class="fas fa-spinner"></i>
+                            <span>Dengan dokumentasi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Project -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-project-diagram"></i>
+                                Project
+                            </label>
+                            <select class="form-control form-select" id="projectFilter">
+                                <option value="">Semua Project</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Jenis Foto -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Jenis Foto
+                            </label>
+                            <select class="form-control form-select" id="typeFilter">
+                                <option value="">Semua Jenis</option>
+                                <option value="sebelum">Sebelum</option>
+                                <option value="proses">Proses</option>
+                                <option value="sesudah">Sesudah</option>
+                                <option value="detail">Detail</option>
+                                <option value="desain">Desain</option>
+                                <option value="material">Material</option>
+                            </select>
+                        </div>
+
+                        <!-- Status Project -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-check-circle"></i>
+                                Status Project
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="desain">Desain</option>
+                                <option value="approval_desain">Approval Desain</option>
+                                <option value="produksi">Produksi</option>
+                                <option value="pemasangan">Pemasangan</option>
+                                <option value="finishing">Finishing</option>
+                                <option value="selesai">Selesai</option>
+                                <option value="garansi">Garansi</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Upload
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan nama project, deskripsi foto..."
+                                       class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua foto</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="page-header-actions">
+                <div class="view-toggle">
+                    <button class="btn btn-outline active" id="gridViewBtn">
+                        <i class="fas fa-th-large"></i>
+                        <span>Grid View</span>
+                    </button>
+                    <button class="btn btn-outline" id="listViewBtn">
+                        <i class="fas fa-list"></i>
+                        <span>List View</span>
+                    </button>
+                    <button class="btn btn-outline" id="thumbnailViewBtn">
+                        <i class="fas fa-th"></i>
+                        <span>Thumbnail</span>
+                    </button>
+                </div>
+                <div class="sort-controls">
+                    <select class="form-select" id="sortSelect">
+                        <option value="newest">Terbaru</option>
+                        <option value="oldest">Terlama</option>
+                        <option value="project">Nama Project</option>
+                        <option value="type">Jenis Foto</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid View -->
+            <div class="gallery-grid" id="gridView">
+                <!-- Gallery items will be loaded here -->
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>Memuat gallery project...</p>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <div class="list-view" id="listView" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list"></i>
+                            Daftar Foto Project
+                        </div>
+                        <div class="card-actions">
+                            <div class="checkbox">
+                                <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                            </div>
+                            <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Bulk Actions -->
+                        <div class="bulk-actions" id="bulkActions" style="display: none;">
+                            <div class="bulk-info">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="selectedCount">0</span> foto terpilih
+                            </div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-warning btn-sm" id="bulkEditBtn">
+                                    <i class="fas fa-edit"></i> Edit Deskripsi
+                                </button>
+                                <button class="btn btn-primary btn-sm" id="bulkMoveBtn">
+                                    <i class="fas fa-folder"></i> Pindah Project
+                                </button>
+                                <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                                <button class="btn btn-light btn-sm" id="cancelSelection">
+                                    <i class="fas fa-times"></i> Batal
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="galleryTable">
+                                <thead>
+                                    <tr>
+                                        <th width="50">
+                                            <input type="checkbox" id="selectAllHeader">
+                                        </th>
+                                        <th width="100">Preview</th>
+                                        <th>Nama File</th>
+                                        <th width="120">Jenis Foto</th>
+                                        <th>Project</th>
+                                        <th width="150">Deskripsi</th>
+                                        <th width="120">Tanggal Upload</th>
+                                        <th width="100">Thumbnail</th>
+                                        <th width="150" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <tr id="loadingRow">
+                                        <td colspan="9" class="text-center py-5">
+                                            <div class="loading-state">
+                                                <div class="loading-spinner"></div>
+                                                <p>Memuat data gallery...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="table-pagination">
+                            <div class="pagination-info">
+                                Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                                <span id="totalRecords">0</span> foto
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" id="prevPage" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers" class="page-numbers">
+                                    <!-- Page numbers will be inserted here -->
+                                </div>
+                                <button class="page-btn" id="nextPage" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Uploads -->
+            <div class="recent-uploads">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-history"></i>
+                            Upload Terbaru
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-text" id="refreshRecent">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="recent-list" id="recentList">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Memuat upload terbaru...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Statistics -->
+            <div class="project-stats">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Distribusi Jenis Foto
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-icon" id="refreshStatsChart" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-chart">
+                            <canvas id="typeDistributionChart"></canvas>
+                        </div>
+                        <div class="stats-legend" id="statsLegend">
+                            <!-- Legend will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Upload Photos Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-upload"></i>
+                    Upload Foto Project
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm">
+                    <div class="form-grid">
+                        <!-- Project Selection -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-project-diagram"></i>
+                                Project <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="projectId" required>
+                                <option value="">Pilih Project</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Photo Type -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Jenis Foto <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="photoType" required>
+                                <option value="">Pilih Jenis Foto</option>
+                                <option value="sebelum">Sebelum</option>
+                                <option value="proses">Proses</option>
+                                <option value="sesudah">Sesudah</option>
+                                <option value="detail">Detail</option>
+                                <option value="desain">Desain</option>
+                                <option value="material">Material</option>
+                            </select>
+                        </div>
+
+                        <!-- Photo Description -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-align-left"></i>
+                                Deskripsi Foto
+                            </label>
+                            <textarea class="form-control" id="photoDescription" 
+                                      rows="2" placeholder="Deskripsi singkat tentang foto..."
+                                      maxlength="200"></textarea>
+                            <div class="char-counter">
+                                <span id="descriptionCounter">0</span>/200 karakter
+                            </div>
+                        </div>
+
+                        <!-- Set as Thumbnail -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Set as Thumbnail
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="setThumbnail" name="setThumbnail" value="1">
+                                <label for="setThumbnail" class="toggle-label"></label>
+                                <span class="toggle-text" id="thumbnailText">Tidak</span>
+                            </div>
+                            <div class="form-help">
+                                Thumbnail akan ditampilkan sebagai foto utama project
+                            </div>
+                        </div>
+
+                        <!-- Order -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sort-numeric-down"></i>
+                                Urutan
+                            </label>
+                            <input type="number" class="form-control" id="photoOrder" 
+                                   min="0" value="0" placeholder="Urutan tampil">
+                            <div class="form-help">
+                                Angka lebih kecil = tampil lebih awal
+                            </div>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-images"></i>
+                                Pilih Foto <span class="required">*</span>
+                            </label>
+                            <div class="file-upload-container">
+                                <div class="drop-zone" id="dropZone">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <h4>Drag & Drop foto di sini</h4>
+                                    <p>atau klik untuk memilih file</p>
+                                    <span class="file-types">JPG, PNG, GIF, WebP (Maks. 10MB per file)</span>
+                                </div>
+                                <input type="file" id="photoFiles" multiple 
+                                       accept="image/*" style="display: none;">
+                                
+                                <div class="file-preview" id="filePreview">
+                                    <!-- File previews will be shown here -->
+                                </div>
+                                
+                                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                                    <div class="progress-info">
+                                        <span>Mengupload: <span id="currentFile">0</span>/<span id="totalFiles">0</span></span>
+                                        <span id="progressPercent">0%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progressFill"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelUpload">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="startUpload" disabled>
+                    <i class="fas fa-upload"></i>
+                    Upload Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Photo Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-edit"></i>
+                    Edit Foto Project
+                </h3>
+                <button class="modal-close" id="closeEditModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editGalleryId">
+                    
+                    <div class="photo-preview mb-4">
+                        <img id="editPhotoPreview" src="" alt="Photo Preview" class="preview-image">
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Jenis Foto
+                            </label>
+                            <select class="form-control form-select" id="editPhotoType">
+                                <option value="sebelum">Sebelum</option>
+                                <option value="proses">Proses</option>
+                                <option value="sesudah">Sesudah</option>
+                                <option value="detail">Detail</option>
+                                <option value="desain">Desain</option>
+                                <option value="material">Material</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Thumbnail
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="editThumbnail" name="editThumbnail" value="1">
+                                <label for="editThumbnail" class="toggle-label"></label>
+                                <span class="toggle-text" id="editThumbnailText">Tidak</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sort-numeric-down"></i>
+                                Urutan
+                            </label>
+                            <input type="number" class="form-control" id="editPhotoOrder" 
+                                   min="0" value="0">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-align-left"></i>
+                                Deskripsi Foto
+                            </label>
+                            <textarea class="form-control" id="editPhotoDescription" 
+                                      rows="3" maxlength="200"></textarea>
+                            <div class="char-counter">
+                                <span id="editDescriptionCounter">0</span>/200 karakter
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelEdit">
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveEdit">
+                    <i class="fas fa-save"></i>
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Viewer Modal -->
+    <div class="modal" id="viewerModal">
+        <div class="modal-content modal-xl">
+            <div class="modal-header">
+                <h3 class="modal-title" id="viewerTitle">
+                    <i class="fas fa-image"></i>
+                    Lihat Foto
+                </h3>
+                <button class="modal-close" id="closeViewer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="photo-viewer">
+                    <div class="viewer-controls">
+                        <button class="btn btn-icon viewer-btn" id="prevPhoto">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="viewer-info">
+                            <span id="currentIndex">1</span> dari <span id="totalPhotosViewer">1</span>
+                            <div class="photo-details" id="photoDetails">
+                                <!-- Photo details will be shown here -->
+                            </div>
+                        </div>
+                        <button class="btn btn-icon viewer-btn" id="nextPhoto">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="viewer-image">
+                        <img id="viewerImage" src="" alt="Viewing Photo">
+                    </div>
+                    <div class="viewer-actions">
+                        <button class="btn btn-outline" id="downloadPhoto">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        <button class="btn btn-outline" id="rotateLeft">
+                            <i class="fas fa-redo"></i> Putar Kiri
+                        </button>
+                        <button class="btn btn-outline" id="rotateRight">
+                            <i class="fas fa-undo"></i> Putar Kanan
+                        </button>
+                        <button class="btn btn-primary" id="editFromViewer">
+                            <i class="fas fa-edit"></i> Edit Foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/gallery.js"></script>
+</body>
+</html>

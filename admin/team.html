@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Team - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/team.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-users"></i>
+                            Manajemen Team
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola tim Bogorior KitchenSet. 
+                            Total: <span id="totalTeam">0</span> anggota team
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="addTeamBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Team</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Team</div>
+                        <div class="stat-card-value" id="totalTeamCount">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua waktu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Team Aktif</div>
+                        <div class="stat-card-value" id="activeTeam">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Sedang aktif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Lead Designer</div>
+                        <div class="stat-card-value" id="designerTeam">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-palette"></i>
+                            <span>Tim desain</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-user-cog"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Project Manager</div>
+                        <div class="stat-card-value" id="pmTeam">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-tasks"></i>
+                            <span>Manajer proyek</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-secondary">
+                        <i class="fas fa-hammer"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Craftsman</div>
+                        <div class="stat-card-value" id="craftsmanTeam">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-tools"></i>
+                            <span>Tim produksi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan nama, posisi, atau email..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Position -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-briefcase"></i>
+                                Posisi
+                            </label>
+                            <select class="form-control form-select" id="positionFilter">
+                                <option value="">Semua Posisi</option>
+                                <option value="Lead Designer">Lead Designer</option>
+                                <option value="Designer">Designer</option>
+                                <option value="Project Manager">Project Manager</option>
+                                <option value="Head Craftsman">Head Craftsman</option>
+                                <option value="Craftsman">Craftsman</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-toggle-on"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="1">Aktif</option>
+                                <option value="0">Tidak Aktif</option>
+                            </select>
+                        </div>
+
+                        <!-- Experience -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-clock"></i>
+                                Pengalaman
+                            </label>
+                            <select class="form-control form-select" id="experienceFilter">
+                                <option value="">Semua Pengalaman</option>
+                                <option value="1-3">1-3 Tahun</option>
+                                <option value="3-5">3-5 Tahun</option>
+                                <option value="5-10">5-10 Tahun</option>
+                                <option value="10+">10+ Tahun</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="page-header-actions">
+                <div class="view-toggle">
+                    <button class="btn btn-outline active" id="gridViewBtn">
+                        <i class="fas fa-th-large"></i>
+                        <span>Card View</span>
+                    </button>
+                    <button class="btn btn-outline" id="tableViewBtn">
+                        <i class="fas fa-list"></i>
+                        <span>List View</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid View -->
+            <div class="team-grid" id="gridView">
+                <!-- Team cards will be loaded here -->
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>Memuat data team...</p>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="table-view" id="tableView" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list"></i>
+                            Daftar Team
+                        </div>
+                        <div class="card-actions">
+                            <div class="checkbox">
+                                <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                            </div>
+                            <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Bulk Actions -->
+                        <div class="bulk-actions" id="bulkActions" style="display: none;">
+                            <div class="bulk-info">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="selectedCount">0</span> team terpilih
+                            </div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-warning btn-sm" id="bulkEditBtn">
+                                    <i class="fas fa-edit"></i> Edit Status
+                                </button>
+                                <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                                <button class="btn btn-light btn-sm" id="cancelSelection">
+                                    <i class="fas fa-times"></i> Batal
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="teamTable">
+                                <thead>
+                                    <tr>
+                                        <th width="50">
+                                            <input type="checkbox" id="selectAllHeader">
+                                        </th>
+                                        <th width="80">Foto</th>
+                                        <th>Nama Lengkap</th>
+                                        <th>Posisi</th>
+                                        <th>Pengalaman</th>
+                                        <th>Email</th>
+                                        <th>WhatsApp</th>
+                                        <th width="100">Status</th>
+                                        <th width="100">Urutan</th>
+                                        <th width="150" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <tr id="loadingRow">
+                                        <td colspan="10" class="text-center py-5">
+                                            <div class="loading-state">
+                                                <div class="loading-spinner"></div>
+                                                <p>Memuat data team...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="table-pagination">
+                            <div class="pagination-info">
+                                Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                                <span id="totalRecords">0</span> team
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" id="prevPage" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers" class="page-numbers">
+                                    <!-- Page numbers will be inserted here -->
+                                </div>
+                                <button class="page-btn" id="nextPage" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Add/Edit Team Modal -->
+    <div class="modal" id="teamModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-user-plus"></i>
+                    <span id="modalTitle">Tambah Team Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="teamForm">
+                    <input type="hidden" id="teamId">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nama Lengkap <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="namaLengkap" required
+                                   placeholder="Masukkan nama lengkap">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-briefcase"></i>
+                                Posisi <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="posisi" required>
+                                <option value="">Pilih Posisi</option>
+                                <option value="Lead Designer">Lead Designer</option>
+                                <option value="Designer">Designer</option>
+                                <option value="Project Manager">Project Manager</option>
+                                <option value="Head Craftsman">Head Craftsman</option>
+                                <option value="Craftsman">Craftsman</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-clock"></i>
+                                Pengalaman
+                            </label>
+                            <input type="text" class="form-control" id="pengalaman"
+                                   placeholder="Contoh: 5+ Tahun">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" class="form-control" id="email"
+                                   placeholder="Contoh: email@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fab fa-whatsapp"></i>
+                                No. WhatsApp
+                            </label>
+                            <input type="tel" class="form-control" id="noWhatsapp"
+                                   placeholder="Contoh: 628123456789">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sort-numeric-up"></i>
+                                Urutan
+                            </label>
+                            <input type="number" class="form-control" id="urutan" min="0"
+                                   placeholder="Urutan tampilan">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-info-circle"></i>
+                                Bio
+                            </label>
+                            <textarea class="form-control" id="bio" 
+                                      rows="3"
+                                      placeholder="Deskripsi singkat tentang team member"></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-tools"></i>
+                                Keahlian
+                            </label>
+                            <textarea class="form-control" id="keahlian" 
+                                      rows="2"
+                                      placeholder="Keahlian khusus, dipisahkan dengan koma"></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-camera"></i>
+                                Foto Team
+                            </label>
+                            <div class="image-upload-container">
+                                <div class="image-preview" id="imagePreview">
+                                    <i class="fas fa-user-circle"></i>
+                                    <p>Belum ada foto</p>
+                                </div>
+                                <div class="upload-actions">
+                                    <button type="button" class="btn btn-outline" id="uploadImageBtn">
+                                        <i class="fas fa-upload"></i> Upload Foto
+                                    </button>
+                                    <button type="button" class="btn btn-outline" id="removeImageBtn" style="display: none;">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                                <input type="file" id="foto" accept="image/*" style="display: none;">
+                                <input type="hidden" id="fotoUrl">
+                            </div>
+                            <div class="form-help">
+                                Ukuran maksimal 2MB. Format: JPG, PNG, GIF, WebP
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-toggle-on"></i>
+                                Status Aktif
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="aktif" name="aktif" value="1" checked>
+                                <label for="aktif" class="toggle-label"></label>
+                                <span class="toggle-text" id="aktifText">Aktif</span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveTeam">
+                    <i class="fas fa-save"></i>
+                    Simpan Team
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Team Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Detail Team
+                </h3>
+                <button class="modal-close" id="closeDetailModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent">
+                    <!-- Detail content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="printDetail">
+                    <i class="fas fa-print"></i>
+                    Print
+                </button>
+                <button class="btn btn-primary" id="editDetail">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        // js/team.js - TEAM MANAGEMENT SYSTEM
+        class TeamManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.selectedTeams = new Set();
+                this.filters = {
+                    search: '',
+                    posisi: '',
+                    aktif: '',
+                    pengalaman: ''
+                };
+                this.isEditing = false;
+                this.editingId = null;
+                this.isLoading = false;
+                this.currentView = 'grid'; // grid or table
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ TeamManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.loadTeamData();
+                this.loadDashboardStats();
+                this.setupAutoRefresh();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        // Redirect to login if no user data
+                        window.location.href = '../index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Add Team Button
+                const addTeamBtn = document.getElementById('addTeamBtn');
+                if (addTeamBtn) {
+                    addTeamBtn.addEventListener('click', () => this.showAddModal());
+                }
+                
+                // Modal Close
+                const closeModal = document.getElementById('closeModal');
+                const cancelModal = document.getElementById('cancelModal');
+                if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+                if (cancelModal) cancelModal.addEventListener('click', () => this.closeModal());
+                
+                // Save Team
+                const saveTeam = document.getElementById('saveTeam');
+                if (saveTeam) {
+                    saveTeam.addEventListener('click', () => this.saveTeam());
+                }
+                
+                // Search Input
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    let searchTimer;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                            this.currentPage = 1;
+                            this.loadTeamData();
+                        }, 500);
+                    });
+                }
+                
+                // Filter Controls
+                const positionFilter = document.getElementById('positionFilter');
+                const statusFilter = document.getElementById('statusFilter');
+                const experienceFilter = document.getElementById('experienceFilter');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (positionFilter) positionFilter.addEventListener('change', (e) => {
+                    this.filters.posisi = e.target.value;
+                });
+                if (statusFilter) statusFilter.addEventListener('change', (e) => {
+                    this.filters.aktif = e.target.value;
+                });
+                if (experienceFilter) experienceFilter.addEventListener('change', (e) => {
+                    this.filters.pengalaman = e.target.value;
+                });
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadTeamData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Refresh Data
+                const refreshData = document.getElementById('refreshData');
+                if (refreshData) {
+                    refreshData.addEventListener('click', () => {
+                        this.loadTeamData();
+                        this.loadDashboardStats();
+                    });
+                }
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Select All
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+                if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+                
+                // Bulk Actions
+                const cancelSelection = document.getElementById('cancelSelection');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                const bulkEditBtn = document.getElementById('bulkEditBtn');
+                
+                if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+                if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+                if (bulkEditBtn) bulkEditBtn.addEventListener('click', () => this.bulkEditStatus());
+                
+                // Export
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // View Toggle
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                
+                if (gridViewBtn) gridViewBtn.addEventListener('click', () => this.switchView('grid'));
+                if (tableViewBtn) tableViewBtn.addEventListener('click', () => this.switchView('table'));
+                
+                // Image Upload
+                const uploadImageBtn = document.getElementById('uploadImageBtn');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                const fotoInput = document.getElementById('foto');
+                
+                if (uploadImageBtn) uploadImageBtn.addEventListener('click', () => fotoInput.click());
+                if (removeImageBtn) removeImageBtn.addEventListener('click', () => this.removeImage());
+                if (fotoInput) fotoInput.addEventListener('change', (e) => this.handleImageUpload(e));
+                
+                // Status Toggle
+                const aktifCheckbox = document.getElementById('aktif');
+                if (aktifCheckbox) {
+                    aktifCheckbox.addEventListener('change', (e) => {
+                        const aktifText = document.getElementById('aktifText');
+                        if (aktifText) {
+                            aktifText.textContent = e.target.checked ? 'Aktif' : 'Tidak Aktif';
+                        }
+                    });
+                }
+                
+                // Detail Modal
+                const closeDetailModal = document.getElementById('closeDetailModal');
+                const printDetail = document.getElementById('printDetail');
+                const editDetail = document.getElementById('editDetail');
+                
+                if (closeDetailModal) closeDetailModal.addEventListener('click', () => this.closeDetailModal());
+                if (printDetail) printDetail.addEventListener('click', () => this.printDetail());
+                if (editDetail) editDetail.addEventListener('click', () => this.editFromDetail());
+            }
+            
+            async loadTeamData() {
+                if (this.isLoading) return;
+                
+                this.isLoading = true;
+                this.showLoadingState();
+                
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/team.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        if (this.currentView === 'grid') {
+                            this.renderGrid(data.data);
+                        } else {
+                            this.renderTable(data.data);
+                        }
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading team data:', error);
+                    this.showError('Gagal memuat data team. Silakan refresh halaman.');
+                } finally {
+                    this.isLoading = false;
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderGrid(teamData) {
+                const gridView = document.getElementById('gridView');
+                if (!gridView) return;
+                
+                // Clear loading state
+                gridView.innerHTML = '';
+                
+                if (!teamData || teamData.length === 0) {
+                    gridView.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-users-slash fa-3x mb-3 text-gray-400"></i>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                Tidak ada data team
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                ${this.filters.search || this.filters.posisi || this.filters.aktif 
+                                    ? 'Coba ubah filter pencarian' 
+                                    : 'Mulai dengan menambahkan team member baru'}
+                            </p>
+                            ${!this.filters.search && !this.filters.posisi && !this.filters.aktif 
+                                ? '<button class="btn btn-primary" id="addFirstTeam"><i class="fas fa-plus"></i> Tambah Team Pertama</button>' 
+                                : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                        </div>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstTeam = document.getElementById('addFirstTeam');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstTeam) {
+                            addFirstTeam.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Create grid container
+                const gridContainer = document.createElement('div');
+                gridContainer.className = 'team-cards-grid';
+                
+                // Add cards for each team member
+                teamData.forEach(team => {
+                    const card = this.createTeamCard(team);
+                    gridContainer.appendChild(card);
+                });
+                
+                gridView.appendChild(gridContainer);
+            }
+            
+            createTeamCard(team) {
+                const card = document.createElement('div');
+                card.className = 'team-card';
+                card.dataset.id = team.id_team;
+                
+                const fotoUrl = team.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(team.nama_lengkap)}&background=059669&color=fff&size=200`;
+                const skills = team.keahlian ? team.keahlian.split(',').map(skill => skill.trim()).slice(0, 3) : [];
+                
+                card.innerHTML = `
+                    <div class="team-card-header">
+                        <div class="team-avatar">
+                            <img src="${fotoUrl}" alt="${team.nama_lengkap}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.nama_lengkap)}&background=059669&color=fff&size=200'">
+                            <div class="team-status ${team.aktif ? 'active' : 'inactive'}"></div>
+                        </div>
+                        <div class="team-position">${this.escapeHtml(team.posisi)}</div>
+                    </div>
+                    <div class="team-card-body">
+                        <h3 class="team-name">${this.escapeHtml(team.nama_lengkap)}</h3>
+                        ${team.pengalaman ? `<div class="team-experience"><i class="fas fa-clock"></i> ${this.escapeHtml(team.pengalaman)}</div>` : ''}
+                        ${team.email ? `<div class="team-contact"><i class="fas fa-envelope"></i> ${this.escapeHtml(team.email)}</div>` : ''}
+                        ${team.no_whatsapp ? `<div class="team-contact"><i class="fab fa-whatsapp"></i> ${this.escapeHtml(team.no_whatsapp)}</div>` : ''}
+                        ${team.bio ? `<p class="team-bio">${this.truncateText(team.bio, 100)}</p>` : ''}
+                        ${skills.length > 0 ? `
+                        <div class="team-skills">
+                            ${skills.map(skill => `<span class="skill-tag">${this.escapeHtml(skill)}</span>`).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="team-card-footer">
+                        <button class="btn btn-sm btn-outline view-team" title="Lihat Detail" data-id="${team.id_team}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline edit-team" title="Edit" data-id="${team.id_team}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline btn-danger delete-team" title="Hapus" data-id="${team.id_team}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listeners
+                const viewBtn = card.querySelector('.view-team');
+                const editBtn = card.querySelector('.edit-team');
+                const deleteBtn = card.querySelector('.delete-team');
+                
+                if (viewBtn) viewBtn.addEventListener('click', () => this.viewTeam(team.id_team));
+                if (editBtn) editBtn.addEventListener('click', () => this.editTeam(team.id_team));
+                if (deleteBtn) deleteBtn.addEventListener('click', () => this.deleteTeam(team.id_team));
+                
+                return card;
+            }
+            
+            renderTable(teamData) {
+                const tableBody = document.getElementById('tableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!teamData || teamData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="10" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-users-slash fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Tidak ada data team
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.filters.search || this.filters.posisi || this.filters.aktif 
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Mulai dengan menambahkan team member baru'}
+                                    </p>
+                                    ${!this.filters.search && !this.filters.posisi && !this.filters.aktif 
+                                        ? '<button class="btn btn-primary" id="addFirstTeam"><i class="fas fa-plus"></i> Tambah Team Pertama</button>' 
+                                        : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstTeam = document.getElementById('addFirstTeam');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstTeam) {
+                            addFirstTeam.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each team member
+                teamData.forEach((team, index) => {
+                    const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+                    const row = this.createTableRow(team, rowNumber);
+                    tableBody.appendChild(row);
+                });
+                
+                // Hide bulk actions if no selections
+                this.updateBulkActions();
+            }
+            
+            createTableRow(team, rowNumber) {
+                const row = document.createElement('tr');
+                row.dataset.id = team.id_team;
+                row.className = this.selectedTeams.has(team.id_team) ? 'selected' : '';
+                
+                const isSelected = this.selectedTeams.has(team.id_team);
+                const fotoUrl = team.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(team.nama_lengkap)}&background=059669&color=fff&size=64`;
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="team-checkbox" 
+                               data-id="${team.id_team}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                    <td>
+                        <div class="team-avatar-small">
+                            <img src="${fotoUrl}" alt="${team.nama_lengkap}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.nama_lengkap)}&background=059669&color=fff&size=64'">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="team-info">
+                            <div class="team-name">${this.escapeHtml(team.nama_lengkap)}</div>
+                            ${team.bio ? `<div class="team-detail">${this.truncateText(team.bio, 50)}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>${this.escapeHtml(team.posisi)}</td>
+                    <td>${team.pengalaman ? this.escapeHtml(team.pengalaman) : '-'}</td>
+                    <td>${team.email ? this.escapeHtml(team.email) : '-'}</td>
+                    <td>${team.no_whatsapp ? this.escapeHtml(team.no_whatsapp) : '-'}</td>
+                    <td>
+                        <span class="status-badge ${team.aktif ? 'active' : 'inactive'}">
+                            ${team.aktif ? 'Aktif' : 'Tidak Aktif'}
+                        </span>
+                    </td>
+                    <td>${team.urutan || '-'}</td>
+                    <td class="text-center">
+                        <div class="table-actions">
+                            <button class="btn btn-icon btn-sm btn-outline view-team" title="Lihat Detail" data-id="${team.id_team}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline edit-team" title="Edit" data-id="${team.id_team}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline btn-danger delete-team" title="Hapus" data-id="${team.id_team}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Add event listeners
+                const checkbox = row.querySelector('.team-checkbox');
+                const viewBtn = row.querySelector('.view-team');
+                const editBtn = row.querySelector('.edit-team');
+                const deleteBtn = row.querySelector('.delete-team');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleTeamSelection(e, team.id_team));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewTeam(team.id_team));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editTeam(team.id_team));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteTeam(team.id_team));
+                }
+                
+                return row;
+            }
+            
+            async loadDashboardStats() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/team.php?action=stats`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                    }
+                } catch (error) {
+                    console.error('Error loading dashboard stats:', error);
+                    this.updateStats(this.getFallbackStats());
+                }
+            }
+            
+            updateStats(stats) {
+                // Total Team
+                const totalTeam = document.getElementById('totalTeam');
+                const totalTeamCount = document.getElementById('totalTeamCount');
+                if (totalTeam) totalTeam.textContent = stats.total_team.toLocaleString();
+                if (totalTeamCount) totalTeamCount.textContent = stats.total_team.toLocaleString();
+                
+                // Active Team
+                const activeTeam = document.getElementById('activeTeam');
+                if (activeTeam) activeTeam.textContent = stats.active_team.toLocaleString();
+                
+                // Designer Team
+                const designerTeam = document.getElementById('designerTeam');
+                if (designerTeam) designerTeam.textContent = stats.designer_team.toLocaleString();
+                
+                // PM Team
+                const pmTeam = document.getElementById('pmTeam');
+                if (pmTeam) pmTeam.textContent = stats.pm_team.toLocaleString();
+                
+                // Craftsman Team
+                const craftsmanTeam = document.getElementById('craftsmanTeam');
+                if (craftsmanTeam) craftsmanTeam.textContent = stats.craftsman_team.toLocaleString();
+            }
+            
+            getFallbackStats() {
+                return {
+                    total_team: 3,
+                    active_team: 3,
+                    designer_team: 1,
+                    pm_team: 1,
+                    craftsman_team: 1
+                };
+            }
+            
+            showAddModal() {
+                this.isEditing = false;
+                this.editingId = null;
+                
+                const modal = document.getElementById('teamModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const form = document.getElementById('teamForm');
+                
+                if (modalTitle) modalTitle.textContent = 'Tambah Team Baru';
+                if (form) form.reset();
+                
+                // Reset image preview
+                this.resetImagePreview();
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Focus on first input
+                setTimeout(() => {
+                    const firstInput = document.getElementById('namaLengkap');
+                    if (firstInput) firstInput.focus();
+                }, 100);
+            }
+            
+            async editTeam(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/team.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showEditModal(data.data);
+                    } else {
+                        throw new Error(data.message || 'Team tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading team data:', error);
+                    this.showError('Gagal memuat data team');
+                }
+            }
+            
+            showEditModal(team) {
+                this.isEditing = true;
+                this.editingId = team.id_team;
+                
+                const modal = document.getElementById('teamModal');
+                const modalTitle = document.getElementById('modalTitle');
+                
+                if (modalTitle) modalTitle.textContent = 'Edit Data Team';
+                
+                // Populate form fields
+                document.getElementById('namaLengkap').value = team.nama_lengkap || '';
+                document.getElementById('posisi').value = team.posisi || '';
+                document.getElementById('pengalaman').value = team.pengalaman || '';
+                document.getElementById('email').value = team.email || '';
+                document.getElementById('noWhatsapp').value = team.no_whatsapp || '';
+                document.getElementById('urutan').value = team.urutan || '';
+                document.getElementById('bio').value = team.bio || '';
+                document.getElementById('keahlian').value = team.keahlian || '';
+                document.getElementById('aktif').checked = team.aktif == 1;
+                
+                // Update status text
+                const aktifText = document.getElementById('aktifText');
+                if (aktifText) {
+                    aktifText.textContent = team.aktif == 1 ? 'Aktif' : 'Tidak Aktif';
+                }
+                
+                // Update image preview
+                if (team.foto) {
+                    this.updateImagePreview(team.foto);
+                } else {
+                    this.resetImagePreview();
+                }
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async viewTeam(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/team.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showTeamDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Team tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading team data:', error);
+                    this.showError('Gagal memuat detail team');
+                }
+            }
+            
+            showTeamDetail(team) {
+                const modal = document.getElementById('detailModal');
+                const detailContent = document.getElementById('detailContent');
+                
+                if (!detailContent) return;
+                
+                const fotoUrl = team.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(team.nama_lengkap)}&background=059669&color=fff&size=200`;
+                const skills = team.keahlian ? team.keahlian.split(',').map(skill => skill.trim()) : [];
+                
+                detailContent.innerHTML = `
+                    <div class="team-detail">
+                        <div class="team-detail-header">
+                            <div class="team-avatar-large">
+                                <img src="${fotoUrl}" alt="${team.nama_lengkap}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.nama_lengkap)}&background=059669&color=fff&size=200'">
+                            </div>
+                            <div class="team-detail-info">
+                                <h3 class="team-detail-name">${this.escapeHtml(team.nama_lengkap)}</h3>
+                                <div class="team-detail-position">${this.escapeHtml(team.posisi)}</div>
+                                <div class="team-detail-status ${team.aktif ? 'active' : 'inactive'}">
+                                    ${team.aktif ? 'Aktif' : 'Tidak Aktif'}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="team-detail-section">
+                            <h4><i class="fas fa-info-circle"></i> Informasi Kontak</h4>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label><i class="fas fa-envelope"></i> Email</label>
+                                    <div>${team.email || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <label><i class="fab fa-whatsapp"></i> WhatsApp</label>
+                                    <div>${team.no_whatsapp || '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${team.pengalaman ? `
+                        <div class="team-detail-section">
+                            <h4><i class="fas fa-clock"></i> Pengalaman</h4>
+                            <div class="detail-content">${this.escapeHtml(team.pengalaman)}</div>
+                        </div>
+                        ` : ''}
+                        
+                        ${team.bio ? `
+                        <div class="team-detail-section">
+                            <h4><i class="fas fa-info-circle"></i> Bio</h4>
+                            <div class="detail-content">${this.escapeHtml(team.bio)}</div>
+                        </div>
+                        ` : ''}
+                        
+                        ${skills.length > 0 ? `
+                        <div class="team-detail-section">
+                            <h4><i class="fas fa-tools"></i> Keahlian</h4>
+                            <div class="team-skills">
+                                ${skills.map(skill => `<span class="skill-tag">${this.escapeHtml(skill)}</span>`).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="team-detail-section">
+                            <h4><i class="fas fa-sort-numeric-up"></i> Informasi Tambahan</h4>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label>Urutan Tampilan</label>
+                                    <div>${team.urutan || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <label>ID Team</label>
+                                    <div>${team.id_team}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Store current team ID for potential edit
+                this.currentDetailId = team.id_team;
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            closeDetailModal() {
+                const modal = document.getElementById('detailModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                this.currentDetailId = null;
+            }
+            
+            editFromDetail() {
+                if (this.currentDetailId) {
+                    this.closeDetailModal();
+                    this.editTeam(this.currentDetailId);
+                }
+            }
+            
+            printDetail() {
+                const detailContent = document.getElementById('detailContent').innerHTML;
+                const printWindow = window.open('', '_blank');
+                
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Detail Team - Bogorior KitchenSet</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .team-detail { max-width: 800px; margin: 0 auto; }
+                            .team-detail-header { display: flex; align-items: center; margin-bottom: 20px; }
+                            .team-avatar-large { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; margin-right: 20px; }
+                            .team-avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+                            .team-detail-name { font-size: 24px; margin: 0 0 5px; }
+                            .team-detail-position { font-size: 18px; color: #666; margin: 0 0 10px; }
+                            .team-detail-status { padding: 5px 10px; border-radius: 20px; display: inline-block; font-size: 14px; }
+                            .team-detail-status.active { background: #d4edda; color: #155724; }
+                            .team-detail-status.inactive { background: #f8d7da; color: #721c24; }
+                            .team-detail-section { margin-bottom: 20px; }
+                            .team-detail-section h4 { margin-bottom: 10px; color: #333; }
+                            .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+                            .detail-item label { font-weight: bold; display: block; margin-bottom: 5px; }
+                            .team-skills { display: flex; flex-wrap: wrap; gap: 10px; }
+                            .skill-tag { background: #e9ecef; padding: 5px 10px; border-radius: 20px; font-size: 14px; }
+                            .detail-content { line-height: 1.5; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="team-detail">
+                            ${detailContent}
+                        </div>
+                    </body>
+                    </html>
+                `);
+                
+                printWindow.document.close();
+                printWindow.print();
+            }
+            
+            async saveTeam() {
+                const form = document.getElementById('teamForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const formData = {
+                    nama_lengkap: document.getElementById('namaLengkap').value.trim(),
+                    posisi: document.getElementById('posisi').value.trim(),
+                    pengalaman: document.getElementById('pengalaman').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    no_whatsapp: document.getElementById('noWhatsapp').value.trim(),
+                    urutan: document.getElementById('urutan').value || 0,
+                    bio: document.getElementById('bio').value.trim(),
+                    keahlian: document.getElementById('keahlian').value.trim(),
+                    aktif: document.getElementById('aktif').checked ? 1 : 0,
+                    foto: document.getElementById('fotoUrl').value
+                };
+                
+                // Validate email if provided
+                if (formData.email && !this.validateEmail(formData.email)) {
+                    this.showError('Format email tidak valid');
+                    return;
+                }
+                
+                try {
+                    const url = this.isEditing 
+                        ? `${this.apiBaseUrl}/team.php?action=update&id=${this.editingId}`
+                        : `${this.apiBaseUrl}/team.php?action=create`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(this.isEditing ? 'Data team berhasil diperbarui' : 'Team baru berhasil ditambahkan');
+                        this.closeModal();
+                        this.loadTeamData();
+                        this.loadDashboardStats();
+                        this.logActivity(
+                            this.isEditing ? 'update' : 'create',
+                            'Team',
+                            this.isEditing ? `Update data team: ${formData.nama_lengkap}` : `Tambah team baru: ${formData.nama_lengkap}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menyimpan data');
+                    }
+                } catch (error) {
+                    console.error('Error saving team:', error);
+                    this.showError(error.message || 'Gagal menyimpan data team');
+                }
+            }
+            
+            async deleteTeam(id) {
+                Swal.fire({
+                    title: 'Hapus Team Member?',
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/team.php?action=delete&id=${id}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess('Team member berhasil dihapus');
+                                this.loadTeamData();
+                                this.loadDashboardStats();
+                                this.logActivity(
+                                    'delete',
+                                    'Team',
+                                    `Hapus team member ID: ${id}`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus team member');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting team:', error);
+                            this.showError(error.message || 'Gagal menghapus team member');
+                        }
+                    }
+                });
+            }
+            
+            async bulkDelete() {
+                if (this.selectedTeams.size === 0) return;
+                
+                Swal.fire({
+                    title: `Hapus ${this.selectedTeams.size} Team Member?`,
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus Semua!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/team.php?action=bulk_delete`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    ids: Array.from(this.selectedTeams)
+                                })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess(`${this.selectedTeams.size} team member berhasil dihapus`);
+                                this.cancelSelection();
+                                this.loadTeamData();
+                                this.loadDashboardStats();
+                                this.logActivity(
+                                    'delete',
+                                    'Team',
+                                    `Hapus ${this.selectedTeams.size} team member secara massal`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus team member');
+                            }
+                        } catch (error) {
+                            console.error('Error bulk deleting:', error);
+                            this.showError(error.message || 'Gagal menghapus team member');
+                        }
+                    }
+                });
+            }
+            
+            async bulkEditStatus() {
+                if (this.selectedTeams.size === 0) return;
+                
+                const { value: status } = await Swal.fire({
+                    title: 'Ubah Status Team Member',
+                    input: 'select',
+                    inputOptions: {
+                        '1': 'Aktif',
+                        '0': 'Tidak Aktif'
+                    },
+                    inputPlaceholder: 'Pilih status baru',
+                    showCancelButton: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Harus memilih status!';
+                        }
+                    }
+                });
+                
+                if (status) {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/team.php?action=bulk_update_status`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                ids: Array.from(this.selectedTeams),
+                                aktif: status
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            const statusText = status === '1' ? 'Aktif' : 'Tidak Aktif';
+                            this.showSuccess(`Status ${this.selectedTeams.size} team member berhasil diubah ke ${statusText}`);
+                            this.cancelSelection();
+                            this.loadTeamData();
+                            this.loadDashboardStats();
+                            this.logActivity(
+                                'update',
+                                'Team',
+                                `Update status ${this.selectedTeams.size} team member ke: ${statusText}`
+                            );
+                        } else {
+                            throw new Error(data.message || 'Gagal mengubah status');
+                        }
+                    } catch (error) {
+                        console.error('Error bulk updating status:', error);
+                        this.showError(error.message || 'Gagal mengubah status team member');
+                    }
+                }
+            }
+            
+            toggleTeamSelection(e, teamId) {
+                if (e.target.checked) {
+                    this.selectedTeams.add(teamId);
+                } else {
+                    this.selectedTeams.delete(teamId);
+                }
+                
+                // Update row selection style
+                const row = e.target.closest('tr');
+                if (row) {
+                    row.classList.toggle('selected', e.target.checked);
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            toggleSelectAll(e) {
+                const isChecked = e.target.checked;
+                const checkboxes = document.querySelectorAll('.team-checkbox');
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const teamId = parseInt(checkbox.dataset.id);
+                    
+                    if (isChecked) {
+                        this.selectedTeams.add(teamId);
+                    } else {
+                        this.selectedTeams.delete(teamId);
+                    }
+                    
+                    // Update row selection style
+                    const row = checkbox.closest('tr');
+                    if (row) {
+                        row.classList.toggle('selected', isChecked);
+                    }
+                });
+                
+                this.updateBulkActions();
+            }
+            
+            cancelSelection() {
+                this.selectedTeams.clear();
+                const checkboxes = document.querySelectorAll('.team-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                    const row = checkbox.closest('tr');
+                    if (row) row.classList.remove('selected');
+                });
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            updateBulkActions() {
+                const bulkActions = document.getElementById('bulkActions');
+                const selectedCount = document.getElementById('selectedCount');
+                
+                if (bulkActions && selectedCount) {
+                    if (this.selectedTeams.size > 0) {
+                        bulkActions.style.display = 'flex';
+                        selectedCount.textContent = this.selectedTeams.size;
+                    } else {
+                        bulkActions.style.display = 'none';
+                    }
+                }
+            }
+            
+            updateSelectAllCheckboxes() {
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const checkboxes = document.querySelectorAll('.team-checkbox:checked');
+                
+                const allChecked = checkboxes.length === document.querySelectorAll('.team-checkbox').length;
+                const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.team-checkbox').length;
+                
+                if (selectAllHeader) {
+                    selectAllHeader.checked = allChecked;
+                    selectAllHeader.indeterminate = indeterminate;
+                }
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = indeterminate;
+                }
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadTeamData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    search: '',
+                    posisi: '',
+                    aktif: '',
+                    pengalaman: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('searchInput').value = '';
+                document.getElementById('positionFilter').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('experienceFilter').value = '';
+                
+                this.currentPage = 1;
+                this.loadTeamData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua data';
+                
+                if (this.filters.search || this.filters.posisi || this.filters.aktif || this.filters.pengalaman) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} data dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            switchView(view) {
+                this.currentView = view;
+                
+                // Update button states
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                const gridView = document.getElementById('gridView');
+                const tableView = document.getElementById('tableView');
+                
+                if (view === 'grid') {
+                    gridViewBtn.classList.add('active');
+                    tableViewBtn.classList.remove('active');
+                    gridView.style.display = 'block';
+                    tableView.style.display = 'none';
+                } else {
+                    gridViewBtn.classList.remove('active');
+                    tableViewBtn.classList.add('active');
+                    gridView.style.display = 'none';
+                    tableView.style.display = 'block';
+                }
+                
+                // Reload data with current view
+                this.loadTeamData();
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/team.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `team_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                    this.logActivity('export', 'Team', `Export data team ke ${format.toUpperCase()}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                // Validate file size
+                if (file.size > 2 * 1024 * 1024) {
+                    this.showError('Ukuran file terlalu besar. Maksimal 2MB');
+                    return;
+                }
+                
+                // Validate file type
+                if (!file.type.match('image.*')) {
+                    this.showError('File harus berupa gambar');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    this.updateImagePreview(event.target.result);
+                    document.getElementById('fotoUrl').value = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            updateImagePreview(imageSrc) {
+                const imagePreview = document.getElementById('imagePreview');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                
+                if (imagePreview) {
+                    imagePreview.innerHTML = `
+                        <img src="${imageSrc}" alt="Preview">
+                    `;
+                }
+                
+                if (removeImageBtn) {
+                    removeImageBtn.style.display = 'block';
+                }
+            }
+            
+            removeImage() {
+                this.resetImagePreview();
+                document.getElementById('fotoUrl').value = '';
+                document.getElementById('foto').value = '';
+            }
+            
+            resetImagePreview() {
+                const imagePreview = document.getElementById('imagePreview');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                
+                if (imagePreview) {
+                    imagePreview.innerHTML = `
+                        <i class="fas fa-user-circle"></i>
+                        <p>Belum ada foto</p>
+                    `;
+                }
+                
+                if (removeImageBtn) {
+                    removeImageBtn.style.display = 'none';
+                }
+            }
+            
+            closeModal() {
+                const modal = document.getElementById('teamModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const form = document.getElementById('teamForm');
+                if (form) form.reset();
+            }
+            
+            setupAutoRefresh() {
+                // Auto refresh every 2 minutes if tab is active
+                setInterval(() => {
+                    if (!document.hidden) {
+                        this.loadDashboardStats();
+                    }
+                }, 120000);
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            async logActivity(type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'log',
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Error logging activity:', error);
+                }
+            }
+            
+            // Utility methods
+            truncateText(text, maxLength) {
+                if (!text) return '';
+                if (text.length <= maxLength) return this.escapeHtml(text);
+                return this.escapeHtml(text.substring(0, maxLength)) + '...';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            validateEmail(email) {
+                const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+                return re.test(email);
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we're on team page
+            if (document.querySelector('#tableBody') || document.querySelector('#gridView')) {
+                window.teamManager = new TeamManager();
+            }
+        });
+    </script>
+</body>
+</html>

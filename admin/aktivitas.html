@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Aktivitas - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/aktivitas.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-history"></i>
+                            Log Aktivitas Sistem
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Monitor semua aktivitas sistem dan audit trail administrator.
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export Log</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="refreshActivities">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Refresh Data</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Aktivitas</div>
+                        <div class="stat-card-value" id="totalActivities">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>30 hari terakhir</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Login</div>
+                        <div class="stat-card-value" id="loginActivities">0</div>
+                        <div class="stat-card-change" id="loginChange">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>Hari ini: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Update Data</div>
+                        <div class="stat-card-value" id="updateActivities">0</div>
+                        <div class="stat-card-change" id="updateChange">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Aktivitas terakhir</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-danger">
+                        <i class="fas fa-trash"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Delete Data</div>
+                        <div class="stat-card-value" id="deleteActivities">0</div>
+                        <div class="stat-card-change" id="deleteChange">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Penting: Monitor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Summary -->
+            <div class="activity-summary">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Ringkasan Aktivitas
+                        </div>
+                        <div class="card-actions">
+                            <select class="form-select" id="summaryPeriod">
+                                <option value="7">7 Hari Terakhir</option>
+                                <option value="30" selected>30 Hari Terakhir</option>
+                                <option value="90">90 Hari Terakhir</option>
+                                <option value="365">1 Tahun Terakhir</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="summary-grid">
+                            <div class="summary-chart">
+                                <canvas id="activityChart"></canvas>
+                            </div>
+                            <div class="summary-stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">Aktivitas Teraktif</div>
+                                    <div class="stat-value" id="mostActiveAdmin">-</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Modul Teraktif</div>
+                                    <div class="stat-value" id="mostActiveModule">-</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Waktu Sibuk</div>
+                                    <div class="stat-value" id="busiestHour">-</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Rata-rata Aktivitas/Hari</div>
+                                    <div class="stat-value" id="avgActivities">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter Log Aktivitas
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Admin User -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Administrator
+                            </label>
+                            <select class="form-control form-select" id="adminFilter">
+                                <option value="">Semua Admin</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Activity Type -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tasks"></i>
+                                Tipe Aktivitas
+                            </label>
+                            <select class="form-control form-select" id="typeFilter">
+                                <option value="">Semua Tipe</option>
+                                <option value="login">Login</option>
+                                <option value="logout">Logout</option>
+                                <option value="create">Create</option>
+                                <option value="update">Update</option>
+                                <option value="delete">Delete</option>
+                                <option value="export">Export</option>
+                                <option value="import">Import</option>
+                                <option value="backup">Backup</option>
+                            </select>
+                        </div>
+
+                        <!-- Module -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-cube"></i>
+                                Modul
+                            </label>
+                            <select class="form-control form-select" id="moduleFilter">
+                                <option value="">Semua Modul</option>
+                                <option value="pelanggan">Pelanggan</option>
+                                <option value="konsultasi">Konsultasi</option>
+                                <option value="project">Project</option>
+                                <option value="artikel">Artikel</option>
+                                <option value="testimoni">Testimoni</option>
+                                <option value="paket">Paket Layanan</option>
+                                <option value="team">Team</option>
+                                <option value="area">Area Layanan</option>
+                                <option value="faq">FAQ</option>
+                                <option value="halaman">Halaman</option>
+                                <option value="pengaturan">Pengaturan</option>
+                                <option value="profile">Profile</option>
+                                <option value="admin">Admin Users</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Aktivitas
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan deskripsi, IP address, atau user agent..."
+                                       class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua log aktivitas</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Log Aktivitas Sistem
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="clearOldLogs" title="Clear Old Logs">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>Clear Logs > 6 Bulan</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="activityTable">
+                            <thead>
+                                <tr>
+                                    <th width="60">No</th>
+                                    <th width="120">Waktu</th>
+                                    <th width="150">Admin</th>
+                                    <th width="100">Tipe</th>
+                                    <th>Modul</th>
+                                    <th>Deskripsi</th>
+                                    <th width="120">IP Address</th>
+                                    <th width="100" class="text-center">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="loadingRow">
+                                    <td colspan="8" class="text-center py-5">
+                                        <div class="loading-state">
+                                            <div class="loading-spinner"></div>
+                                            <p>Memuat log aktivitas...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> log aktivitas
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Activity Monitor -->
+            <div class="realtime-monitor">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-broadcast-tower"></i>
+                            Real-time Activity Monitor
+                        </div>
+                        <div class="card-actions">
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="realtimeToggle" checked>
+                                <label for="realtimeToggle" class="toggle-label"></label>
+                                <span class="toggle-text" id="realtimeStatus">Live</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="realtime-list" id="realtimeList">
+                            <div class="realtime-item">
+                                <div class="realtime-icon bg-success">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                </div>
+                                <div class="realtime-content">
+                                    <div class="realtime-description">
+                                        <strong>Admin</strong> logged in from <strong>192.168.1.100</strong>
+                                    </div>
+                                    <div class="realtime-time">Just now</div>
+                                </div>
+                            </div>
+                            <div class="realtime-item">
+                                <div class="realtime-icon bg-warning">
+                                    <i class="fas fa-edit"></i>
+                                </div>
+                                <div class="realtime-content">
+                                    <div class="realtime-description">
+                                        <strong>Desainer</strong> updated project <strong>#KS2024-0001</strong>
+                                    </div>
+                                    <div class="realtime-time">2 minutes ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Activity Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    Detail Aktivitas
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-content" id="detailContent">
+                    <div class="detail-section">
+                        <h4 class="detail-title">Informasi Aktivitas</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">ID Aktivitas:</span>
+                                <span class="detail-value" id="detailId">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Admin:</span>
+                                <span class="detail-value" id="detailAdmin">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Tipe Aktivitas:</span>
+                                <span class="detail-value" id="detailType">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Modul:</span>
+                                <span class="detail-value" id="detailModule">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Waktu:</span>
+                                <span class="detail-value" id="detailTime">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">IP Address:</span>
+                                <span class="detail-value" id="detailIp">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4 class="detail-title">Deskripsi</h4>
+                        <div class="detail-box" id="detailDescription">
+                            Loading...
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4 class="detail-title">Data Sebelum</h4>
+                        <div class="detail-box json-viewer" id="detailBefore">
+                            Tidak ada data
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4 class="detail-title">Data Sesudah</h4>
+                        <div class="detail-box json-viewer" id="detailAfter">
+                            Tidak ada data
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4 class="detail-title">Informasi Sistem</h4>
+                        <div class="detail-box" id="detailSystem">
+                            <div class="system-info">
+                                <i class="fas fa-desktop"></i>
+                                <span id="detailUserAgent">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="closeDetail">
+                    <i class="fas fa-times"></i>
+                    Tutup
+                </button>
+                <button class="btn btn-primary" id="exportDetail">
+                    <i class="fas fa-download"></i>
+                    Export Detail
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        // Aktivitas Management System
+        class AktivitasManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 20;
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.filters = {
+                    admin: '',
+                    type: '',
+                    module: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    search: ''
+                };
+                this.isLoading = false;
+                this.realtimeEnabled = true;
+                this.realtimeInterval = null;
+                this.activityChart = null;
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ AktivitasManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.loadActivityData();
+                this.loadAdminUsers();
+                this.loadActivityStats();
+                this.setupChart();
+                this.startRealtimeMonitoring();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        window.location.href = '../index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Refresh Activities
+                const refreshActivities = document.getElementById('refreshActivities');
+                if (refreshActivities) {
+                    refreshActivities.addEventListener('click', () => {
+                        this.loadActivityData();
+                        this.loadActivityStats();
+                        this.updateChart();
+                    });
+                }
+                
+                // Refresh Data
+                const refreshData = document.getElementById('refreshData');
+                if (refreshData) {
+                    refreshData.addEventListener('click', () => {
+                        this.loadActivityData();
+                    });
+                }
+                
+                // Export Dropdown
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Filter Controls
+                const adminFilter = document.getElementById('adminFilter');
+                const typeFilter = document.getElementById('typeFilter');
+                const moduleFilter = document.getElementById('moduleFilter');
+                const dateFrom = document.getElementById('dateFrom');
+                const dateTo = document.getElementById('dateTo');
+                const searchInput = document.getElementById('searchInput');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (adminFilter) adminFilter.addEventListener('change', (e) => {
+                    this.filters.admin = e.target.value;
+                });
+                if (typeFilter) typeFilter.addEventListener('change', (e) => {
+                    this.filters.type = e.target.value;
+                });
+                if (moduleFilter) moduleFilter.addEventListener('change', (e) => {
+                    this.filters.module = e.target.value;
+                });
+                if (dateFrom) dateFrom.addEventListener('change', (e) => {
+                    this.filters.dateFrom = e.target.value;
+                });
+                if (dateTo) dateTo.addEventListener('change', (e) => {
+                    this.filters.dateTo = e.target.value;
+                });
+                if (searchInput) {
+                    let searchTimer;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                        }, 500);
+                    });
+                }
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadActivityData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Clear Old Logs
+                const clearOldLogs = document.getElementById('clearOldLogs');
+                if (clearOldLogs) {
+                    clearOldLogs.addEventListener('click', () => {
+                        this.clearOldLogs();
+                    });
+                }
+                
+                // Summary Period
+                const summaryPeriod = document.getElementById('summaryPeriod');
+                if (summaryPeriod) {
+                    summaryPeriod.addEventListener('change', () => {
+                        this.loadActivityStats();
+                        this.updateChart();
+                    });
+                }
+                
+                // Real-time Toggle
+                const realtimeToggle = document.getElementById('realtimeToggle');
+                if (realtimeToggle) {
+                    realtimeToggle.addEventListener('change', (e) => {
+                        this.realtimeEnabled = e.target.checked;
+                        const realtimeStatus = document.getElementById('realtimeStatus');
+                        if (realtimeStatus) {
+                            realtimeStatus.textContent = this.realtimeEnabled ? 'Live' : 'Paused';
+                        }
+                        
+                        if (this.realtimeEnabled) {
+                            this.startRealtimeMonitoring();
+                        } else {
+                            this.stopRealtimeMonitoring();
+                        }
+                    });
+                }
+                
+                // Modal Controls
+                const closeModal = document.getElementById('closeModal');
+                const closeDetail = document.getElementById('closeDetail');
+                const exportDetail = document.getElementById('exportDetail');
+                
+                if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+                if (closeDetail) closeDetail.addEventListener('click', () => this.closeModal());
+                if (exportDetail) exportDetail.addEventListener('click', () => this.exportActivityDetail());
+            }
+            
+            async loadActivityData() {
+                if (this.isLoading) return;
+                
+                this.isLoading = true;
+                this.showLoadingState();
+                
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.renderTable(data.data);
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading activity data:', error);
+                    this.showError('Gagal memuat data aktivitas. Silakan refresh halaman.');
+                } finally {
+                    this.isLoading = false;
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderTable(activityData) {
+                const tableBody = document.getElementById('tableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!activityData || activityData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-history fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Tidak ada log aktivitas
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.hasActiveFilters() 
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Belum ada aktivitas yang tercatat'}
+                                    </p>
+                                    ${this.hasActiveFilters() 
+                                        ? '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>' 
+                                        : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listener for reset filter button
+                    setTimeout(() => {
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each activity
+                activityData.forEach((activity, index) => {
+                    const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+                    const row = this.createTableRow(activity, rowNumber);
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            createTableRow(activity, rowNumber) {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${rowNumber}</td>
+                    <td>
+                        <div class="date-info">
+                            <div>${this.formatDate(activity.created_at)}</div>
+                            <div class="date-diff">${this.timeAgo(activity.created_at)}</div>
+                        </div>
+                    </td>
+                    <td>${activity.nama_admin || '-'}</td>
+                    <td>
+                        <span class="activity-type-badge ${activity.tipe_aktivitas}">
+                            ${this.getActivityTypeText(activity.tipe_aktivitas)}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="module-badge ${activity.modul}">
+                            ${this.getModuleText(activity.modul)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="activity-description">
+                            ${this.escapeHtml(activity.deskripsi)}
+                        </div>
+                    </td>
+                    <td>${activity.ip_address || '-'}</td>
+                    <td class="text-center">
+                        <button class="btn btn-icon btn-sm btn-outline view-activity" title="Lihat Detail" data-id="${activity.id_aktivitas}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                `;
+                
+                // Add event listener for view button
+                const viewBtn = row.querySelector('.view-activity');
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => {
+                        this.viewActivityDetail(activity.id_aktivitas);
+                    });
+                }
+                
+                return row;
+            }
+            
+            async loadAdminUsers() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?action=get_admin_users`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.populateAdminFilter(data.data);
+                    }
+                } catch (error) {
+                    console.error('Error loading admin users:', error);
+                }
+            }
+            
+            populateAdminFilter(adminUsers) {
+                const adminFilter = document.getElementById('adminFilter');
+                if (!adminFilter) return;
+                
+                // Clear existing options except the first one
+                while (adminFilter.children.length > 1) {
+                    adminFilter.removeChild(adminFilter.lastChild);
+                }
+                
+                // Add admin options
+                adminUsers.forEach(admin => {
+                    const option = document.createElement('option');
+                    option.value = admin.id_admin;
+                    option.textContent = admin.nama_lengkap;
+                    adminFilter.appendChild(option);
+                });
+            }
+            
+            async loadActivityStats() {
+                try {
+                    const period = document.getElementById('summaryPeriod').value;
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?action=stats&period=${period}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                        this.updateSummaryStats(data.summary);
+                    }
+                } catch (error) {
+                    console.error('Error loading activity stats:', error);
+                }
+            }
+            
+            updateStats(stats) {
+                // Total Activities
+                const totalActivities = document.getElementById('totalActivities');
+                if (totalActivities) totalActivities.textContent = stats.total_aktivitas.toLocaleString();
+                
+                // Login Activities
+                const loginActivities = document.getElementById('loginActivities');
+                const loginChange = document.getElementById('loginChange');
+                if (loginActivities) loginActivities.textContent = stats.login_aktivitas.toLocaleString();
+                if (loginChange) {
+                    loginChange.innerHTML = `
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Hari ini: ${stats.login_hari_ini}</span>
+                    `;
+                }
+                
+                // Update Activities
+                const updateActivities = document.getElementById('updateActivities');
+                if (updateActivities) updateActivities.textContent = stats.update_aktivitas.toLocaleString();
+                
+                // Delete Activities
+                const deleteActivities = document.getElementById('deleteActivities');
+                if (deleteActivities) deleteActivities.textContent = stats.delete_aktivitas.toLocaleString();
+            }
+            
+            updateSummaryStats(summary) {
+                // Most Active Admin
+                const mostActiveAdmin = document.getElementById('mostActiveAdmin');
+                if (mostActiveAdmin) mostActiveAdmin.textContent = summary.most_active_admin || '-';
+                
+                // Most Active Module
+                const mostActiveModule = document.getElementById('mostActiveModule');
+                if (mostActiveModule) mostActiveModule.textContent = summary.most_active_module || '-';
+                
+                // Busiest Hour
+                const busiestHour = document.getElementById('busiestHour');
+                if (busiestHour) busiestHour.textContent = summary.busiest_hour || '-';
+                
+                // Average Activities
+                const avgActivities = document.getElementById('avgActivities');
+                if (avgActivities) avgActivities.textContent = summary.avg_activities || 0;
+            }
+            
+            setupChart() {
+                const ctx = document.getElementById('activityChart');
+                if (!ctx) return;
+                
+                this.activityChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Login',
+                                data: [],
+                                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                                borderColor: 'rgb(16, 185, 129)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Create',
+                                data: [],
+                                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                borderColor: 'rgb(59, 130, 246)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Update',
+                                data: [],
+                                backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                                borderColor: 'rgb(245, 158, 11)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Delete',
+                                data: [],
+                                backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                                borderColor: 'rgb(239, 68, 68)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                this.updateChart();
+            }
+            
+            async updateChart() {
+                if (!this.activityChart) return;
+                
+                try {
+                    const period = document.getElementById('summaryPeriod').value;
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?action=chart_data&period=${period}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.activityChart.data.labels = data.labels;
+                        this.activityChart.data.datasets[0].data = data.login_data;
+                        this.activityChart.data.datasets[1].data = data.create_data;
+                        this.activityChart.data.datasets[2].data = data.update_data;
+                        this.activityChart.data.datasets[3].data = data.delete_data;
+                        this.activityChart.update();
+                    }
+                } catch (error) {
+                    console.error('Error updating chart:', error);
+                }
+            }
+            
+            startRealtimeMonitoring() {
+                if (this.realtimeInterval) {
+                    clearInterval(this.realtimeInterval);
+                }
+                
+                this.realtimeInterval = setInterval(() => {
+                    if (this.realtimeEnabled && !document.hidden) {
+                        this.loadRecentActivities();
+                    }
+                }, 10000); // Update every 10 seconds
+                
+                // Initial load
+                this.loadRecentActivities();
+            }
+            
+            stopRealtimeMonitoring() {
+                if (this.realtimeInterval) {
+                    clearInterval(this.realtimeInterval);
+                    this.realtimeInterval = null;
+                }
+            }
+            
+            async loadRecentActivities() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?action=recent&limit=5`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.renderRealtimeActivities(data.data);
+                    }
+                } catch (error) {
+                    console.error('Error loading recent activities:', error);
+                }
+            }
+            
+            renderRealtimeActivities(activities) {
+                const realtimeList = document.getElementById('realtimeList');
+                if (!realtimeList) return;
+                
+                realtimeList.innerHTML = '';
+                
+                if (!activities || activities.length === 0) {
+                    realtimeList.innerHTML = `
+                        <div class="realtime-empty">
+                            <i class="fas fa-history fa-2x mb-3"></i>
+                            <p>Tidak ada aktivitas terbaru</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                activities.forEach(activity => {
+                    const item = document.createElement('div');
+                    item.className = 'realtime-item';
+                    
+                    const iconClass = this.getActivityIconClass(activity.tipe_aktivitas);
+                    const iconBgClass = this.getActivityIconBgClass(activity.tipe_aktivitas);
+                    
+                    item.innerHTML = `
+                        <div class="realtime-icon ${iconBgClass}">
+                            <i class="${iconClass}"></i>
+                        </div>
+                        <div class="realtime-content">
+                            <div class="realtime-description">
+                                <strong>${activity.nama_admin || 'Admin'}</strong> ${activity.deskripsi}
+                            </div>
+                            <div class="realtime-time">${this.timeAgo(activity.created_at)}</div>
+                        </div>
+                    `;
+                    
+                    realtimeList.appendChild(item);
+                });
+            }
+            
+            async viewActivityDetail(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showActivityDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Aktivitas tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading activity detail:', error);
+                    this.showError('Gagal memuat detail aktivitas');
+                }
+            }
+            
+            showActivityDetail(activity) {
+                // Populate modal with activity details
+                document.getElementById('detailId').textContent = activity.id_aktivitas;
+                document.getElementById('detailAdmin').textContent = activity.nama_admin || '-';
+                document.getElementById('detailType').textContent = this.getActivityTypeText(activity.tipe_aktivitas);
+                document.getElementById('detailModule').textContent = this.getModuleText(activity.modul);
+                document.getElementById('detailTime').textContent = this.formatDateTime(activity.created_at);
+                document.getElementById('detailIp').textContent = activity.ip_address || '-';
+                document.getElementById('detailDescription').textContent = activity.deskripsi || '-';
+                
+                // Display data before and after
+                const detailBefore = document.getElementById('detailBefore');
+                const detailAfter = document.getElementById('detailAfter');
+                
+                if (activity.data_sebelum) {
+                    try {
+                        const dataBefore = JSON.parse(activity.data_sebelum);
+                        detailBefore.innerHTML = `<pre>${JSON.stringify(dataBefore, null, 2)}</pre>`;
+                    } catch (e) {
+                        detailBefore.textContent = activity.data_sebelum;
+                    }
+                } else {
+                    detailBefore.textContent = 'Tidak ada data';
+                }
+                
+                if (activity.data_sesudah) {
+                    try {
+                        const dataAfter = JSON.parse(activity.data_sesudah);
+                        detailAfter.innerHTML = `<pre>${JSON.stringify(dataAfter, null, 2)}</pre>`;
+                    } catch (e) {
+                        detailAfter.textContent = activity.data_sesudah;
+                    }
+                } else {
+                    detailAfter.textContent = 'Tidak ada data';
+                }
+                
+                // Display user agent
+                document.getElementById('detailUserAgent').textContent = activity.user_agent || '-';
+                
+                // Show modal
+                const modal = document.getElementById('detailModal');
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Store current activity for export
+                this.currentActivity = activity;
+            }
+            
+            closeModal() {
+                const modal = document.getElementById('detailModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                this.currentActivity = null;
+            }
+            
+            async exportActivityDetail() {
+                if (!this.currentActivity) return;
+                
+                try {
+                    const activity = this.currentActivity;
+                    
+                    // Create export content
+                    const exportContent = `
+                        ID Aktivitas: ${activity.id_aktivitas}
+                        Admin: ${activity.nama_admin || '-'}
+                        Tipe Aktivitas: ${this.getActivityTypeText(activity.tipe_aktivitas)}
+                        Modul: ${this.getModuleText(activity.modul)}
+                        Waktu: ${this.formatDateTime(activity.created_at)}
+                        IP Address: ${activity.ip_address || '-'}
+                        Deskripsi: ${activity.deskripsi || '-'}
+                        User Agent: ${activity.user_agent || '-'}
+                        
+                        Data Sebelum:
+                        ${activity.data_sebelum || 'Tidak ada data'}
+                        
+                        Data Sesudah:
+                        ${activity.data_sesudah || 'Tidak ada data'}
+                    `;
+                    
+                    // Create blob and download
+                    const blob = new Blob([exportContent], { type: 'text/plain' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `aktivitas_detail_${activity.id_aktivitas}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess('Detail aktivitas berhasil diexport');
+                } catch (error) {
+                    console.error('Error exporting activity detail:', error);
+                    this.showError('Gagal mengexport detail aktivitas');
+                }
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `aktivitas_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            async clearOldLogs() {
+                Swal.fire({
+                    title: 'Hapus Log Lama?',
+                    text: "Log aktivitas lebih dari 6 bulan akan dihapus permanen!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/aktivitas.php?action=clear_old`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess(`Berhasil menghapus ${data.deleted} log lama`);
+                                this.loadActivityData();
+                                this.loadActivityStats();
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus log lama');
+                            }
+                        } catch (error) {
+                            console.error('Error clearing old logs:', error);
+                            this.showError(error.message || 'Gagal menghapus log lama');
+                        }
+                    }
+                });
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadActivityData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    admin: '',
+                    type: '',
+                    module: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    search: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('adminFilter').value = '';
+                document.getElementById('typeFilter').value = '';
+                document.getElementById('moduleFilter').value = '';
+                document.getElementById('dateFrom').value = '';
+                document.getElementById('dateTo').value = '';
+                document.getElementById('searchInput').value = '';
+                
+                this.currentPage = 1;
+                this.loadActivityData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua log aktivitas';
+                
+                if (this.hasActiveFilters()) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} log dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            hasActiveFilters() {
+                return this.filters.admin || 
+                       this.filters.type || 
+                       this.filters.module || 
+                       this.filters.dateFrom || 
+                       this.filters.dateTo || 
+                       this.filters.search;
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            // Utility methods
+            getActivityTypeText(type) {
+                const typeMap = {
+                    'login': 'Login',
+                    'logout': 'Logout',
+                    'create': 'Create',
+                    'update': 'Update',
+                    'delete': 'Delete',
+                    'export': 'Export',
+                    'import': 'Import',
+                    'backup': 'Backup'
+                };
+                return typeMap[type] || type;
+            }
+            
+            getModuleText(module) {
+                const moduleMap = {
+                    'pelanggan': 'Pelanggan',
+                    'konsultasi': 'Konsultasi',
+                    'project': 'Project',
+                    'artikel': 'Artikel',
+                    'testimoni': 'Testimoni',
+                    'paket': 'Paket Layanan',
+                    'team': 'Team',
+                    'area': 'Area Layanan',
+                    'faq': 'FAQ',
+                    'halaman': 'Halaman',
+                    'pengaturan': 'Pengaturan',
+                    'profile': 'Profile',
+                    'admin': 'Admin Users'
+                };
+                return moduleMap[module] || module;
+            }
+            
+            getActivityIconClass(type) {
+                const iconMap = {
+                    'login': 'fas fa-sign-in-alt',
+                    'logout': 'fas fa-sign-out-alt',
+                    'create': 'fas fa-plus-circle',
+                    'update': 'fas fa-edit',
+                    'delete': 'fas fa-trash',
+                    'export': 'fas fa-download',
+                    'import': 'fas fa-upload',
+                    'backup': 'fas fa-database'
+                };
+                return iconMap[type] || 'fas fa-history';
+            }
+            
+            getActivityIconBgClass(type) {
+                const bgMap = {
+                    'login': 'bg-success',
+                    'logout': 'bg-secondary',
+                    'create': 'bg-info',
+                    'update': 'bg-warning',
+                    'delete': 'bg-danger',
+                    'export': 'bg-primary',
+                    'import': 'bg-info',
+                    'backup': 'bg-secondary'
+                };
+                return bgMap[type] || 'bg-secondary';
+            }
+            
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            
+            formatDateTime(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            timeAgo(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffSeconds = Math.floor(diffMs / 1000);
+                const diffMinutes = Math.floor(diffSeconds / 60);
+                const diffHours = Math.floor(diffMinutes / 60);
+                const diffDays = Math.floor(diffHours / 24);
+                
+                if (diffSeconds < 60) return 'Baru saja';
+                if (diffMinutes < 60) return `${diffMinutes} menit yang lalu`;
+                if (diffHours < 24) return `${diffHours} jam yang lalu`;
+                if (diffDays < 30) return `${diffDays} hari yang lalu`;
+                if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan yang lalu`;
+                return `${Math.floor(diffDays / 365)} tahun yang lalu`;
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.querySelector('#tableBody')) {
+                window.aktivitasManager = new AktivitasManager();
+            }
+        });
+    </script>
+</body>
+</html>

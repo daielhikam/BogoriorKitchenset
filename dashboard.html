@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard Overview
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Administrator</span>! 
+                            Berikut ringkasan lengkap sistem Bogorior KitchenSet.
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="last-login-info">
+                                <i class="fas fa-clock"></i>
+                                <span>Terakhir login: <span id="lastLoginTime">Baru saja</span></span>
+                            </div>
+                            <button class="btn btn-outline" id="quickRefreshBtn" title="Refresh Dashboard">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Row -->
+            <div class="quick-stats-row">
+                <div class="stat-card-quick">
+                    <div class="stat-icon-quick">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content-quick">
+                        <div class="stat-number-quick" id="totalPelanggan">0</div>
+                        <div class="stat-label-quick">Total Pelanggan</div>
+                    </div>
+                    <div class="stat-trend-quick positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="pelangganTrend">0%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card-quick">
+                    <div class="stat-icon-quick">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-content-quick">
+                        <div class="stat-number-quick" id="konsultasiBaru">0</div>
+                        <div class="stat-label-quick">Konsultasi Baru</div>
+                    </div>
+                    <div class="stat-badge-quick new">
+                        <span>Hari Ini</span>
+                    </div>
+                </div>
+
+                <div class="stat-card-quick">
+                    <div class="stat-icon-quick">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="stat-content-quick">
+                        <div class="stat-number-quick" id="projectAktif">0</div>
+                        <div class="stat-label-quick">Project Aktif</div>
+                    </div>
+                    <div class="stat-trend-quick warning">
+                        <i class="fas fa-spinner"></i>
+                        <span>Dalam Proses</span>
+                    </div>
+                </div>
+
+                <div class="stat-card-quick">
+                    <div class="stat-icon-quick">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-content-quick">
+                        <div class="stat-number-quick" id="totalRevenue">Rp 0</div>
+                        <div class="stat-label-quick">Total Revenue</div>
+                    </div>
+                    <div class="stat-trend-quick positive">
+                        <i class="fas fa-chart-line"></i>
+                        <span id="revenueTrend">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-main-grid">
+                <!-- Left Column: Charts -->
+                <div class="dashboard-left-column">
+                    <!-- Revenue Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-chart-line"></i>
+                                Revenue Trends
+                            </div>
+                            <div class="card-actions">
+                                <select class="form-select chart-period-select" id="revenuePeriod">
+                                    <option value="7days">7 Hari Terakhir</option>
+                                    <option value="30days" selected>30 Hari Terakhir</option>
+                                    <option value="90days">90 Hari Terakhir</option>
+                                    <option value="year">Tahun Ini</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Status Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-project-diagram"></i>
+                                Status Project
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-icon" id="refreshProjectChart" title="Refresh Chart">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="projectStatusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stats & Activity -->
+                <div class="dashboard-right-column">
+                    <!-- Today's Overview -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-calendar-day"></i>
+                                Today's Overview
+                            </div>
+                            <div class="card-date">
+                                <span id="currentDate"></span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="today-stats">
+                                <div class="today-stat-item">
+                                    <div class="today-stat-icon success">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="today-stat-content">
+                                        <div class="today-stat-value" id="todayKonsultasi">0</div>
+                                        <div class="today-stat-label">Konsultasi Dijadwalkan</div>
+                                    </div>
+                                </div>
+                                <div class="today-stat-item">
+                                    <div class="today-stat-icon warning">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="today-stat-content">
+                                        <div class="today-stat-value" id="todaySurvey">0</div>
+                                        <div class="today-stat-label">Survey Hari Ini</div>
+                                    </div>
+                                </div>
+                                <div class="today-stat-item">
+                                    <div class="today-stat-icon info">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div class="today-stat-content">
+                                        <div class="today-stat-value" id="todayMessages">0</div>
+                                        <div class="today-stat-label">Pesan Baru</div>
+                                    </div>
+                                </div>
+                                <div class="today-stat-item">
+                                    <div class="today-stat-icon primary">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div class="today-stat-content">
+                                        <div class="today-stat-value" id="todayTestimoni">0</div>
+                                        <div class="today-stat-label">Testimoni Baru</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-history"></i>
+                                Aktivitas Terbaru
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-text" id="refreshActivities">
+                                    <i class="fas fa-sync-alt"></i>
+                                    Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="activity-timeline" id="activityTimeline">
+                                <div class="loading-activities">
+                                    <div class="loading-spinner"></div>
+                                    <p>Memuat aktivitas...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Grid: Detailed Stats -->
+            <!-- Dashboard Bottom Grid - Lanjutan -->
+<div class="dashboard-bottom-grid">
+    <!-- Customer Stats -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fas fa-users"></i>
+                Statistik Pelanggan
+            </div>
+            <div class="card-actions">
+                <button class="btn btn-icon" id="viewCustomers">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="customer-stats-grid">
+                <div class="customer-stat">
+                    <div class="customer-stat-icon prospek">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <div class="customer-stat-content">
+                        <div class="customer-stat-value" id="pelangganProspek">0</div>
+                        <div class="customer-stat-label">Prospek</div>
+                    </div>
+                </div>
+                <div class="customer-stat">
+                    <div class="customer-stat-icon klien">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="customer-stat-content">
+                        <div class="customer-stat-value" id="pelangganKlien">0</div>
+                        <div class="customer-stat-label">Klien Aktif</div>
+                    </div>
+                </div>
+                <div class="customer-stat">
+                    <div class="customer-stat-icon selesai">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="customer-stat-content">
+                        <div class="customer-stat-value" id="pelangganSelesai">0</div>
+                        <div class="customer-stat-label">Selesai</div>
+                    </div>
+                </div>
+            </div>
+            <div class="customer-sources">
+                <h4 class="sources-title">Sumber Pelanggan</h4>
+                <div class="sources-list" id="customerSources">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Progress -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fas fa-tasks"></i>
+                Progress Project
+            </div>
+            <div class="card-actions">
+                <button class="btn btn-icon" id="viewProjects">
+                    <i class="fas fa-external-link-alt"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="project-progress-list">
+                <div class="progress-project-item">
+                    <div class="project-info">
+                        <div class="project-name">
+                            <span class="project-code" id="project1Code">KS2024-0001</span>
+                            <span class="project-title" id="project1Name">Loading...</span>
+                        </div>
+                        <div class="project-client" id="project1Client">-</div>
+                    </div>
+                    <div class="project-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="project1Progress" style="width: 0%"></div>
+                        </div>
+                        <div class="project-status" id="project1Status">-</div>
+                    </div>
+                </div>
+                <div class="progress-project-item">
+                    <div class="project-info">
+                        <div class="project-name">
+                            <span class="project-code" id="project2Code">KS2024-0002</span>
+                            <span class="project-title" id="project2Name">Loading...</span>
+                        </div>
+                        <div class="project-client" id="project2Client">-</div>
+                    </div>
+                    <div class="project-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="project2Progress" style="width: 0%"></div>
+                        </div>
+                        <div class="project-status" id="project2Status">-</div>
+                    </div>
+                </div>
+                <div class="progress-project-item">
+                    <div class="project-info">
+                        <div class="project-name">
+                            <span class="project-code" id="project3Code">KS2024-0003</span>
+                            <span class="project-title" id="project3Name">Loading...</span>
+                        </div>
+                        <div class="project-client" id="project3Client">-</div>
+                    </div>
+                    <div class="project-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="project3Progress" style="width: 0%"></div>
+                        </div>
+                        <div class="project-status" id="project3Status">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="project-stats-summary">
+                <div class="summary-item">
+                    <span class="summary-label">Desain:</span>
+                    <span class="summary-value" id="projectDesain">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Produksi:</span>
+                    <span class="summary-value" id="projectProduksi">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Pemasangan:</span>
+                    <span class="summary-value" id="projectPemasangan">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Selesai:</span>
+                    <span class="summary-value" id="projectSelesai">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Stats -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fas fa-newspaper"></i>
+                Statistik Konten
+            </div>
+            <div class="card-actions">
+                <button class="btn btn-icon" id="viewContent">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="content-stats-grid">
+                <div class="content-stat">
+                    <div class="content-stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="content-stat-content">
+                        <div class="content-stat-value" id="totalArtikel">0</div>
+                        <div class="content-stat-label">Artikel</div>
+                        <div class="content-stat-sub">
+                            <span class="published" id="artikelPublish">0</span> publish
+                        </div>
+                    </div>
+                </div>
+                <div class="content-stat">
+                    <div class="content-stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="content-stat-content">
+                        <div class="content-stat-value" id="totalTestimoni">0</div>
+                        <div class="content-stat-label">Testimoni</div>
+                        <div class="content-stat-sub">
+                            <span class="featured" id="testimoniFeatured">0</span> featured
+                        </div>
+                    </div>
+                </div>
+                <div class="content-stat">
+                    <div class="content-stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="content-stat-content">
+                        <div class="content-stat-value" id="totalPaket">0</div>
+                        <div class="content-stat-label">Paket</div>
+                        <div class="content-stat-sub">
+                            <span class="active" id="paketAktif">0</span> aktif
+                        </div>
+                    </div>
+                </div>
+                <div class="content-stat">
+                    <div class="content-stat-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="content-stat-content">
+                        <div class="content-stat-value" id="totalSubscriber">0</div>
+                        <div class="content-stat-label">Subscriber</div>
+                        <div class="content-stat-sub">
+                            <span class="active" id="subscriberAktif">0</span> aktif
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- WEBSITE PERFORMANCE -->
+            <div class="content-performance">
+                <h4 class="performance-title">Website Performance</h4>
+                <div class="performance-metrics">
+                    <div class="metric-item">
+                        <div class="metric-label">Total Views</div>
+                        <div class="metric-value" id="totalViews">0</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Avg. Rating</div>
+                        <div class="metric-value" id="avgRating">0.0</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Conversion</div>
+                        <div class="metric-value" id="conversionRate">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- Quick Actions Section -->
+            <div class="quick-actions-section">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-text" id="collapseActions">
+                                <i class="fas fa-chevron-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions-grid">
+                            <a href="admin/pelanggan.html" class="quick-action-btn">
+                                <div class="action-icon primary">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Tambah Pelanggan</div>
+                                    <div class="action-description">Input data klien baru</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/konsultasi.html" class="quick-action-btn">
+                                <div class="action-icon success">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Jadwalkan Survey</div>
+                                    <div class="action-description">Set appointment untuk konsultasi</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/project.html" class="quick-action-btn">
+                                <div class="action-icon warning">
+                                    <i class="fas fa-folder-plus"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Buat Project</div>
+                                    <div class="action-description">Mulai project baru dari konsultasi</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/artikel.html" class="quick-action-btn">
+                                <div class="action-icon info">
+                                    <i class="fas fa-edit"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Tulis Artikel</div>
+                                    <div class="action-description">Buat konten blog baru</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/testimoni.html" class="quick-action-btn">
+                                <div class="action-icon secondary">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Review Testimoni</div>
+                                    <div class="action-description">Approve testimoni baru</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/pesan.html" class="quick-action-btn">
+                                <div class="action-icon danger">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Balas Pesan</div>
+                                    <div class="action-description">Response contact messages</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/pengaturan.html" class="quick-action-btn">
+                                <div class="action-icon dark">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Pengaturan</div>
+                                    <div class="action-description">Update website settings</div>
+                                </div>
+                            </a>
+
+                            <a href="admin/aktivitas.html" class="quick-action-btn">
+                                <div class="action-icon primary">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <div class="action-content">
+                                    <div class="action-title">Activity Log</div>
+                                    <div class="action-description">View system activities</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div class="modal" id="notificationsModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-bell"></i>
+                    Notifications
+                </h3>
+                <button class="modal-close" id="closeNotifications">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="notifications-list" id="notificationsList">
+                    <div class="loading-notifications">
+                        <div class="loading-spinner"></div>
+                        <p>Memuat notifikasi...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="markAllRead">
+                    <i class="fas fa-check-double"></i>
+                    Mark All as Read
+                </button>
+                <a href="admin/aktivitas.html" class="btn btn-primary">
+                    <i class="fas fa-history"></i>
+                    View All Activities
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Stats Modal -->
+    <div class="modal" id="systemStatsModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-chart-bar"></i>
+                    System Statistics
+                </h3>
+                <button class="modal-close" id="closeSystemStats">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="system-stats-grid">
+                    <div class="system-stat-card">
+                        <div class="system-stat-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="system-stat-content">
+                            <div class="system-stat-value" id="totalDatabaseRecords">0</div>
+                            <div class="system-stat-label">Total Records</div>
+                        </div>
+                    </div>
+                    <div class="system-stat-card">
+                        <div class="system-stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="system-stat-content">
+                            <div class="system-stat-value" id="activeAdmins">0</div>
+                            <div class="system-stat-label">Active Admins</div>
+                        </div>
+                    </div>
+                    <div class="system-stat-card">
+                        <div class="system-stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="system-stat-content">
+                            <div class="system-stat-value" id="uptimeDays">0</div>
+                            <div class="system-stat-label">Uptime (Days)</div>
+                        </div>
+                    </div>
+                    <div class="system-stat-card">
+                        <div class="system-stat-icon">
+                            <i class="fas fa-hdd"></i>
+                        </div>
+                        <div class="system-stat-content">
+                            <div class="system-stat-value" id="storageUsed">0%</div>
+                            <div class="system-stat-label">Storage Used</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="system-performance">
+                    <h4 class="performance-title">System Performance</h4>
+                    <div class="performance-chart">
+                        <canvas id="systemPerformanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="exportSystemStats">
+                    <i class="fas fa-download"></i>
+                    Export Statistics
+                </button>
+            </div>
+        </div>
+    </div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/components.js"></script>
+<script src="js/footer-manager.js"></script>
+<script>
+        // js/dashboard.js - DASHBOARD MANAGEMENT SYSTEM v2.0
+class DashboardManager {
+    constructor() {
+        this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+        this.charts = {};
+        this.userData = null;
+        this.isLoading = false;
+        this.init();
+    }
+    
+    init() {
+        console.log('✅ DashboardManager initialized');
+        this.loadUserData();
+        this.setupEventListeners();
+        this.loadDashboardData();
+        this.updateCurrentDate();
+        this.setupAutoRefresh();
+        this.setupCharts();
+    }
+    
+    loadUserData() {
+        try {
+            const userData = localStorage.getItem('admin_user');
+            if (userData) {
+                this.userData = JSON.parse(userData);
+                this.updateUserInfo();
+            } else {
+                // Redirect to login if no user data
+                console.log('No user data found, redirecting to login...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+        }
+    }
+    
+    updateUserInfo() {
+        if (!this.userData) return;
+        
+        // Update welcome name
+        const welcomeName = document.getElementById('welcomeName');
+        if (welcomeName) {
+            welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+        }
+        
+        // Update last login time
+        const lastLoginTime = document.getElementById('lastLoginTime');
+        if (lastLoginTime) {
+            const lastLogin = this.userData.last_login || 'Baru saja';
+            lastLoginTime.textContent = lastLogin;
+        }
+    }
+    
+    setupEventListeners() {
+        // Quick refresh button
+        const quickRefreshBtn = document.getElementById('quickRefreshBtn');
+        if (quickRefreshBtn) {
+            quickRefreshBtn.addEventListener('click', () => {
+                this.loadDashboardData();
+            });
+        }
+        
+        // Refresh project chart
+        const refreshProjectChart = document.getElementById('refreshProjectChart');
+        if (refreshProjectChart) {
+            refreshProjectChart.addEventListener('click', () => {
+                this.loadChartData('project_status');
+            });
+        }
+        
+        // Refresh activities
+        const refreshActivities = document.getElementById('refreshActivities');
+        if (refreshActivities) {
+            refreshActivities.addEventListener('click', () => {
+                this.loadRecentActivities();
+            });
+        }
+        
+        // View customers button
+        const viewCustomers = document.getElementById('viewCustomers');
+        if (viewCustomers) {
+            viewCustomers.addEventListener('click', () => {
+                window.location.href = 'admin/pelanggan.html';
+            });
+        }
+        
+        // View projects button
+        const viewProjects = document.getElementById('viewProjects');
+        if (viewProjects) {
+            viewProjects.addEventListener('click', () => {
+                window.location.href = 'admin/project.html';
+            });
+        }
+        
+        // View content button
+        const viewContent = document.getElementById('viewContent');
+        if (viewContent) {
+            viewContent.addEventListener('click', () => {
+                window.location.href = 'admin/artikel.html';
+            });
+        }
+        
+        // Revenue period selector
+        const revenuePeriod = document.getElementById('revenuePeriod');
+        if (revenuePeriod) {
+            revenuePeriod.addEventListener('change', () => {
+                this.loadChartData('revenue');
+            });
+        }
+    }
+    
+    async loadDashboardData() {
+        if (this.isLoading) return;
+        
+        this.isLoading = true;
+        this.showLoadingState();
+        
+        try {
+            // Load all dashboard data
+            const statsData = await this.fetchDashboardStats();
+            
+            if (statsData.success) {
+                // Update all dashboard sections
+                this.updateQuickStats(statsData.data.quick_stats);
+                this.updatePelangganStats(statsData.data.pelanggan_stats);
+                this.updateTodayStats(statsData.data.today_stats);
+                this.updateContentStats(statsData.data.content_stats);
+                this.updateProjectProgress(statsData.data.projects);
+                this.updateCustomerSources(statsData.data.sources);
+                this.updateProjectStatus(statsData.data.project_status);
+                
+                // Update website performance (dummy data for now)
+                this.updateWebsitePerformance();
+            }
+            
+            // Load recent activities
+            await this.loadRecentActivities();
+            
+            // Load chart data
+            await this.loadChartData('revenue');
+            await this.loadChartData('project_status');
+            
+            this.hideLoadingState();
+            
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+            this.showError('Gagal memuat data dashboard. Silakan refresh halaman.');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+    
+    async fetchDashboardStats() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/dashboard.php?action=get_stats`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching dashboard stats:', error);
+            
+            // Return fallback data if API fails
+            return {
+                success: true,
+                data: this.getFallbackData()
+            };
+        }
+    }
+    
+    getFallbackData() {
+        return {
+            quick_stats: {
+                total_pelanggan: 25,
+                konsultasi_baru: 3,
+                project_aktif: 8,
+                total_revenue: 185000000,
+                revenue_formatted: 'Rp 185.000.000'
+            },
+            pelanggan_stats: {
+                prospek: 8,
+                klien: 12,
+                selesai: 5
+            },
+            today_stats: {
+                konsultasi: 2,
+                survey: 1,
+                messages: 5,
+                testimoni: 2
+            },
+            content_stats: {
+                total_artikel: 15,
+                artikel_publish: 12,
+                total_testimoni: 8,
+                testimoni_featured: 5,
+                total_paket: 3,
+                paket_aktif: 3,
+                total_subscriber: 45,
+                subscriber_aktif: 42
+            },
+            projects: [
+                {
+                    kode_project: 'KS2024-0001',
+                    nama_project: 'Kitchen Set Modern Minimalist',
+                    nama_pelanggan: 'Budi Santoso',
+                    progress: 60,
+                    status: 'produksi'
+                },
+                {
+                    kode_project: 'KS2024-0002',
+                    nama_project: 'Renovasi Dapur Lengkap',
+                    nama_pelanggan: 'Rudi Hartono',
+                    progress: 80,
+                    status: 'pemasangan'
+                },
+                {
+                    kode_project: 'KS2024-0003',
+                    nama_project: 'Kitchen Set Premium Luxury',
+                    nama_pelanggan: 'Linda Wijaya',
+                    progress: 100,
+                    status: 'selesai'
+                }
+            ],
+            sources: [
+                { sumber: 'website', total: 10 },
+                { sumber: 'instagram', total: 8 },
+                { sumber: 'facebook', total: 4 },
+                { sumber: 'referensi', total: 2 },
+                { sumber: 'tiktok', total: 1 }
+            ],
+            project_status: {
+                desain: 2,
+                produksi: 3,
+                pemasangan: 2,
+                selesai: 3
+            }
+        };
+    }
+    
+    async fetchRecentActivities() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/dashboard.php?action=get_activities&limit=5`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching activities:', error);
+            return { success: false, data: [] };
+        }
+    }
+    
+    async fetchChartData(type) {
+        const period = document.getElementById('revenuePeriod')?.value || '30days';
+        
+        try {
+            const response = await fetch(
+                `${this.apiBaseUrl}/dashboard.php?action=get_chart_data&type=${type}&period=${period}`
+            );
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching chart data:', error);
+            return { success: false, data: [] };
+        }
+    }
+    
+    updateQuickStats(stats) {
+        // Update total pelanggan
+        const totalPelanggan = document.getElementById('totalPelanggan');
+        if (totalPelanggan) {
+            totalPelanggan.textContent = stats.total_pelanggan.toLocaleString();
+        }
+        
+        // Update konsultasi baru
+        const konsultasiBaru = document.getElementById('konsultasiBaru');
+        if (konsultasiBaru) {
+            konsultasiBaru.textContent = stats.konsultasi_baru.toLocaleString();
+        }
+        
+        // Update project aktif
+        const projectAktif = document.getElementById('projectAktif');
+        if (projectAktif) {
+            projectAktif.textContent = stats.project_aktif.toLocaleString();
+        }
+        
+        // Update total revenue
+        const totalRevenue = document.getElementById('totalRevenue');
+        if (totalRevenue) {
+            totalRevenue.textContent = stats.revenue_formatted;
+        }
+        
+        // Update trends
+        const pelangganTrend = document.getElementById('pelangganTrend');
+        if (pelangganTrend) {
+            const trend = 12; // 12% growth (simulated)
+            pelangganTrend.textContent = `${trend}%`;
+        }
+        
+        const revenueTrend = document.getElementById('revenueTrend');
+        if (revenueTrend) {
+            const trend = 18; // 18% growth (simulated)
+            revenueTrend.textContent = `${trend}%`;
+        }
+    }
+    
+    updatePelangganStats(stats) {
+        const pelangganProspek = document.getElementById('pelangganProspek');
+        if (pelangganProspek) pelangganProspek.textContent = stats.prospek.toLocaleString();
+        
+        const pelangganKlien = document.getElementById('pelangganKlien');
+        if (pelangganKlien) pelangganKlien.textContent = stats.klien.toLocaleString();
+        
+        const pelangganSelesai = document.getElementById('pelangganSelesai');
+        if (pelangganSelesai) pelangganSelesai.textContent = stats.selesai.toLocaleString();
+    }
+    
+    updateTodayStats(stats) {
+        const todayKonsultasi = document.getElementById('todayKonsultasi');
+        if (todayKonsultasi) todayKonsultasi.textContent = stats.konsultasi.toLocaleString();
+        
+        const todaySurvey = document.getElementById('todaySurvey');
+        if (todaySurvey) todaySurvey.textContent = stats.survey.toLocaleString();
+        
+        const todayMessages = document.getElementById('todayMessages');
+        if (todayMessages) todayMessages.textContent = stats.messages.toLocaleString();
+        
+        const todayTestimoni = document.getElementById('todayTestimoni');
+        if (todayTestimoni) todayTestimoni.textContent = stats.testimoni.toLocaleString();
+    }
+    
+    updateContentStats(stats) {
+        const totalArtikel = document.getElementById('totalArtikel');
+        if (totalArtikel) totalArtikel.textContent = stats.total_artikel.toLocaleString();
+        
+        const artikelPublish = document.getElementById('artikelPublish');
+        if (artikelPublish) artikelPublish.textContent = stats.artikel_publish.toLocaleString();
+        
+        const totalTestimoni = document.getElementById('totalTestimoni');
+        if (totalTestimoni) totalTestimoni.textContent = stats.total_testimoni.toLocaleString();
+        
+        const testimoniFeatured = document.getElementById('testimoniFeatured');
+        if (testimoniFeatured) testimoniFeatured.textContent = stats.testimoni_featured.toLocaleString();
+        
+        const totalPaket = document.getElementById('totalPaket');
+        if (totalPaket) totalPaket.textContent = stats.total_paket.toLocaleString();
+        
+        const paketAktif = document.getElementById('paketAktif');
+        if (paketAktif) paketAktif.textContent = stats.paket_aktif.toLocaleString();
+        
+        const totalSubscriber = document.getElementById('totalSubscriber');
+        if (totalSubscriber) totalSubscriber.textContent = stats.total_subscriber.toLocaleString();
+        
+        const subscriberAktif = document.getElementById('subscriberAktif');
+        if (subscriberAktif) subscriberAktif.textContent = stats.subscriber_aktif.toLocaleString();
+    }
+    
+    updateWebsitePerformance() {
+        // Simulated website performance data
+        const totalViews = document.getElementById('totalViews');
+        if (totalViews) totalViews.textContent = '2.5K';
+        
+        const avgRating = document.getElementById('avgRating');
+        if (avgRating) avgRating.textContent = '4.8';
+        
+        const conversionRate = document.getElementById('conversionRate');
+        if (conversionRate) conversionRate.textContent = '12%';
+    }
+    
+    updateProjectProgress(projects) {
+        // Update 3 latest projects
+        projects.forEach((project, index) => {
+            const projectNumber = index + 1;
+            
+            const projectCode = document.getElementById(`project${projectNumber}Code`);
+            if (projectCode) projectCode.textContent = project.kode_project;
+            
+            const projectName = document.getElementById(`project${projectNumber}Name`);
+            if (projectName) {
+                projectName.textContent = project.nama_project;
+                projectName.title = project.nama_project;
+            }
+            
+            const projectClient = document.getElementById(`project${projectNumber}Client`);
+            if (projectClient) {
+                projectClient.textContent = project.nama_pelanggan;
+                projectClient.title = project.nama_pelanggan;
+            }
+            
+            const projectProgress = document.getElementById(`project${projectNumber}Progress`);
+            if (projectProgress) {
+                projectProgress.style.width = `${project.progress}%`;
+                projectProgress.className = 'progress-fill ' + this.getProgressClass(project.progress);
+            }
+            
+            const projectStatus = document.getElementById(`project${projectNumber}Status`);
+            if (projectStatus) {
+                const statusText = this.getProjectStatusText(project.status);
+                projectStatus.textContent = statusText;
+                projectStatus.className = `project-status status-${project.status}`;
+            }
+        });
+    }
+    
+    updateCustomerSources(sources) {
+        const customerSources = document.getElementById('customerSources');
+        if (!customerSources) return;
+        
+        // Clear existing content
+        customerSources.innerHTML = '';
+        
+        // Calculate total for percentages
+        const total = sources.reduce((sum, source) => sum + source.total, 0);
+        
+        // Create source items
+        sources.forEach(source => {
+            const percentage = total > 0 ? Math.round((source.total / total) * 100) : 0;
+            
+            const sourceItem = document.createElement('div');
+            sourceItem.className = 'source-item';
+            sourceItem.innerHTML = `
+                <div class="source-header">
+                    <div class="source-name">
+                        <i class="fas fa-${this.getSourceIcon(source.sumber)}"></i>
+                        <span>${this.getSourceText(source.sumber)}</span>
+                    </div>
+                    <div class="source-value">${source.total} (${percentage}%)</div>
+                </div>
+                <div class="source-bar">
+                    <div class="source-fill" style="width: ${percentage}%"></div>
+                </div>
+            `;
+            
+            customerSources.appendChild(sourceItem);
+        });
+    }
+    
+    updateProjectStatus(stats) {
+        const projectDesain = document.getElementById('projectDesain');
+        if (projectDesain) projectDesain.textContent = stats.desain.toLocaleString();
+        
+        const projectProduksi = document.getElementById('projectProduksi');
+        if (projectProduksi) projectProduksi.textContent = stats.produksi.toLocaleString();
+        
+        const projectPemasangan = document.getElementById('projectPemasangan');
+        if (projectPemasangan) projectPemasangan.textContent = stats.pemasangan.toLocaleString();
+        
+        const projectSelesai = document.getElementById('projectSelesai');
+        if (projectSelesai) projectSelesai.textContent = stats.selesai.toLocaleString();
+    }
+    
+    async loadRecentActivities() {
+        try {
+            const data = await this.fetchRecentActivities();
+            const activityTimeline = document.getElementById('activityTimeline');
+            
+            if (!activityTimeline) return;
+            
+            if (!data.success || !data.data || data.data.length === 0) {
+                activityTimeline.innerHTML = `
+                    <div class="no-activities">
+                        <i class="fas fa-history"></i>
+                        <p>Tidak ada aktivitas terbaru</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Clear loading state
+            activityTimeline.innerHTML = '';
+            
+            // Add activities
+            data.data.forEach(activity => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'activity-timeline-item';
+                
+                const icon = this.getActivityIcon(activity.tipe_aktivitas);
+                const colorClass = this.getActivityColor(activity.tipe_aktivitas);
+                
+                activityItem.innerHTML = `
+                    <div class="activity-timeline-icon ${colorClass}">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="activity-timeline-content">
+                        <div class="activity-timeline-title">${activity.deskripsi}</div>
+                        <div class="activity-timeline-description">${activity.modul} - oleh ${activity.admin_name || 'System'}</div>
+                        <div class="activity-timeline-time">
+                            <i class="fas fa-clock"></i>
+                            <span>${activity.time_ago}</span>
+                        </div>
+                    </div>
+                `;
+                
+                activityTimeline.appendChild(activityItem);
+            });
+            
+        } catch (error) {
+            console.error('Error loading activities:', error);
+        }
+    }
+    
+    async loadChartData(type) {
+        try {
+            const data = await this.fetchChartData(type);
+            
+            if (!data.success || !data.data) {
+                return;
+            }
+            
+            if (type === 'revenue') {
+                this.updateRevenueChart(data.data);
+            } else if (type === 'project_status') {
+                this.updateProjectStatusChart(data.data);
+            }
+        } catch (error) {
+            console.error('Error loading chart data:', error);
+        }
+    }
+    
+    setupCharts() {
+        // Initialize Chart.js instances
+        this.initializeRevenueChart();
+        this.initializeProjectStatusChart();
+        
+        // Initialize system performance chart if modal exists
+        const systemChart = document.getElementById('systemPerformanceChart');
+        if (systemChart) {
+            this.initializeSystemPerformanceChart();
+        }
+    }
+    
+    initializeRevenueChart() {
+        const ctx = document.getElementById('revenueChart');
+        if (!ctx) return;
+        
+        this.charts.revenue = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Revenue (Rp)',
+                    data: [],
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Rp ' + context.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'Rp ' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    initializeProjectStatusChart() {
+        const ctx = document.getElementById('projectStatusChart');
+        if (!ctx) return;
+        
+        this.charts.projectStatus = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    backgroundColor: [
+                        'rgb(59, 130, 246)',   // Blue - Desain
+                        'rgb(245, 158, 11)',   // Yellow - Produksi
+                        'rgb(16, 185, 129)',   // Green - Pemasangan
+                        'rgb(239, 68, 68)',    // Red - Finishing
+                        'rgb(139, 92, 246)'    // Purple - Selesai
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    initializeSystemPerformanceChart() {
+        const ctx = document.getElementById('systemPerformanceChart');
+        if (!ctx) return;
+        
+        this.charts.systemPerformance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'System Load (%)',
+                    data: [65, 59, 80, 81, 56, 55],
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    updateRevenueChart(data) {
+        if (!this.charts.revenue || !data) return;
+        
+        const labels = data.map(item => item.month);
+        const revenueData = data.map(item => item.revenue);
+        
+        this.charts.revenue.data.labels = labels;
+        this.charts.revenue.data.datasets[0].data = revenueData;
+        this.charts.revenue.update('none');
+    }
+    
+    updateProjectStatusChart(data) {
+        if (!this.charts.projectStatus || !data) return;
+        
+        const labels = data.map(item => this.getProjectStatusText(item.status));
+        const counts = data.map(item => item.count);
+        
+        this.charts.projectStatus.data.labels = labels;
+        this.charts.projectStatus.data.datasets[0].data = counts;
+        this.charts.projectStatus.update('none');
+    }
+    
+    updateCurrentDate() {
+        const currentDate = document.getElementById('currentDate');
+        if (currentDate) {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDate.textContent = now.toLocaleDateString('id-ID', options);
+        }
+    }
+    
+    setupAutoRefresh() {
+        // Auto refresh dashboard every 5 minutes (300000 ms)
+        setInterval(() => {
+            if (!document.hidden) {
+                this.loadDashboardData();
+            }
+        }, 300000);
+        
+        // Refresh when tab becomes visible
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                this.loadDashboardData();
+            }
+        });
+    }
+    
+    showLoadingState() {
+        const mainContent = document.getElementById('mainContent');
+        if (mainContent) {
+            mainContent.classList.add('loading');
+        }
+        
+        // Update refresh button
+        const refreshBtn = document.getElementById('quickRefreshBtn');
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Loading...</span>';
+        }
+    }
+    
+    hideLoadingState() {
+        const mainContent = document.getElementById('mainContent');
+        if (mainContent) {
+            mainContent.classList.remove('loading');
+        }
+        
+        // Update refresh button
+        const refreshBtn = document.getElementById('quickRefreshBtn');
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i><span>Refresh</span>';
+        }
+    }
+    
+    showError(message) {
+        // Remove existing error
+        const existingError = document.querySelector('.dashboard-error');
+        if (existingError) existingError.remove();
+        
+        const errorElement = document.createElement('div');
+        errorElement.className = 'dashboard-error';
+        errorElement.innerHTML = `
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>${message}</span>
+            <button class="btn-retry" onclick="dashboard.loadDashboardData()">
+                <i class="fas fa-redo"></i> Coba Lagi
+            </button>
+        `;
+        
+        // Insert after content header
+        const contentHeader = document.querySelector('.content-header');
+        if (contentHeader) {
+            contentHeader.parentNode.insertBefore(errorElement, contentHeader.nextSibling);
+        }
+    }
+    
+    // Helper methods
+    getProjectStatusText(status) {
+        const statusMap = {
+            'desain': 'Desain',
+            'approval_desain': 'Approval Desain',
+            'produksi': 'Produksi',
+            'pemasangan': 'Pemasangan',
+            'finishing': 'Finishing',
+            'selesai': 'Selesai',
+            'garansi': 'Garansi'
+        };
+        return statusMap[status] || status;
+    }
+    
+    getSourceText(source) {
+        const sourceMap = {
+            'website': 'Website',
+            'instagram': 'Instagram',
+            'facebook': 'Facebook',
+            'tiktok': 'TikTok',
+            'referensi': 'Referensi',
+            'lainnya': 'Lainnya'
+        };
+        return sourceMap[source] || source;
+    }
+    
+    getSourceIcon(source) {
+        const iconMap = {
+            'website': 'globe',
+            'instagram': 'camera',
+            'facebook': 'facebook-f',
+            'tiktok': 'music',
+            'referensi': 'share-alt',
+            'lainnya': 'ellipsis-h'
+        };
+        return iconMap[source] || 'globe';
+    }
+    
+    getActivityIcon(type) {
+        const iconMap = {
+            'login': 'fas fa-sign-in-alt',
+            'logout': 'fas fa-sign-out-alt',
+            'create': 'fas fa-plus-circle',
+            'update': 'fas fa-edit',
+            'delete': 'fas fa-trash',
+            'export': 'fas fa-download',
+            'import': 'fas fa-upload',
+            'backup': 'fas fa-database'
+        };
+        return iconMap[type] || 'fas fa-history';
+    }
+    
+    getActivityColor(type) {
+        const colorMap = {
+            'login': 'success',
+            'logout': 'warning',
+            'create': 'info',
+            'update': 'primary',
+            'delete': 'danger',
+            'export': 'secondary',
+            'import': 'secondary',
+            'backup': 'info'
+        };
+        return colorMap[type] || 'default';
+    }
+    
+    getProgressClass(progress) {
+        if (progress >= 90) return 'success';
+        if (progress >= 60) return 'info';
+        if (progress >= 30) return 'warning';
+        return 'danger';
+    }
+}
+
+// Initialize dashboard when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    // Check if we're on dashboard page
+    if (document.querySelector('#mainContent')) {
+        window.dashboard = new DashboardManager();
+    }
+});
+    </script>
+</body>
+</html>

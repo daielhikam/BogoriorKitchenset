@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Halaman - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/halaman.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-file-alt"></i>
+                            Manajemen Halaman
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola halaman statis website Bogorior KitchenSet. 
+                            Total: <span id="totalHalaman">0</span> halaman
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="addPageBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Halaman</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-files"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Halaman</div>
+                        <div class="stat-card-value" id="totalPages">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua jenis</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Published</div>
+                        <div class="stat-card-value" id="publishedPages">0</div>
+                        <div class="stat-card-change" id="publishedChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Aktif di website</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Draft</div>
+                        <div class="stat-card-value" id="draftPages">0</div>
+                        <div class="stat-card-change" id="draftChange">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span>Belum publish</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-copy"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Jenis Halaman</div>
+                        <div class="stat-card-value" id="pageTypes">0</div>
+                        <div class="stat-card-change" id="typesChange">
+                            <i class="fas fa-tags"></i>
+                            <span>Tentang, Kontak, FAQ, dll</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Pages -->
+            <div class="quick-pages">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-bolt"></i>
+                            Halaman Utama
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-icon" id="refreshQuickPages" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-pages-grid">
+                            <a href="#" class="quick-page-item" data-slug="tentang-kami">
+                                <i class="fas fa-info-circle"></i>
+                                <span class="page-name">Tentang Kami</span>
+                                <span class="page-status published">Published</span>
+                            </a>
+                            <a href="#" class="quick-page-item" data-slug="kontak">
+                                <i class="fas fa-address-book"></i>
+                                <span class="page-name">Kontak</span>
+                                <span class="page-status published">Published</span>
+                            </a>
+                            <a href="#" class="quick-page-item" data-slug="syarat-ketentuan">
+                                <i class="fas fa-file-contract"></i>
+                                <span class="page-name">Syarat Ketentuan</span>
+                                <span class="page-status published">Published</span>
+                            </a>
+                            <a href="#" class="quick-page-item" data-slug="kebijakan-privasi">
+                                <i class="fas fa-shield-alt"></i>
+                                <span class="page-name">Kebijakan Privasi</span>
+                                <span class="page-status published">Published</span>
+                            </a>
+                            <a href="#" class="quick-page-item" data-slug="faq">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="page-name">FAQ</span>
+                                <span class="page-status draft">Draft</span>
+                            </a>
+                            <a href="#" class="quick-page-item" id="createCustomPage">
+                                <i class="fas fa-plus-circle"></i>
+                                <span class="page-name">Buat Custom</span>
+                                <span class="page-status new">Baru</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Search -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan judul halaman, konten, atau slug..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="publish">Published</option>
+                                <option value="draft">Draft</option>
+                            </select>
+                        </div>
+
+                        <!-- Jenis Halaman -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-folder"></i>
+                                Jenis Halaman
+                            </label>
+                            <select class="form-control form-select" id="typeFilter">
+                                <option value="">Semua Jenis</option>
+                                <option value="tentang">Tentang</option>
+                                <option value="kontak">Kontak</option>
+                                <option value="syarat_ketentuan">Syarat Ketentuan</option>
+                                <option value="kebijakan_privasi">Kebijakan Privasi</option>
+                                <option value="faq">FAQ</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Daftar Halaman
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="pagesTable">
+                            <thead>
+                                <tr>
+                                    <th width="60">No</th>
+                                    <th>Judul Halaman</th>
+                                    <th width="150">Slug</th>
+                                    <th width="150">Jenis</th>
+                                    <th width="120">Status</th>
+                                    <th width="120">Urutan</th>
+                                    <th width="100">Views</th>
+                                    <th width="200" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="loadingRow">
+                                    <td colspan="8" class="text-center py-5">
+                                        <div class="loading-state">
+                                            <div class="loading-spinner"></div>
+                                            <p>Memuat data halaman...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> halaman
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Add/Edit Page Modal -->
+    <div class="modal" id="pageModal">
+        <div class="modal-content modal-xl">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="modalTitle">Tambah Halaman Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="pageForm">
+                    <input type="hidden" id="pageId">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-heading"></i>
+                                Judul Halaman <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="judulHalaman" required
+                                   placeholder="Masukkan judul halaman">
+                            <div class="form-help">
+                                Judul akan ditampilkan sebagai heading di halaman
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-link"></i>
+                                Slug URL <span class="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">/</span>
+                                <input type="text" class="form-control" id="slugHalaman" required
+                                       placeholder="tentang-kami">
+                            </div>
+                            <div class="form-help">
+                                URL unik untuk halaman ini (gunakan huruf kecil dan tanda hubung)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-folder"></i>
+                                Jenis Halaman <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="jenisHalaman" required>
+                                <option value="">Pilih Jenis Halaman</option>
+                                <option value="tentang">Tentang</option>
+                                <option value="kontak">Kontak</option>
+                                <option value="syarat_ketentuan">Syarat Ketentuan</option>
+                                <option value="kebijakan_privasi">Kebijakan Privasi</option>
+                                <option value="faq">FAQ</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sort-numeric-down"></i>
+                                Urutan Tampil
+                            </label>
+                            <input type="number" class="form-control" id="urutan" min="0"
+                                   placeholder="0" value="0">
+                            <div class="form-help">
+                                0 = default, angka kecil akan tampil lebih dulu
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="statusHalaman" required>
+                                <option value="draft">Draft</option>
+                                <option value="publish">Publish</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-edit"></i>
+                                Konten Halaman <span class="required">*</span>
+                            </label>
+                            <div class="editor-toolbar">
+                                <button type="button" class="btn btn-sm btn-outline" data-command="bold">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="italic">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="underline">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="insertUnorderedList">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="insertOrderedList">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="createLink">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="insertImage">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="formatBlock" data-value="h2">
+                                    H2
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" data-command="formatBlock" data-value="h3">
+                                    H3
+                                </button>
+                            </div>
+                            <div class="editor-wrapper">
+                                <textarea class="form-control" id="kontenHalaman" 
+                                          rows="15" required
+                                          placeholder="Masukkan konten halaman..."></textarea>
+                            </div>
+                            <div class="char-counter">
+                                <span id="contentCounter">0</span> karakter
+                            </div>
+                        </div>
+
+                        <!-- SEO Section -->
+                        <div class="form-group full-width">
+                            <div class="seo-section">
+                                <h4 class="seo-title">
+                                    <i class="fas fa-chart-line"></i>
+                                    SEO Optimization
+                                </h4>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        Meta Title
+                                    </label>
+                                    <input type="text" class="form-control" id="metaTitle"
+                                           placeholder="Masukkan meta title (optimal 50-60 karakter)">
+                                    <div class="char-counter">
+                                        <span id="metaTitleCounter">0</span>/60 karakter
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        Meta Description
+                                    </label>
+                                    <textarea class="form-control" id="metaDescription" 
+                                              rows="3" placeholder="Masukkan meta description (optimal 150-160 karakter)"></textarea>
+                                    <div class="char-counter">
+                                        <span id="metaDescCounter">0</span>/160 karakter
+                                    </div>
+                                </div>
+
+                                <div class="seo-preview">
+                                    <h5 class="preview-title">Google Preview:</h5>
+                                    <div class="preview-content">
+                                        <div class="preview-title" id="previewTitle">
+                                            <span class="preview-url">https://bogorior.com/</span>
+                                            <span class="preview-slug" id="previewSlug">tentang-kami</span>
+                                        </div>
+                                        <div class="preview-headline" id="previewHeadline">
+                                            Judul halaman akan muncul di sini
+                                        </div>
+                                        <div class="preview-description" id="previewDescription">
+                                            Deskripsi halaman akan muncul di sini...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-success" id="saveDraft">
+                    <i class="fas fa-save"></i>
+                    Simpan Draft
+                </button>
+                <button class="btn btn-primary" id="savePage">
+                    <i class="fas fa-paper-plane"></i>
+                    Publish Halaman
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal" id="previewModal">
+        <div class="modal-content modal-xl">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Preview Halaman
+                </h3>
+                <button class="modal-close" id="closePreview">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent">
+                    <!-- Preview content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="closePreviewBtn">
+                    <i class="fas fa-times"></i>
+                    Tutup
+                </button>
+                <button class="btn btn-primary" id="editFromPreview">
+                    <i class="fas fa-edit"></i>
+                    Edit Halaman
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+</body>
+</html>

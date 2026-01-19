@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Admin - Bogorior KitchenSet</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body class="register-page">
+    <!-- Register Container -->
+    <div class="register-container">
+        <!-- Register Header -->
+        <div class="register-header">
+            <div class="brand-logo">
+                <a href="index.html" class="logo-link">
+                    <i class="fas fa-utensils"></i>
+                    <div class="brand-text">
+                        <h1>Bogorior KitchenSet</h1>
+                        <p>Admin Registration</p>
+                    </div>
+                </a>
+            </div>
+            <div class="system-info">
+                <span class="version-badge">v2.3.1</span>
+                <span class="status-dot active"></span>
+                <span class="status-text">Registration System</span>
+            </div>
+        </div>
+
+        <!-- Register Content -->
+        <div class="register-content">
+            <!-- Left Panel - Requirements & Info -->
+            <div class="register-left">
+                <div class="requirements-section">
+                    <h2 class="requirements-title">
+                        <i class="fas fa-clipboard-check"></i>
+                        Requirements
+                    </h2>
+                    <p class="requirements-subtitle">
+                        Before registering, make sure you have the following:
+                    </p>
+                    
+                    <div class="requirements-list">
+                        <div class="requirement-item">
+                            <div class="requirement-icon">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div class="requirement-content">
+                                <h4>Admin Registration Key</h4>
+                                <p>Valid key from super admin (format: BOGORIOR-ROLE-YEAR-CODE)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="requirement-item">
+                            <div class="requirement-icon">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            <div class="requirement-content">
+                                <h4>Personal Information</h4>
+                                <p>Full name, email, and contact details</p>
+                            </div>
+                        </div>
+                        
+                        <div class="requirement-item">
+                            <div class="requirement-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="requirement-content">
+                                <h4>Strong Password</h4>
+                                <p>Minimum 8 characters with uppercase, lowercase, numbers, and special characters</p>
+                            </div>
+                        </div>
+                        
+                        <div class="requirement-item">
+                            <div class="requirement-icon">
+                                <i class="fas fa-user-tag"></i>
+                            </div>
+                            <div class="requirement-content">
+                                <h4>Role Assignment</h4>
+                                <p>Select appropriate role based on your responsibilities</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="role-guide">
+                    <h3 class="guide-title">
+                        <i class="fas fa-users-cog"></i>
+                        Available Roles
+                    </h3>
+                    
+                    <div class="role-cards">
+                        <div class="role-card">
+                            <div class="role-icon bg-primary">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Super Admin</h4>
+                                <p>Full system access, manage all users</p>
+                            </div>
+                        </div>
+                        
+                        <div class="role-card">
+                            <div class="role-icon bg-info">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Desainer</h4>
+                                <p>Design and project management</p>
+                            </div>
+                        </div>
+                        
+                        <div class="role-card">
+                            <div class="role-icon bg-warning">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Marketing</h4>
+                                <p>Content, promotions, and analytics</p>
+                            </div>
+                        </div>
+                        
+                        <div class="role-card">
+                            <div class="role-icon bg-success">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Customer Service</h4>
+                                <p>Customer support and communication</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-info">
+                    <div class="security-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="security-content">
+                        <h4>Security Notice</h4>
+                        <p>All admin accounts require approval. Your registration will be reviewed by super admin before activation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Registration Form -->
+            <div class="register-right">
+                <div class="register-form-container">
+                    <div class="form-header">
+                        <h3 class="form-title">
+                            <i class="fas fa-user-plus"></i>
+                            Create Admin Account
+                        </h3>
+                        <p class="form-subtitle">
+                            Fill in all required information below
+                        </p>
+                    </div>
+
+                    <!-- Progress Steps -->
+                    <div class="progress-steps">
+                        <div class="step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Personal Info</div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Account Info</div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Verify & Submit</div>
+                        </div>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <form id="registerForm" class="register-form">
+                        <!-- Step 1: Personal Information -->
+                        <div class="form-step" id="step1">
+                            <h4 class="step-title">
+                                <i class="fas fa-user-circle"></i>
+                                Personal Information
+                            </h4>
+                            
+                            <!-- Full Name -->
+                            <div class="form-group">
+                                <label for="fullName" class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    Full Name <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="fullName" 
+                                       name="fullName" 
+                                       class="form-control"
+                                       placeholder="Enter your full name"
+                                       required
+                                       maxlength="100">
+                                <div class="form-help">
+                                    As shown on official ID
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="form-group">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope"></i>
+                                    Email Address <span class="required">*</span>
+                                </label>
+                                <input type="email" 
+                                       id="email" 
+                                       name="email" 
+                                       class="form-control"
+                                       placeholder="Enter your email address"
+                                       required
+                                       autocomplete="email">
+                                <div class="form-help">
+                                    Will be used for notifications and password reset
+                                </div>
+                            </div>
+
+                            <!-- WhatsApp Number -->
+                            <div class="form-group">
+                                <label for="whatsapp" class="form-label">
+                                    <i class="fab fa-whatsapp"></i>
+                                    WhatsApp Number <span class="required">*</span>
+                                </label>
+                                <input type="tel" 
+                                       id="whatsapp" 
+                                       name="whatsapp" 
+                                       class="form-control"
+                                       placeholder="628123456789"
+                                       required
+                                       pattern="^628[0-9]{8,12}$">
+                                <div class="form-help">
+                                    Format: 628xxxxxxxxxx (without +, spaces, or dashes)
+                                </div>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="form-group">
+                                <label for="address" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Address
+                                </label>
+                                <textarea id="address" 
+                                          name="address" 
+                                          class="form-control"
+                                          placeholder="Enter your address"
+                                          rows="3"
+                                          maxlength="500"></textarea>
+                                <div class="char-counter">
+                                    <span id="addressCounter">0</span>/500 characters
+                                </div>
+                            </div>
+
+                            <!-- Bio -->
+                            <div class="form-group">
+                                <label for="bio" class="form-label">
+                                    <i class="fas fa-file-alt"></i>
+                                    Biography / Experience
+                                </label>
+                                <textarea id="bio" 
+                                          name="bio" 
+                                          class="form-control"
+                                          placeholder="Briefly describe your background and experience"
+                                          rows="3"
+                                          maxlength="1000"></textarea>
+                                <div class="char-counter">
+                                    <span id="bioCounter">0</span>/1000 characters
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Account Information -->
+                        <div class="form-step" id="step2" style="display: none;">
+                            <h4 class="step-title">
+                                <i class="fas fa-key"></i>
+                                Account Information
+                            </h4>
+                            
+                            <!-- Registration Key -->
+                            <div class="form-group">
+                                <label for="registrationKey" class="form-label">
+                                    <i class="fas fa-user-secret"></i>
+                                    Admin Registration Key <span class="required">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" 
+                                           id="registrationKey" 
+                                           name="registrationKey" 
+                                           class="form-control"
+                                           placeholder="Enter admin registration key"
+                                           required
+                                           pattern="^BOGORIOR-(ADMIN|DESAINER|MARKETING|CS|SUPER_ADMIN)-\d{4}-[A-Z0-9]{8}$">
+                                    <div class="input-icon">
+                                        <i class="fas fa-key"></i>
+                                    </div>
+                                    <button type="button" class="btn btn-icon btn-sm" id="validateKeyBtn" title="Validate Key">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </div>
+                                <div class="form-help">
+                                    Format: BOGORIOR-ROLE-YEAR-CODE (e.g., BOGORIOR-ADMIN-2024-ABC12345)
+                                </div>
+                                <div class="key-info" id="keyInfo" style="display: none;">
+                                    <div class="key-valid">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>Valid key detected for role: <strong id="detectedRole"></strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Role (Auto-detected from key) -->
+                            <div class="form-group">
+                                <label for="role" class="form-label">
+                                    <i class="fas fa-user-tag"></i>
+                                    Role <span class="required">*</span>
+                                </label>
+                                <select id="role" 
+                                        name="role" 
+                                        class="form-control form-select"
+                                        required
+                                        disabled>
+                                    <option value="">Select Role (auto-detected from key)</option>
+                                    <option value="super_admin">Super Admin</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="desainer">Desainer</option>
+                                    <option value="marketing">Marketing</option>
+                                    <option value="cs">Customer Service</option>
+                                </select>
+                                <div class="form-help">
+                                    Role is automatically determined from registration key
+                                </div>
+                            </div>
+
+                            <!-- Username -->
+                            <div class="form-group">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-at"></i>
+                                    Username <span class="required">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" 
+                                           id="username" 
+                                           name="username" 
+                                           class="form-control"
+                                           placeholder="Choose a username"
+                                           required
+                                           pattern="^[a-zA-Z0-9_.]{3,50}$"
+                                           minlength="3"
+                                           maxlength="50">
+                                    <div class="input-icon">
+                                        <i class="fas fa-at"></i>
+                                    </div>
+                                    <button type="button" class="btn btn-icon btn-sm" id="generateUsernameBtn" title="Generate Suggestions">
+                                        <i class="fas fa-magic"></i>
+                                    </button>
+                                </div>
+                                <div class="form-help">
+                                    3-50 characters, letters, numbers, underscore, and dot only
+                                </div>
+                                <div class="username-suggestions" id="usernameSuggestions" style="display: none;">
+                                    <p class="suggestions-title">Suggestions:</p>
+                                    <div class="suggestions-list" id="suggestionsList"></div>
+                                </div>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="form-group">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock"></i>
+                                    Password <span class="required">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           id="password" 
+                                           name="password" 
+                                           class="form-control"
+                                           placeholder="Create a strong password"
+                                           required
+                                           minlength="8">
+                                    <div class="input-icon">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <button type="button" class="password-toggle" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength" id="passwordStrength">
+                                    <div class="strength-bar">
+                                        <div class="strength-fill" id="strengthFill"></div>
+                                    </div>
+                                    <div class="strength-text" id="strengthText">Very Weak</div>
+                                </div>
+                                <div class="form-help">
+                                    Minimum 8 characters with uppercase, lowercase, numbers, and special characters
+                                </div>
+                                <div class="password-requirements" id="passwordRequirements">
+                                    <div class="requirement" data-check="length">
+                                        <i class="fas fa-times"></i>
+                                        <span>Minimum 8 characters</span>
+                                    </div>
+                                    <div class="requirement" data-check="lowercase">
+                                        <i class="fas fa-times"></i>
+                                        <span>Lowercase letter</span>
+                                    </div>
+                                    <div class="requirement" data-check="uppercase">
+                                        <i class="fas fa-times"></i>
+                                        <span>Uppercase letter</span>
+                                    </div>
+                                    <div class="requirement" data-check="number">
+                                        <i class="fas fa-times"></i>
+                                        <span>Number</span>
+                                    </div>
+                                    <div class="requirement" data-check="special">
+                                        <i class="fas fa-times"></i>
+                                        <span>Special character</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="form-group">
+                                <label for="confirmPassword" class="form-label">
+                                    <i class="fas fa-lock"></i>
+                                    Confirm Password <span class="required">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           id="confirmPassword" 
+                                           name="confirmPassword" 
+                                           class="form-control"
+                                           placeholder="Confirm your password"
+                                           required>
+                                    <div class="input-icon">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-help" id="confirmHelp">
+                                    Re-enter your password for verification
+                                </div>
+                                <div class="password-match" id="passwordMatch" style="display: none;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Passwords match</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Review & Submit -->
+                        <div class="form-step" id="step3" style="display: none;">
+                            <h4 class="step-title">
+                                <i class="fas fa-clipboard-check"></i>
+                                Review Information
+                            </h4>
+                            
+                            <div class="review-section">
+                                <!-- Personal Info Review -->
+                                <div class="review-card">
+                                    <h5 class="review-title">
+                                        <i class="fas fa-user"></i>
+                                        Personal Information
+                                    </h5>
+                                    <div class="review-content">
+                                        <div class="review-item">
+                                            <span class="review-label">Full Name:</span>
+                                            <span class="review-value" id="reviewFullName">-</span>
+                                        </div>
+                                        <div class="review-item">
+                                            <span class="review-label">Email:</span>
+                                            <span class="review-value" id="reviewEmail">-</span>
+                                        </div>
+                                        <div class="review-item">
+                                            <span class="review-label">WhatsApp:</span>
+                                            <span class="review-value" id="reviewWhatsapp">-</span>
+                                        </div>
+                                        <div class="review-item">
+                                            <span class="review-label">Role:</span>
+                                            <span class="review-value" id="reviewRole">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Account Info Review -->
+                                <div class="review-card">
+                                    <h5 class="review-title">
+                                        <i class="fas fa-key"></i>
+                                        Account Information
+                                    </h5>
+                                    <div class="review-content">
+                                        <div class="review-item">
+                                            <span class="review-label">Username:</span>
+                                            <span class="review-value" id="reviewUsername">-</span>
+                                        </div>
+                                        <div class="review-item">
+                                            <span class="review-label">Password Strength:</span>
+                                            <span class="review-value" id="reviewPasswordStrength">-</span>
+                                        </div>
+                                        <div class="review-item">
+                                            <span class="review-label">Registration Key:</span>
+                                            <span class="review-value" id="reviewKey">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Terms & Conditions -->
+                                <div class="form-group">
+                                    <div class="checkbox-group">
+                                        <input type="checkbox" id="termsAgreement" name="termsAgreement" required>
+                                        <label for="termsAgreement" class="checkbox-label">
+                                            <span class="checkmark"></span>
+                                            I agree to the <a href="#" class="terms-link">Terms of Service</a> and <a href="#" class="terms-link">Privacy Policy</a>
+                                        </label>
+                                    </div>
+                                    <div class="checkbox-group">
+                                        <input type="checkbox" id="dataConsent" name="dataConsent" required>
+                                        <label for="dataConsent" class="checkbox-label">
+                                            <span class="checkmark"></span>
+                                            I consent to the collection and processing of my personal data
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Activation Notice -->
+                                <div class="activation-notice">
+                                    <div class="notice-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="notice-content">
+                                        <h5>Account Activation</h5>
+                                        <p>Your account will be reviewed by super admin before activation. You will receive an email once your account is approved.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Navigation -->
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-outline" id="prevStepBtn" style="display: none;">
+                                <i class="fas fa-arrow-left"></i>
+                                Previous
+                            </button>
+                            
+                            <button type="button" class="btn btn-primary" id="nextStepBtn">
+                                Next Step
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                            
+                            <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                                <i class="fas fa-paper-plane"></i>
+                                Submit Registration
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="login-link">
+                        <p>
+                            Already have an account? 
+                            <a href="index.html" class="login-text">
+                                <i class="fas fa-sign-in-alt"></i>
+                                Sign In Here
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Footer -->
+        <div class="register-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <p class="copyright">
+                        &copy; 2024 Bogorior KitchenSet. All rights reserved.
+                    </p>
+                    <div class="footer-links">
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                        <span class="separator">•</span>
+                        <a href="#" class="footer-link">Terms of Service</a>
+                        <span class="separator">•</span>
+                        <a href="#" class="footer-link">Support</a>
+                    </div>
+                </div>
+                <div class="footer-right">
+                    <div class="system-status">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text">Registration System: Active</span>
+                        <span class="separator">|</span>
+                        <span class="last-update">Need help? Contact super admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Validation Modal -->
+    <div class="modal" id="keyValidationModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-key"></i>
+                    Key Validation
+                </h3>
+                <button class="modal-close" id="closeKeyModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="key-validation-result">
+                    <div class="validation-icon">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                    <p class="validation-text">Validating registration key...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/footer-manager.js"></script>
+    <script>
+        class RegisterSystem {
+            constructor() {
+                this.apiBaseUrl = window.location.hostname.includes('localhost') 
+                    ? 'http://localhost/bogorior-admin/api' 
+                    : 'api';
+                this.currentStep = 1;
+                this.totalSteps = 3;
+                this.validatedKey = false;
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+                this.setupFormValidation();
+                this.updateStepIndicator();
+            }
+            
+            setupEventListeners() {
+                // Form submission
+                const registerForm = document.getElementById('registerForm');
+                if (registerForm) {
+                    registerForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.handleRegistration();
+                    });
+                }
+                
+                // Step navigation
+                const nextStepBtn = document.getElementById('nextStepBtn');
+                const prevStepBtn = document.getElementById('prevStepBtn');
+                
+                if (nextStepBtn) {
+                    nextStepBtn.addEventListener('click', () => {
+                        this.goToNextStep();
+                    });
+                }
+                
+                if (prevStepBtn) {
+                    prevStepBtn.addEventListener('click', () => {
+                        this.goToPreviousStep();
+                    });
+                }
+                
+                // Registration key validation
+                const registrationKey = document.getElementById('registrationKey');
+                const validateKeyBtn = document.getElementById('validateKeyBtn');
+                
+                if (registrationKey) {
+                    registrationKey.addEventListener('input', () => {
+                        this.validateKeyFormat();
+                    });
+                }
+                
+                if (validateKeyBtn) {
+                    validateKeyBtn.addEventListener('click', () => {
+                        this.validateRegistrationKey();
+                    });
+                }
+                
+                // Password strength checker
+                const password = document.getElementById('password');
+                if (password) {
+                    password.addEventListener('input', () => {
+                        this.checkPasswordStrength();
+                    });
+                }
+                
+                // Confirm password match
+                const confirmPassword = document.getElementById('confirmPassword');
+                if (confirmPassword) {
+                    confirmPassword.addEventListener('input', () => {
+                        this.checkPasswordMatch();
+                    });
+                }
+                
+                // Password visibility toggles
+                const togglePassword = document.getElementById('togglePassword');
+                const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+                
+                if (togglePassword) {
+                    togglePassword.addEventListener('click', () => {
+                        this.togglePasswordVisibility('password');
+                    });
+                }
+                
+                if (toggleConfirmPassword) {
+                    toggleConfirmPassword.addEventListener('click', () => {
+                        this.togglePasswordVisibility('confirmPassword');
+                    });
+                }
+                
+                // Character counters
+                const address = document.getElementById('address');
+                const bio = document.getElementById('bio');
+                
+                if (address) {
+                    address.addEventListener('input', () => {
+                        this.updateCharCounter('address', 'addressCounter', 500);
+                    });
+                }
+                
+                if (bio) {
+                    bio.addEventListener('input', () => {
+                        this.updateCharCounter('bio', 'bioCounter', 1000);
+                    });
+                }
+                
+                // Username suggestions
+                const generateUsernameBtn = document.getElementById('generateUsernameBtn');
+                if (generateUsernameBtn) {
+                    generateUsernameBtn.addEventListener('click', () => {
+                        this.generateUsernameSuggestions();
+                    });
+                }
+                
+                // Modal close buttons
+                const closeKeyModal = document.getElementById('closeKeyModal');
+                if (closeKeyModal) {
+                    closeKeyModal.addEventListener('click', () => {
+                        this.closeKeyValidationModal();
+                    });
+                }
+            }
+            
+            setupFormValidation() {
+                // Add input validation styles
+                const inputs = document.querySelectorAll('.form-control[required]');
+                inputs.forEach(input => {
+                    input.addEventListener('blur', () => {
+                        this.validateField(input);
+                    });
+                });
+            }
+            
+            validateField(field) {
+                const value = field.value.trim();
+                const formGroup = field.closest('.form-group');
+                
+                if (!value && field.hasAttribute('required')) {
+                    this.showFieldError(formGroup, 'This field is required');
+                    return false;
+                }
+                
+                // Email validation
+                if (field.type === 'email' && value) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        this.showFieldError(formGroup, 'Please enter a valid email address');
+                        return false;
+                    }
+                }
+                
+                // WhatsApp validation
+                if (field.id === 'whatsapp' && value) {
+                    const whatsappRegex = /^628[0-9]{8,12}$/;
+                    if (!whatsappRegex.test(value)) {
+                        this.showFieldError(formGroup, 'Please enter a valid WhatsApp number (format: 628xxxxxxxxxx)');
+                        return false;
+                    }
+                }
+                
+                // Clear any existing error
+                this.clearFieldError(formGroup);
+                return true;
+            }
+            
+            showFieldError(formGroup, message) {
+                this.clearFieldError(formGroup);
+                
+                const errorElement = document.createElement('div');
+                errorElement.className = 'field-error';
+                errorElement.textContent = message;
+                
+                formGroup.appendChild(errorElement);
+                formGroup.classList.add('has-error');
+            }
+            
+            clearFieldError(formGroup) {
+                const errorElement = formGroup.querySelector('.field-error');
+                if (errorElement) {
+                    errorElement.remove();
+                }
+                formGroup.classList.remove('has-error');
+            }
+            
+            goToNextStep() {
+                // Validate current step before proceeding
+                if (!this.validateCurrentStep()) {
+                    return;
+                }
+                
+                if (this.currentStep < this.totalSteps) {
+                    // Hide current step
+                    const currentStepElement = document.getElementById(`step${this.currentStep}`);
+                    currentStepElement.style.display = 'none';
+                    
+                    // Show next step
+                    this.currentStep++;
+                    const nextStepElement = document.getElementById(`step${this.currentStep}`);
+                    nextStepElement.style.display = 'block';
+                    
+                    // Add animation
+                    nextStepElement.classList.add('slide-in-right');
+                    
+                    // Update navigation buttons
+                    this.updateNavigationButtons();
+                    
+                    // Update step indicator
+                    this.updateStepIndicator();
+                    
+                    // Special handling for step 3
+                    if (this.currentStep === 3) {
+                        this.populateReviewSection();
+                    }
+                }
+            }
+            
+            goToPreviousStep() {
+                if (this.currentStep > 1) {
+                    // Hide current step
+                    const currentStepElement = document.getElementById(`step${this.currentStep}`);
+                    currentStepElement.style.display = 'none';
+                    
+                    // Show previous step
+                    this.currentStep--;
+                    const prevStepElement = document.getElementById(`step${this.currentStep}`);
+                    prevStepElement.style.display = 'block';
+                    
+                    // Add animation
+                    prevStepElement.classList.add('slide-in-left');
+                    
+                    // Update navigation buttons
+                    this.updateNavigationButtons();
+                    
+                    // Update step indicator
+                    this.updateStepIndicator();
+                }
+            }
+            
+            validateCurrentStep() {
+                const currentStepElement = document.getElementById(`step${this.currentStep}`);
+                const requiredFields = currentStepElement.querySelectorAll('[required]');
+                
+                let isValid = true;
+                requiredFields.forEach(field => {
+                    if (!this.validateField(field)) {
+                        isValid = false;
+                    }
+                });
+                
+                // Special validation for step 2
+                if (this.currentStep === 2) {
+                    // Check if registration key is validated
+                    if (!this.validatedKey) {
+                        this.showNotification('Error', 'Please validate your registration key first', 'error');
+                        isValid = false;
+                    }
+                    
+                    // Check if passwords match
+                    const password = document.getElementById('password').value;
+                    const confirmPassword = document.getElementById('confirmPassword').value;
+                    
+                    if (password !== confirmPassword) {
+                        this.showNotification('Error', 'Passwords do not match', 'error');
+                        isValid = false;
+                    }
+                }
+                
+                return isValid;
+            }
+            
+            updateNavigationButtons() {
+                const prevStepBtn = document.getElementById('prevStepBtn');
+                const nextStepBtn = document.getElementById('nextStepBtn');
+                const submitBtn = document.getElementById('submitBtn');
+                
+                // Show/hide previous button
+                if (prevStepBtn) {
+                    prevStepBtn.style.display = this.currentStep > 1 ? 'inline-flex' : 'none';
+                }
+                
+                // Show/hide next or submit button
+                if (nextStepBtn && submitBtn) {
+                    if (this.currentStep < this.totalSteps) {
+                        nextStepBtn.style.display = 'inline-flex';
+                        submitBtn.style.display = 'none';
+                    } else {
+                        nextStepBtn.style.display = 'none';
+                        submitBtn.style.display = 'inline-flex';
+                    }
+                }
+            }
+            
+            updateStepIndicator() {
+                const steps = document.querySelectorAll('.step');
+                
+                steps.forEach((step, index) => {
+                    const stepNumber = index + 1;
+                    
+                    // Update active state
+                    if (stepNumber === this.currentStep) {
+                        step.classList.add('active');
+                    } else {
+                        step.classList.remove('active');
+                    }
+                    
+                    // Update completed state
+                    if (stepNumber < this.currentStep) {
+                        step.classList.add('completed');
+                    } else {
+                        step.classList.remove('completed');
+                    }
+                });
+            }
+            
+            validateKeyFormat() {
+                const registrationKey = document.getElementById('registrationKey').value.trim();
+                const keyPattern = /^BOGORIOR-(ADMIN|DESAINER|MARKETING|CS|SUPER_ADMIN)-\d{4}-[A-Z0-9]{8}$/;
+                
+                if (keyPattern.test(registrationKey)) {
+                    // Valid format, enable validate button
+                    document.getElementById('validateKeyBtn').disabled = false;
+                } else {
+                    // Invalid format, disable validate button
+                    document.getElementById('validateKeyBtn').disabled = true;
+                }
+            }
+            
+            async validateRegistrationKey() {
+                const registrationKey = document.getElementById('registrationKey').value.trim();
+                
+                if (!registrationKey) {
+                    this.showNotification('Error', 'Please enter a registration key', 'error');
+                    return;
+                }
+                
+                // Show validation modal
+                this.showKeyValidationModal();
+                
+                try {
+                    // Extract role from key
+                    const keyParts = registrationKey.split('-');
+                    const roleFromKey = keyParts[1].toLowerCase();
+                    
+                    // Simulate API validation
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    // For demo purposes, we'll accept any valid format
+                    // In a real app, you would validate against the database
+                    
+                    // Update UI based on validation
+                    this.validatedKey = true;
+                    
+                    // Set role based on key
+                    const roleSelect = document.getElementById('role');
+                    roleSelect.value = roleFromKey;
+                    roleSelect.disabled = true;
+                    
+                    // Show key info
+                    const keyInfo = document.getElementById('keyInfo');
+                    const detectedRole = document.getElementById('detectedRole');
+                    
+                    keyInfo.style.display = 'block';
+                    detectedRole.textContent = this.formatRole(roleFromKey);
+                    
+                    // Close modal
+                    this.closeKeyValidationModal();
+                    
+                    this.showNotification('Success', 'Registration key validated successfully', 'success');
+                    
+                } catch (error) {
+                    this.closeKeyValidationModal();
+                    this.showNotification('Error', 'Failed to validate registration key', 'error');
+                }
+            }
+            
+            formatRole(role) {
+                const roleMap = {
+                    'super_admin': 'Super Admin',
+                    'admin': 'Admin',
+                    'desainer': 'Desainer',
+                    'marketing': 'Marketing',
+                    'cs': 'Customer Service'
+                };
+                return roleMap[role] || role;
+            }
+            
+            showKeyValidationModal() {
+                const modal = document.getElementById('keyValidationModal');
+                if (modal) {
+                    modal.style.display = 'flex';
+                    setTimeout(() => {
+                        modal.classList.add('show');
+                    }, 10);
+                }
+            }
+            
+            closeKeyValidationModal() {
+                const modal = document.getElementById('keyValidationModal');
+                if (modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                    }, 300);
+                }
+            }
+            
+            checkPasswordStrength() {
+                const password = document.getElementById('password').value;
+                const strengthFill = document.getElementById('strengthFill');
+                const strengthText = document.getElementById('strengthText');
+                const requirements = document.querySelectorAll('.password-requirements .requirement');
+                
+                let strength = 0;
+                
+                // Check each requirement
+                const checks = {
+                    length: password.length >= 8,
+                    lowercase: /[a-z]/.test(password),
+                    uppercase: /[A-Z]/.test(password),
+                    number: /[0-9]/.test(password),
+                    special: /[^A-Za-z0-9]/.test(password)
+                };
+                
+                // Update UI for each requirement
+                Object.keys(checks).forEach(check => {
+                    const element = document.querySelector(`.password-requirements .requirement[data-check="${check}"]`);
+                    if (checks[check]) {
+                        element.classList.add('valid');
+                        element.querySelector('i').className = 'fas fa-check';
+                        strength++;
+                    } else {
+                        element.classList.remove('valid');
+                        element.querySelector('i').className = 'fas fa-times';
+                    }
+                });
+                
+                // Update strength bar and text
+                const strengthClass = `password-strength-${Math.min(strength, 4)}`;
+                strengthFill.className = `strength-fill ${strengthClass}`;
+                strengthFill.style.width = `${(strength / 5) * 100}%`;
+                
+                const strengthTexts = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+                strengthText.textContent = strengthTexts[Math.min(strength, 4)];
+                
+                // Update password strength indicator in review section
+                const reviewPasswordStrength = document.getElementById('reviewPasswordStrength');
+                if (reviewPasswordStrength) {
+                    reviewPasswordStrength.textContent = strengthTexts[Math.min(strength, 4)];
+                }
+            }
+            
+            checkPasswordMatch() {
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const passwordMatch = document.getElementById('passwordMatch');
+                const confirmHelp = document.getElementById('confirmHelp');
+                
+                if (confirmPassword && password === confirmPassword) {
+                    passwordMatch.style.display = 'flex';
+                    confirmHelp.style.display = 'none';
+                } else {
+                    passwordMatch.style.display = 'none';
+                    confirmHelp.style.display = 'block';
+                }
+            }
+            
+            togglePasswordVisibility(fieldId) {
+                const field = document.getElementById(fieldId);
+                const toggleBtn = document.getElementById(`toggle${fieldId.charAt(0).toUpperCase() + fieldId.slice(1)}`);
+                
+                if (field.type === 'password') {
+                    field.type = 'text';
+                    toggleBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                } else {
+                    field.type = 'password';
+                    toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                }
+            }
+            
+            updateCharCounter(fieldId, counterId, maxLength) {
+                const field = document.getElementById(fieldId);
+                const counter = document.getElementById(counterId);
+                
+                if (field && counter) {
+                    const length = field.value.length;
+                    counter.textContent = length;
+                    
+                    // Change color if approaching limit
+                    if (length > maxLength * 0.9) {
+                        counter.style.color = 'var(--color-danger)';
+                    } else if (length > maxLength * 0.7) {
+                        counter.style.color = 'var(--color-warning)';
+                    } else {
+                        counter.style.color = 'var(--color-gray-700)';
+                    }
+                }
+            }
+            
+            generateUsernameSuggestions() {
+                const fullName = document.getElementById('fullName').value.trim();
+                
+                if (!fullName) {
+                    this.showNotification('Error', 'Please enter your full name first', 'error');
+                    return;
+                }
+                
+                const suggestionsContainer = document.getElementById('usernameSuggestions');
+                const suggestionsList = document.getElementById('suggestionsList');
+                
+                // Generate suggestions based on full name
+                const nameParts = fullName.toLowerCase().split(' ');
+                const firstName = nameParts[0];
+                const lastName = nameParts[nameParts.length - 1];
+                
+                const suggestions = [
+                    `${firstName}${lastName}`,
+                    `${firstName}.${lastName}`,
+                    `${firstName}_${lastName}`,
+                    `${firstName}${Math.floor(Math.random() * 1000)}`,
+                    `${firstName}_${Math.floor(Math.random() * 1000)}`
+                ];
+                
+                // Clear existing suggestions
+                suggestionsList.innerHTML = '';
+                
+                // Add new suggestions
+                suggestions.forEach(suggestion => {
+                    const suggestionBtn = document.createElement('button');
+                    suggestionBtn.type = 'button';
+                    suggestionBtn.className = 'suggestion-btn';
+                    suggestionBtn.textContent = suggestion;
+                    
+                    suggestionBtn.addEventListener('click', () => {
+                        document.getElementById('username').value = suggestion;
+                        suggestionsContainer.style.display = 'none';
+                    });
+                    
+                    suggestionsList.appendChild(suggestionBtn);
+                });
+                
+                // Show suggestions container
+                suggestionsContainer.style.display = 'block';
+            }
+            
+            populateReviewSection() {
+                // Populate personal info
+                document.getElementById('reviewFullName').textContent = document.getElementById('fullName').value;
+                document.getElementById('reviewEmail').textContent = document.getElementById('email').value;
+                document.getElementById('reviewWhatsapp').textContent = document.getElementById('whatsapp').value;
+                document.getElementById('reviewRole').textContent = this.formatRole(document.getElementById('role').value);
+                
+                // Populate account info
+                document.getElementById('reviewUsername').textContent = document.getElementById('username').value;
+                document.getElementById('reviewKey').textContent = document.getElementById('registrationKey').value;
+                
+                // Password strength is already updated in checkPasswordStrength
+            }
+            
+            async handleRegistration() {
+                // Validate all steps
+                for (let i = 1; i <= this.totalSteps; i++) {
+                    this.currentStep = i;
+                    if (!this.validateCurrentStep()) {
+                        // Go to the first invalid step
+                        document.getElementById(`step${i}`).style.display = 'block';
+                        for (let j = 1; j <= this.totalSteps; j++) {
+                            if (j !== i) {
+                                document.getElementById(`step${j}`).style.display = 'none';
+                            }
+                        }
+                        this.updateNavigationButtons();
+                        this.updateStepIndicator();
+                        return;
+                    }
+                }
+                
+                // Prepare form data
+                const formData = {
+                    nama_lengkap: document.getElementById('fullName').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    no_whatsapp: document.getElementById('whatsapp').value.trim(),
+                    alamat: document.getElementById('address').value.trim(),
+                    bio: document.getElementById('bio').value.trim(),
+                    registration_key: document.getElementById('registrationKey').value.trim(),
+                    role: document.getElementById('role').value,
+                    username: document.getElementById('username').value.trim(),
+                    password: document.getElementById('password').value
+                };
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const originalText = submitBtn.innerHTML;
+                
+                try {
+                    // Disable button and show loading
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/auth.php?action=register`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showNotification('Success', data.message || 'Registration successful! Your account is pending approval.', 'success');
+                        
+                        // Reset form
+                        document.getElementById('registerForm').reset();
+                        
+                        // Go back to first step
+                        this.currentStep = 1;
+                        for (let i = 1; i <= this.totalSteps; i++) {
+                            document.getElementById(`step${i}`).style.display = i === 1 ? 'block' : 'none';
+                        }
+                        this.updateNavigationButtons();
+                        this.updateStepIndicator();
+                        
+                        // Clear validation state
+                        this.validatedKey = false;
+                        document.getElementById('role').disabled = true;
+                        document.getElementById('keyInfo').style.display = 'none';
+                        
+                    } else {
+                        throw new Error(data.message || 'Registration failed');
+                    }
+                    
+                } catch (error) {
+                    this.showNotification('Registration Failed', error.message, 'error');
+                } finally {
+                    // Re-enable button
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            }
+            
+            showNotification(title, message, type = 'info') {
+                // Remove existing notifications
+                const existing = document.querySelectorAll('.register-notification');
+                existing.forEach(n => n.remove());
+                
+                const notification = document.createElement('div');
+                notification.className = `register-notification ${type}`;
+                
+                const icons = {
+                    success: 'fas fa-check-circle',
+                    error: 'fas fa-exclamation-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    info: 'fas fa-info-circle'
+                };
+                
+                notification.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${icons[type] || 'fas fa-info-circle'}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${title}</div>
+                        <div class="notification-message">${message}</div>
+                    </div>
+                    <button class="notification-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Add styles if not exist
+                if (!document.getElementById('notification-styles')) {
+                    this.addNotificationStyles();
+                }
+                
+                const closeBtn = notification.querySelector('.notification-close');
+                closeBtn.addEventListener('click', () => {
+                    notification.remove();
+                });
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+            
+            addNotificationStyles() {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    .register-notification {
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: var(--color-light);
+                        border-radius: var(--radius-lg);
+                        box-shadow: var(--shadow-xl);
+                        padding: var(--space-4);
+                        min-width: 300px;
+                        max-width: 400px;
+                        z-index: var(--z-toast);
+                        display: flex;
+                        align-items: flex-start;
+                        gap: var(--space-3);
+                        animation: slideInRight 0.3s ease-out;
+                        border-left: 4px solid var(--color-info);
+                    }
+                    .register-notification.success { border-left-color: var(--color-success); }
+                    .register-notification.error { border-left-color: var(--color-danger); }
+                    .register-notification.warning { border-left-color: var(--color-warning); }
+                    .register-notification.info { border-left-color: var(--color-info); }
+                    .notification-icon {
+                        font-size: 1.5rem;
+                        margin-top: 2px;
+                    }
+                    .register-notification.success .notification-icon { color: var(--color-success); }
+                    .register-notification.error .notification-icon { color: var(--color-danger); }
+                    .register-notification.warning .notification-icon { color: var(--color-warning); }
+                    .register-notification.info .notification-icon { color: var(--color-info); }
+                    .notification-content {
+                        flex: 1;
+                        min-width: 0;
+                    }
+                    .notification-title {
+                        font-size: var(--text-sm);
+                        font-weight: var(--font-semibold);
+                        color: var(--color-dark);
+                        margin-bottom: 4px;
+                    }
+                    .notification-message {
+                        font-size: var(--text-sm);
+                        color: var(--color-gray-600);
+                        line-height: 1.4;
+                    }
+                    .notification-close {
+                        background: none;
+                        border: none;
+                        color: var(--color-gray-500);
+                        cursor: pointer;
+                        padding: 0;
+                        margin-top: 2px;
+                        transition: color var(--transition-fast);
+                    }
+                    .notification-close:hover {
+                        color: var(--color-gray-700);
+                    }
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                    
+                    .field-error {
+                        color: var(--color-danger);
+                        font-size: var(--text-xs);
+                        margin-top: 4px;
+                    }
+                    
+                    .form-group.has-error .form-control {
+                        border-color: var(--color-danger);
+                    }
+                    
+                    .slide-in-right {
+                        animation: slideInRight 0.3s ease-out;
+                    }
+                    
+                    .slide-in-left {
+                        animation: slideInLeft 0.3s ease-out;
+                    }
+                    
+                    @keyframes slideInLeft {
+                        from {
+                            opacity: 0;
+                            transform: translateX(-20px);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateX(0);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                window.RegisterSystem = new RegisterSystem();
+            });
+        } else {
+            window.RegisterSystem = new RegisterSystem();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Subscriber - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/subscriber.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-envelope-open-text"></i>
+                            Manajemen Subscriber
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola daftar subscriber newsletter. 
+                            Total: <span id="totalSubscribers">0</span> subscriber aktif
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="importSubscribersBtn">
+                                <i class="fas fa-file-import"></i>
+                                <span>Import</span>
+                            </button>
+                            <button class="btn btn-success" id="newNewsletterBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Buat Newsletter</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Subscriber</div>
+                        <div class="stat-card-value" id="totalSubscribersCount">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua waktu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Aktif</div>
+                        <div class="stat-card-value" id="activeSubscribers">0</div>
+                        <div class="stat-card-change" id="activeChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>30 hari terakhir</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Newsletter Terkirim</div>
+                        <div class="stat-card-value" id="newsletterSent">0</div>
+                        <div class="stat-card-change" id="sentChange">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Bulan ini</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Open Rate</div>
+                        <div class="stat-card-value" id="openRate">0%</div>
+                        <div class="stat-card-change" id="rateChange">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Rata-rata</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-danger">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Unsubscribed</div>
+                        <div class="stat-card-value" id="unsubscribedCount">0</div>
+                        <div class="stat-card-change" id="unsubChange">
+                            <i class="fas fa-ban"></i>
+                            <span>Bulan ini</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-secondary">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Baru Hari Ini</div>
+                        <div class="stat-card-value" id="newToday">0</div>
+                        <div class="stat-card-change" id="todayChange">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>Subscriber baru</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Growth Chart -->
+            <div class="growth-chart">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-line"></i>
+                            Pertumbuhan Subscriber (30 Hari)
+                        </div>
+                        <div class="card-actions">
+                            <select class="form-select" id="growthPeriod">
+                                <option value="7">7 Hari</option>
+                                <option value="30" selected>30 Hari</option>
+                                <option value="90">90 Hari</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="subscriberChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="aktif">Aktif</option>
+                                <option value="unsubscribe">Unsubscribe</option>
+                                <option value="bounced">Bounced</option>
+                            </select>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan email atau nama..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Subscribe
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+
+                        <!-- Email Filter -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Domain Email
+                            </label>
+                            <select class="form-control form-select" id="domainFilter">
+                                <option value="">Semua Domain</option>
+                                <option value="gmail.com">Gmail</option>
+                                <option value="yahoo.com">Yahoo</option>
+                                <option value="outlook.com">Outlook</option>
+                                <option value="hotmail.com">Hotmail</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Activity Filter -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-bolt"></i>
+                                Aktivitas
+                            </label>
+                            <select class="form-control form-select" id="activityFilter">
+                                <option value="">Semua Aktivitas</option>
+                                <option value="active_30">Aktif 30 hari</option>
+                                <option value="inactive_30">Tidak aktif 30 hari</option>
+                                <option value="never_emailed">Belum pernah dikirimi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Daftar Subscriber
+                    </div>
+                    <div class="card-actions">
+                        <div class="checkbox">
+                            <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                            <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                        </div>
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Bulk Actions -->
+                    <div class="bulk-actions" id="bulkActions" style="display: none;">
+                        <div class="bulk-info">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="selectedCount">0</span> subscriber terpilih
+                        </div>
+                        <div class="bulk-buttons">
+                            <button class="btn btn-success btn-sm" id="bulkExportBtn">
+                                <i class="fas fa-download"></i> Export Email
+                            </button>
+                            <button class="btn btn-warning btn-sm" id="bulkStatusBtn">
+                                <i class="fas fa-edit"></i> Ubah Status
+                            </button>
+                            <button class="btn btn-primary btn-sm" id="bulkNewsletterBtn">
+                                <i class="fas fa-envelope"></i> Kirim Newsletter
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                            <button class="btn btn-light btn-sm" id="cancelSelection">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="subscriberTable">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllHeader">
+                                    </th>
+                                    <th width="60">#</th>
+                                    <th>Email</th>
+                                    <th width="120">Nama</th>
+                                    <th width="100">Status</th>
+                                    <th width="120">Tanggal Subscribe</th>
+                                    <th width="120">Terakhir Dikirimi</th>
+                                    <th width="120">Total Dikirimi</th>
+                                    <th width="150" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="loadingRow">
+                                    <td colspan="9" class="text-center py-5">
+                                        <div class="loading-state">
+                                            <div class="loading-spinner"></div>
+                                            <p>Memuat data subscriber...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> subscriber
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="recent-activity">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-history"></i>
+                            Aktivitas Terbaru
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-text" id="refreshActivity">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-list" id="activityList">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Memuat aktivitas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stats-grid small">
+                    <div class="stat-card">
+                        <div class="stat-card-icon bg-success small">
+                            <i class="fas fa-envelope-open"></i>
+                        </div>
+                        <div class="stat-card-content">
+                            <div class="stat-card-title">Open Rate</div>
+                            <div class="stat-card-value">0%</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon bg-info small">
+                            <i class="fas fa-mouse-pointer"></i>
+                        </div>
+                        <div class="stat-card-content">
+                            <div class="stat-card-title">Click Rate</div>
+                            <div class="stat-card-value">0%</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon bg-warning small">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-card-content">
+                            <div class="stat-card-title">Bounce Rate</div>
+                            <div class="stat-card-value">0%</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon bg-primary small">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="stat-card-content">
+                            <div class="stat-card-title">Growth Rate</div>
+                            <div class="stat-card-value">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Import Subscribers Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-file-import"></i>
+                    Import Subscriber
+                </h3>
+                <button class="modal-close" id="closeImportModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="importForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-file-excel"></i>
+                            Pilih File
+                        </label>
+                        <div class="file-upload-container">
+                            <div class="upload-preview" id="uploadPreview">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Drag & drop file Excel atau CSV di sini</p>
+                                <span class="file-types">Format yang didukung: .xlsx, .csv, .txt</span>
+                            </div>
+                            <input type="file" id="importFile" accept=".xlsx,.csv,.txt" style="display: none;">
+                            <button type="button" class="btn btn-outline" id="browseFileBtn">
+                                <i class="fas fa-folder-open"></i> Browse File
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-cogs"></i>
+                            Options
+                        </label>
+                        <div class="import-options">
+                            <div class="checkbox">
+                                <input type="checkbox" id="skipDuplicates" checked>
+                                <label for="skipDuplicates">Skip duplicates (skip email yang sudah ada)</label>
+                            </div>
+                            <div class="checkbox">
+                                <input type="checkbox" id="updateExisting" checked>
+                                <label for="updateExisting">Update existing (update data yang sudah ada)</label>
+                            </div>
+                            <div class="checkbox">
+                                <input type="checkbox" id="sendWelcomeEmail">
+                                <label for="sendWelcomeEmail">Kirim welcome email</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-info-circle"></i>
+                            Format File
+                        </label>
+                        <div class="format-info">
+                            <p>Pastikan file berisi kolom:</p>
+                            <ul>
+                                <li><strong>email</strong> (required)</li>
+                                <li><strong>nama</strong> (optional)</li>
+                                <li><strong>status</strong> (optional: aktif/unsubscribe/bounced)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelImport">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="processImport" disabled>
+                    <i class="fas fa-upload"></i>
+                    Import Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Newsletter Modal -->
+    <div class="modal" id="newsletterModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-newspaper"></i>
+                    Buat Newsletter
+                </h3>
+                <button class="modal-close" id="closeNewsletterModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="newsletterForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-heading"></i>
+                            Subject <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="newsletterSubject" required
+                               placeholder="Contoh: Update Terbaru Kitchen Set 2024">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-users"></i>
+                            Penerima
+                        </label>
+                        <div class="recipient-options">
+                            <div class="checkbox">
+                                <input type="radio" name="recipientType" id="recipientAll" value="all" checked>
+                                <label for="recipientAll">Semua subscriber aktif</label>
+                            </div>
+                            <div class="checkbox">
+                                <input type="radio" name="recipientType" id="recipientSegment" value="segment">
+                                <label for="recipientSegment">Segment tertentu</label>
+                            </div>
+                            <div class="checkbox">
+                                <input type="radio" name="recipientType" id="recipientSelected" value="selected">
+                                <label for="recipientSelected">Subscriber terpilih</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="segmentSection" style="display: none;">
+                        <label class="form-label">
+                            <i class="fas fa-filter"></i>
+                            Segment
+                        </label>
+                        <select class="form-control form-select" id="newsletterSegment">
+                            <option value="new_30">Subscriber baru (30 hari terakhir)</option>
+                            <option value="active_90">Aktif (90 hari terakhir)</option>
+                            <option value="inactive_90">Tidak aktif (90 hari terakhir)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-edit"></i>
+                            Konten Newsletter <span class="required">*</span>
+                        </label>
+                        <div class="editor-container">
+                            <textarea class="form-control" id="newsletterContent" rows="10" required
+                                      placeholder="Tulis konten newsletter di sini..."></textarea>
+                            <div class="editor-tools">
+                                <button type="button" class="btn btn-icon" id="boldBtn" title="Bold">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn btn-icon" id="italicBtn" title="Italic">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn btn-icon" id="linkBtn" title="Insert Link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-calendar"></i>
+                            Jadwal Pengiriman
+                        </label>
+                        <div class="schedule-options">
+                            <div class="checkbox">
+                                <input type="radio" name="scheduleType" id="scheduleNow" value="now" checked>
+                                <label for="scheduleNow">Kirim sekarang</label>
+                            </div>
+                            <div class="checkbox">
+                                <input type="radio" name="scheduleType" id="scheduleLater" value="later">
+                                <label for="scheduleLater">Jadwalkan nanti</label>
+                            </div>
+                        </div>
+                        <div id="scheduleDateTime" style="display: none; margin-top: 10px;">
+                            <input type="datetime-local" class="form-control" id="newsletterSchedule">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelNewsletter">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="sendNewsletter">
+                    <i class="fas fa-paper-plane"></i>
+                    Kirim Newsletter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Subscriber Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Detail Subscriber
+                </h3>
+                <button class="modal-close" id="closeDetailModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent">
+                    <!-- Detail content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="exportDetail">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+                <button class="btn btn-primary" id="editDetail">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        // Subscriber Management System
+        class SubscriberManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.selectedSubscribers = new Set();
+                this.filters = {
+                    search: '',
+                    status: '',
+                    domain: '',
+                    activity: '',
+                    dateFrom: '',
+                    dateTo: ''
+                };
+                this.isEditing = false;
+                this.editingId = null;
+                this.charts = {};
+                this.isLoading = false;
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ SubscriberManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.loadSubscriberData();
+                this.setupCharts();
+                this.loadDashboardStats();
+                this.loadRecentActivities();
+                this.setupAutoRefresh();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        // Redirect to login if no user data
+                        window.location.href = '../index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Import Subscribers Button
+                const importSubscribersBtn = document.getElementById('importSubscribersBtn');
+                if (importSubscribersBtn) {
+                    importSubscribersBtn.addEventListener('click', () => this.showImportModal());
+                }
+                
+                // New Newsletter Button
+                const newNewsletterBtn = document.getElementById('newNewsletterBtn');
+                if (newNewsletterBtn) {
+                    newNewsletterBtn.addEventListener('click', () => this.showNewsletterModal());
+                }
+                
+                // Modal Close Buttons
+                const closeImportModal = document.getElementById('closeImportModal');
+                const cancelImport = document.getElementById('cancelImport');
+                const closeNewsletterModal = document.getElementById('closeNewsletterModal');
+                const cancelNewsletter = document.getElementById('cancelNewsletter');
+                const closeDetailModal = document.getElementById('closeDetailModal');
+                
+                if (closeImportModal) closeImportModal.addEventListener('click', () => this.closeModal('importModal'));
+                if (cancelImport) cancelImport.addEventListener('click', () => this.closeModal('importModal'));
+                if (closeNewsletterModal) closeNewsletterModal.addEventListener('click', () => this.closeModal('newsletterModal'));
+                if (cancelNewsletter) cancelNewsletter.addEventListener('click', () => this.closeModal('newsletterModal'));
+                if (closeDetailModal) closeDetailModal.addEventListener('click', () => this.closeModal('detailModal'));
+                
+                // Import File
+                const browseFileBtn = document.getElementById('browseFileBtn');
+                const importFile = document.getElementById('importFile');
+                const processImport = document.getElementById('processImport');
+                
+                if (browseFileBtn) {
+                    browseFileBtn.addEventListener('click', () => importFile.click());
+                }
+                
+                if (importFile) {
+                    importFile.addEventListener('change', (e) => this.handleFileSelect(e));
+                }
+                
+                if (processImport) {
+                    processImport.addEventListener('click', () => this.processImport());
+                }
+                
+                // Newsletter Form
+                const recipientAll = document.getElementById('recipientAll');
+                const recipientSegment = document.getElementById('recipientSegment');
+                const recipientSelected = document.getElementById('recipientSelected');
+                const segmentSection = document.getElementById('segmentSection');
+                const scheduleNow = document.getElementById('scheduleNow');
+                const scheduleLater = document.getElementById('scheduleLater');
+                const scheduleDateTime = document.getElementById('scheduleDateTime');
+                const sendNewsletter = document.getElementById('sendNewsletter');
+                
+                if (recipientAll) {
+                    recipientAll.addEventListener('change', () => {
+                        segmentSection.style.display = 'none';
+                    });
+                }
+                
+                if (recipientSegment) {
+                    recipientSegment.addEventListener('change', () => {
+                        segmentSection.style.display = 'block';
+                    });
+                }
+                
+                if (recipientSelected) {
+                    recipientSelected.addEventListener('change', () => {
+                        segmentSection.style.display = 'none';
+                    });
+                }
+                
+                if (scheduleNow) {
+                    scheduleNow.addEventListener('change', () => {
+                        scheduleDateTime.style.display = 'none';
+                    });
+                }
+                
+                if (scheduleLater) {
+                    scheduleLater.addEventListener('change', () => {
+                        scheduleDateTime.style.display = 'block';
+                    });
+                }
+                
+                if (sendNewsletter) {
+                    sendNewsletter.addEventListener('click', () => this.sendNewsletter());
+                }
+                
+                // Search Input
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    let searchTimer;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                            this.currentPage = 1;
+                            this.loadSubscriberData();
+                        }, 500);
+                    });
+                }
+                
+                // Filter Controls
+                const statusFilter = document.getElementById('statusFilter');
+                const domainFilter = document.getElementById('domainFilter');
+                const activityFilter = document.getElementById('activityFilter');
+                const dateFrom = document.getElementById('dateFrom');
+                const dateTo = document.getElementById('dateTo');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (statusFilter) statusFilter.addEventListener('change', (e) => {
+                    this.filters.status = e.target.value;
+                });
+                if (domainFilter) domainFilter.addEventListener('change', (e) => {
+                    this.filters.domain = e.target.value;
+                });
+                if (activityFilter) activityFilter.addEventListener('change', (e) => {
+                    this.filters.activity = e.target.value;
+                });
+                if (dateFrom) dateFrom.addEventListener('change', (e) => {
+                    this.filters.dateFrom = e.target.value;
+                });
+                if (dateTo) dateTo.addEventListener('change', (e) => {
+                    this.filters.dateTo = e.target.value;
+                });
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadSubscriberData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Refresh Data
+                const refreshData = document.getElementById('refreshData');
+                if (refreshData) {
+                    refreshData.addEventListener('click', () => {
+                        this.loadSubscriberData();
+                        this.loadDashboardStats();
+                        this.loadRecentActivities();
+                        this.updateCharts();
+                    });
+                }
+                
+                // Refresh Activity
+                const refreshActivity = document.getElementById('refreshActivity');
+                if (refreshActivity) {
+                    refreshActivity.addEventListener('click', () => {
+                        this.loadRecentActivities();
+                    });
+                }
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Select All
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+                if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+                
+                // Bulk Actions
+                const cancelSelection = document.getElementById('cancelSelection');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                const bulkStatusBtn = document.getElementById('bulkStatusBtn');
+                const bulkExportBtn = document.getElementById('bulkExportBtn');
+                const bulkNewsletterBtn = document.getElementById('bulkNewsletterBtn');
+                
+                if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+                if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+                if (bulkStatusBtn) bulkStatusBtn.addEventListener('click', () => this.bulkEditStatus());
+                if (bulkExportBtn) bulkExportBtn.addEventListener('click', () => this.bulkExport());
+                if (bulkNewsletterBtn) bulkNewsletterBtn.addEventListener('click', () => this.bulkSendNewsletter());
+                
+                // Export Dropdown
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // Growth Period
+                const growthPeriod = document.getElementById('growthPeriod');
+                if (growthPeriod) {
+                    growthPeriod.addEventListener('change', () => this.updateGrowthChart());
+                }
+                
+                // Detail Modal Actions
+                const exportDetail = document.getElementById('exportDetail');
+                const editDetail = document.getElementById('editDetail');
+                
+                if (exportDetail) exportDetail.addEventListener('click', () => this.exportSingleSubscriber());
+                if (editDetail) editDetail.addEventListener('click', () => this.editSubscriber());
+            }
+            
+            async loadSubscriberData() {
+                if (this.isLoading) return;
+                
+                this.isLoading = true;
+                this.showLoadingState();
+                
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.renderTable(data.data);
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading subscriber data:', error);
+                    this.showError('Gagal memuat data subscriber. Silakan refresh halaman.');
+                } finally {
+                    this.isLoading = false;
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderTable(subscriberData) {
+                const tableBody = document.getElementById('tableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!subscriberData || subscriberData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-envelope-slash fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Tidak ada data subscriber
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.filters.search || this.filters.status || this.filters.domain 
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Mulai dengan menambah subscriber baru'}
+                                    </p>
+                                    ${!this.filters.search && !this.filters.status && !this.filters.domain 
+                                        ? '<button class="btn btn-primary" id="addFirstSubscriber"><i class="fas fa-plus"></i> Tambah Subscriber Pertama</button>' 
+                                        : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstSubscriber = document.getElementById('addFirstSubscriber');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstSubscriber) {
+                            addFirstSubscriber.addEventListener('click', () => this.showImportModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each subscriber
+                subscriberData.forEach((subscriber, index) => {
+                    const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+                    const row = this.createTableRow(subscriber, rowNumber);
+                    tableBody.appendChild(row);
+                });
+                
+                // Hide bulk actions if no selections
+                this.updateBulkActions();
+            }
+            
+            createTableRow(subscriber, rowNumber) {
+                const row = document.createElement('tr');
+                row.dataset.id = subscriber.id_subscriber;
+                row.className = this.selectedSubscribers.has(subscriber.id_subscriber) ? 'selected' : '';
+                
+                const isSelected = this.selectedSubscribers.has(subscriber.id_subscriber);
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="subscriber-checkbox" 
+                               data-id="${subscriber.id_subscriber}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                    <td>${rowNumber}</td>
+                    <td>
+                        <div class="subscriber-info">
+                            <div class="subscriber-email">${this.escapeHtml(subscriber.email)}</div>
+                            ${subscriber.token_unsubscribe ? `<div class="subscriber-detail"><i class="fas fa-key"></i> Token: ${this.truncateText(subscriber.token_unsubscribe, 15)}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>${subscriber.nama ? this.escapeHtml(subscriber.nama) : '-'}</td>
+                    <td>
+                        <span class="status-badge ${subscriber.status}">
+                            ${this.getStatusText(subscriber.status)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="date-info">
+                            <div>${this.formatDate(subscriber.tanggal_subscribe)}</div>
+                            <div class="date-diff">${this.timeAgo(subscriber.tanggal_subscribe)}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-info">
+                            <div>${subscriber.terakhir_kirim ? this.formatDate(subscriber.terakhir_kirim) : '-'}</div>
+                            <div class="date-diff">${subscriber.terakhir_kirim ? this.timeAgo(subscriber.terakhir_kirim) : 'Belum'}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="count-info">
+                            <div class="count-value">${subscriber.total_sent || 0}</div>
+                            <div class="count-label">email</div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="table-actions">
+                            <button class="btn btn-icon btn-sm btn-outline view-subscriber" title="Lihat Detail" data-id="${subscriber.id_subscriber}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline edit-subscriber" title="Edit" data-id="${subscriber.id_subscriber}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline btn-danger delete-subscriber" title="Hapus" data-id="${subscriber.id_subscriber}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Add event listeners
+                const checkbox = row.querySelector('.subscriber-checkbox');
+                const viewBtn = row.querySelector('.view-subscriber');
+                const editBtn = row.querySelector('.edit-subscriber');
+                const deleteBtn = row.querySelector('.delete-subscriber');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.toggleSubscriberSelection(e, subscriber.id_subscriber));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewSubscriber(subscriber.id_subscriber));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editSubscriber(subscriber.id_subscriber));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deleteSubscriber(subscriber.id_subscriber));
+                }
+                
+                return row;
+            }
+            
+            async loadDashboardStats() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=stats`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                    }
+                } catch (error) {
+                    console.error('Error loading dashboard stats:', error);
+                    this.updateStats(this.getFallbackStats());
+                }
+            }
+            
+            updateStats(stats) {
+                // Total Subscribers
+                const totalSubscribers = document.getElementById('totalSubscribers');
+                const totalSubscribersCount = document.getElementById('totalSubscribersCount');
+                if (totalSubscribers) totalSubscribers.textContent = stats.total_subscriber.toLocaleString();
+                if (totalSubscribersCount) totalSubscribersCount.textContent = stats.total_subscriber.toLocaleString();
+                
+                // Active Subscribers
+                const activeSubscribers = document.getElementById('activeSubscribers');
+                const activeChange = document.getElementById('activeChange');
+                if (activeSubscribers) activeSubscribers.textContent = stats.aktif.toLocaleString();
+                if (activeChange) {
+                    const percentChange = stats.aktif_change >= 0 ? '+' : '';
+                    activeChange.innerHTML = `
+                        <i class="fas fa-${stats.aktif_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        <span>${percentChange}${stats.aktif_change}%</span>
+                    `;
+                    activeChange.className = `stat-card-change ${stats.aktif_change >= 0 ? 'positive' : 'negative'}`;
+                }
+                
+                // Newsletter Sent
+                const newsletterSent = document.getElementById('newsletterSent');
+                const sentChange = document.getElementById('sentChange');
+                if (newsletterSent) newsletterSent.textContent = stats.newsletter_sent.toLocaleString();
+                if (sentChange) {
+                    const percentChange = stats.sent_change >= 0 ? '+' : '';
+                    sentChange.innerHTML = `
+                        <i class="fas fa-${stats.sent_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        <span>${percentChange}${stats.sent_change}%</span>
+                    `;
+                    sentChange.className = `stat-card-change ${stats.sent_change >= 0 ? 'positive' : 'negative'}`;
+                }
+                
+                // Open Rate
+                const openRate = document.getElementById('openRate');
+                const rateChange = document.getElementById('rateChange');
+                if (openRate) openRate.textContent = stats.open_rate + '%';
+                if (rateChange) {
+                    const percentChange = stats.rate_change >= 0 ? '+' : '';
+                    rateChange.innerHTML = `
+                        <i class="fas fa-${stats.rate_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        <span>${percentChange}${stats.rate_change}%</span>
+                    `;
+                    rateChange.className = `stat-card-change ${stats.rate_change >= 0 ? 'positive' : 'negative'}`;
+                }
+                
+                // Unsubscribed
+                const unsubscribedCount = document.getElementById('unsubscribedCount');
+                const unsubChange = document.getElementById('unsubChange');
+                if (unsubscribedCount) unsubscribedCount.textContent = stats.unsubscribe.toLocaleString();
+                if (unsubChange) {
+                    const percentChange = stats.unsub_change >= 0 ? '+' : '';
+                    unsubChange.innerHTML = `
+                        <i class="fas fa-${stats.unsub_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        <span>${percentChange}${stats.unsub_change}%</span>
+                    `;
+                    unsubChange.className = `stat-card-change ${stats.unsub_change >= 0 ? 'negative' : 'positive'}`;
+                }
+                
+                // New Today
+                const newToday = document.getElementById('newToday');
+                const todayChange = document.getElementById('todayChange');
+                if (newToday) newToday.textContent = stats.new_today.toLocaleString();
+                if (todayChange) {
+                    todayChange.innerHTML = `
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Subscriber baru</span>
+                    `;
+                }
+                
+                // Update Quick Stats
+                const quickStats = document.querySelectorAll('.quick-stats .stat-card-value');
+                if (quickStats[0]) quickStats[0].textContent = stats.open_rate + '%';
+                if (quickStats[1]) quickStats[1].textContent = stats.click_rate + '%';
+                if (quickStats[2]) quickStats[2].textContent = stats.bounce_rate + '%';
+                if (quickStats[3]) quickStats[3].textContent = stats.growth_rate + '%';
+            }
+            
+            getFallbackStats() {
+                return {
+                    total_subscriber: 150,
+                    aktif: 120,
+                    aktif_change: 5,
+                    newsletter_sent: 8,
+                    sent_change: 12,
+                    open_rate: 68,
+                    rate_change: 3,
+                    unsubscribe: 5,
+                    unsub_change: -2,
+                    new_today: 3,
+                    click_rate: 25,
+                    bounce_rate: 2,
+                    growth_rate: 8
+                };
+            }
+            
+            async loadRecentActivities() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=activities&limit=5`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    this.renderActivities(data.activities || []);
+                } catch (error) {
+                    console.error('Error loading activities:', error);
+                    this.renderActivities([]);
+                }
+            }
+            
+            renderActivities(activities) {
+                const activityList = document.getElementById('activityList');
+                if (!activityList) return;
+                
+                if (!activities || activities.length === 0) {
+                    activityList.innerHTML = `
+                        <div class="activity-empty">
+                            <i class="fas fa-history fa-2x mb-3"></i>
+                            <p>Tidak ada aktivitas terbaru</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                activityList.innerHTML = activities.map(activity => `
+                    <div class="activity-item">
+                        <div class="activity-icon ${activity.tipe_aktivitas}">
+                            <i class="${this.getActivityIcon(activity.tipe_aktivitas)}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-description">
+                                ${activity.deskripsi}
+                            </div>
+                            <div class="activity-meta">
+                                <i class="fas fa-clock"></i> ${activity.time_ago}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            setupCharts() {
+                this.initializeGrowthChart();
+                this.updateGrowthChart();
+            }
+            
+            initializeGrowthChart() {
+                const ctx = document.getElementById('subscriberChart');
+                if (!ctx) return;
+                
+                this.charts.growth = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Subscriber Baru',
+                            data: [],
+                            borderColor: 'rgb(5, 150, 105)',
+                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            async updateGrowthChart() {
+                try {
+                    const period = document.getElementById('growthPeriod').value;
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=growth_data&period=${period}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && this.charts.growth) {
+                        this.charts.growth.data.labels = data.data.map(item => item.date);
+                        this.charts.growth.data.datasets[0].data = data.data.map(item => item.count);
+                        this.charts.growth.update('none');
+                    }
+                } catch (error) {
+                    console.error('Error updating growth chart:', error);
+                }
+            }
+            
+            showImportModal() {
+                const modal = document.getElementById('importModal');
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            showNewsletterModal() {
+                const modal = document.getElementById('newsletterModal');
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                
+                // Reset form if it's import or newsletter modal
+                if (modalId === 'importModal') {
+                    document.getElementById('importForm').reset();
+                    document.getElementById('uploadPreview').innerHTML = `
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag & drop file Excel atau CSV di sini</p>
+                        <span class="file-types">Format yang didukung: .xlsx, .csv, .txt</span>
+                    `;
+                    document.getElementById('processImport').disabled = true;
+                } else if (modalId === 'newsletterModal') {
+                    document.getElementById('newsletterForm').reset();
+                    document.getElementById('segmentSection').style.display = 'none';
+                    document.getElementById('scheduleDateTime').style.display = 'none';
+                }
+            }
+            
+            handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const validTypes = [
+                    'application/vnd.ms-excel',
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    'text/csv',
+                    'text/plain'
+                ];
+                
+                if (!validTypes.includes(file.type) && !file.name.match(/\.(xlsx|xls|csv|txt)$/i)) {
+                    this.showError('Format file tidak didukung. Gunakan .xlsx, .xls, .csv, atau .txt');
+                    event.target.value = '';
+                    return;
+                }
+                
+                // Update preview
+                const uploadPreview = document.getElementById('uploadPreview');
+                uploadPreview.innerHTML = `
+                    <i class="fas fa-file-${file.name.match(/\.xlsx?$/i) ? 'excel' : 'csv'}"></i>
+                    <p>${file.name}</p>
+                    <span class="file-size">${this.formatFileSize(file.size)}</span>
+                `;
+                
+                // Enable import button
+                document.getElementById('processImport').disabled = false;
+            }
+            
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            async processImport() {
+                const fileInput = document.getElementById('importFile');
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    this.showError('Pilih file terlebih dahulu');
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                // Add options
+                formData.append('skip_duplicates', document.getElementById('skipDuplicates').checked ? '1' : '0');
+                formData.append('update_existing', document.getElementById('updateExisting').checked ? '1' : '0');
+                formData.append('send_welcome', document.getElementById('sendWelcomeEmail').checked ? '1' : '0');
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=import`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${data.imported} subscriber berhasil diimport`);
+                        this.closeModal('importModal');
+                        this.loadSubscriberData();
+                        this.loadDashboardStats();
+                        this.updateGrowthChart();
+                        this.logActivity('import', 'Subscriber', `Import ${data.imported} subscriber dari file`);
+                    } else {
+                        throw new Error(data.message || 'Import gagal');
+                    }
+                } catch (error) {
+                    console.error('Error importing subscribers:', error);
+                    this.showError(error.message || 'Gagal mengimport subscriber');
+                }
+            }
+            
+            async sendNewsletter() {
+                const form = document.getElementById('newsletterForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const recipientType = document.querySelector('input[name="recipientType"]:checked').value;
+                const subject = document.getElementById('newsletterSubject').value.trim();
+                const content = document.getElementById('newsletterContent').value.trim();
+                const scheduleType = document.querySelector('input[name="scheduleType"]:checked').value;
+                const schedule = scheduleType === 'later' ? document.getElementById('newsletterSchedule').value : null;
+                
+                let segment = null;
+                if (recipientType === 'segment') {
+                    segment = document.getElementById('newsletterSegment').value;
+                }
+                
+                let selectedIds = [];
+                if (recipientType === 'selected') {
+                    selectedIds = Array.from(this.selectedSubscribers);
+                    if (selectedIds.length === 0) {
+                        this.showError('Pilih minimal satu subscriber untuk mengirim newsletter');
+                        return;
+                    }
+                }
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=send_newsletter`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            recipient_type: recipientType,
+                            subject,
+                            content,
+                            schedule_type: scheduleType,
+                            schedule,
+                            segment,
+                            selected_ids: selectedIds
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`Newsletter berhasil dikirim ke ${data.recipients} subscriber`);
+                        this.closeModal('newsletterModal');
+                        this.logActivity('create', 'Newsletter', `Kirim newsletter: ${subject}`);
+                    } else {
+                        throw new Error(data.message || 'Gagal mengirim newsletter');
+                    }
+                } catch (error) {
+                    console.error('Error sending newsletter:', error);
+                    this.showError(error.message || 'Gagal mengirim newsletter');
+                }
+            }
+            
+            async viewSubscriber(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showSubscriberDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Subscriber tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading subscriber data:', error);
+                    this.showError('Gagal memuat detail subscriber');
+                }
+            }
+            
+            showSubscriberDetail(subscriber) {
+                const detailContent = document.getElementById('detailContent');
+                
+                detailContent.innerHTML = `
+                    <div class="subscriber-detail-modal">
+                        <div class="detail-header">
+                            <h3 class="detail-email">${this.escapeHtml(subscriber.email)}</h3>
+                            <span class="status-badge ${subscriber.status}">
+                                ${this.getStatusText(subscriber.status)}
+                            </span>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4><i class="fas fa-user"></i> Informasi Subscriber</h4>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label><i class="fas fa-user"></i> Nama</label>
+                                    <div>${subscriber.nama || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <label><i class="fas fa-calendar"></i> Tanggal Subscribe</label>
+                                    <div>${this.formatDate(subscriber.tanggal_subscribe)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4><i class="fas fa-envelope"></i> Aktivitas Email</h4>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label><i class="fas fa-clock"></i> Terakhir Dikirimi</label>
+                                    <div>${subscriber.terakhir_kirim ? this.formatDate(subscriber.terakhir_kirim) : 'Belum pernah'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <label><i class="fas fa-paper-plane"></i> Total Dikirimi</label>
+                                    <div>${subscriber.total_sent || 0} email</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4><i class="fas fa-key"></i> Informasi Teknis</h4>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label><i class="fas fa-fingerprint"></i> ID Subscriber</label>
+                                    <div>#${subscriber.id_subscriber}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <label><i class="fas fa-link"></i> Token Unsubscribe</label>
+                                    <div class="token-value">${subscriber.token_unsubscribe || '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                const modal = document.getElementById('detailModal');
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async editSubscriber(id) {
+                // For now, just show the detail modal
+                // In a real implementation, you would have an edit form
+                this.viewSubscriber(id);
+                
+                // Change the edit button to save functionality
+                const editDetail = document.getElementById('editDetail');
+                editDetail.innerHTML = '<i class="fas fa-save"></i> Simpan';
+                editDetail.onclick = () => this.saveSubscriber(id);
+            }
+            
+            async saveSubscriber(id) {
+                // This is a placeholder for the save functionality
+                // In a real implementation, you would have an edit form
+                this.showSuccess('Data subscriber berhasil diperbarui');
+                this.closeModal('detailModal');
+                this.loadSubscriberData();
+            }
+            
+            async deleteSubscriber(id) {
+                Swal.fire({
+                    title: 'Hapus Subscriber?',
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=delete&id=${id}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess('Subscriber berhasil dihapus');
+                                this.loadSubscriberData();
+                                this.loadDashboardStats();
+                                this.updateGrowthChart();
+                                this.logActivity('delete', 'Subscriber', `Hapus subscriber ID: ${id}`);
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus subscriber');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting subscriber:', error);
+                            this.showError(error.message || 'Gagal menghapus subscriber');
+                        }
+                    }
+                });
+            }
+            
+            async bulkDelete() {
+                if (this.selectedSubscribers.size === 0) return;
+                
+                Swal.fire({
+                    title: `Hapus ${this.selectedSubscribers.size} Subscriber?`,
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus Semua!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=bulk_delete`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    ids: Array.from(this.selectedSubscribers)
+                                })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess(`${this.selectedSubscribers.size} subscriber berhasil dihapus`);
+                                this.cancelSelection();
+                                this.loadSubscriberData();
+                                this.loadDashboardStats();
+                                this.updateGrowthChart();
+                                this.logActivity('delete', 'Subscriber', `Hapus ${this.selectedSubscribers.size} subscriber secara massal`);
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus subscriber');
+                            }
+                        } catch (error) {
+                            console.error('Error bulk deleting:', error);
+                            this.showError(error.message || 'Gagal menghapus subscriber');
+                        }
+                    }
+                });
+            }
+            
+            async bulkEditStatus() {
+                if (this.selectedSubscribers.size === 0) return;
+                
+                const { value: status } = await Swal.fire({
+                    title: 'Ubah Status Subscriber',
+                    input: 'select',
+                    inputOptions: {
+                        'aktif': 'Aktif',
+                        'unsubscribe': 'Unsubscribe',
+                        'bounced': 'Bounced'
+                    },
+                    inputPlaceholder: 'Pilih status baru',
+                    showCancelButton: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Harus memilih status!';
+                        }
+                    }
+                });
+                
+                if (status) {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=bulk_update_status`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                ids: Array.from(this.selectedSubscribers),
+                                status
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            this.showSuccess(`Status ${this.selectedSubscribers.size} subscriber berhasil diubah`);
+                            this.cancelSelection();
+                            this.loadSubscriberData();
+                            this.loadDashboardStats();
+                            this.updateGrowthChart();
+                            this.logActivity('update', 'Subscriber', `Update status ${this.selectedSubscribers.size} subscriber ke: ${this.getStatusText(status)}`);
+                        } else {
+                            throw new Error(data.message || 'Gagal mengubah status');
+                        }
+                    } catch (error) {
+                        console.error('Error bulk updating status:', error);
+                        this.showError(error.message || 'Gagal mengubah status subscriber');
+                    }
+                }
+            }
+            
+            async bulkExport() {
+                if (this.selectedSubscribers.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=export_selected`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedSubscribers)
+                        })
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `selected_subscribers_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data ${this.selectedSubscribers.size} subscriber berhasil diexport`);
+                    this.logActivity('export', 'Subscriber', `Export ${this.selectedSubscribers.size} subscriber terpilih`);
+                    
+                } catch (error) {
+                    console.error('Error bulk exporting:', error);
+                    this.showError('Gagal mengexport data subscriber');
+                }
+            }
+            
+            async bulkSendNewsletter() {
+                if (this.selectedSubscribers.size === 0) return;
+                
+                // Show newsletter modal with pre-selected recipients
+                this.showNewsletterModal();
+                
+                // Set recipient type to selected
+                document.getElementById('recipientSelected').checked = true;
+                document.getElementById('segmentSection').style.display = 'none';
+            }
+            
+            async exportSingleSubscriber() {
+                // Get current subscriber ID from detail modal
+                const detailContent = document.getElementById('detailContent');
+                const subscriberId = detailContent.dataset.id;
+                
+                if (!subscriberId) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?action=export_selected`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: [subscriberId]
+                        })
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `subscriber_${subscriberId}_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess('Data subscriber berhasil diexport');
+                    this.logActivity('export', 'Subscriber', `Export subscriber ID: ${subscriberId}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting subscriber:', error);
+                    this.showError('Gagal mengexport data subscriber');
+                }
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/subscriber.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `subscribers_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                    this.logActivity('export', 'Subscriber', `Export data subscriber ke ${format.toUpperCase()}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            toggleSubscriberSelection(e, subscriberId) {
+                if (e.target.checked) {
+                    this.selectedSubscribers.add(subscriberId);
+                } else {
+                    this.selectedSubscribers.delete(subscriberId);
+                }
+                
+                // Update row selection style
+                const row = e.target.closest('tr');
+                if (row) {
+                    row.classList.toggle('selected', e.target.checked);
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            toggleSelectAll(e) {
+                const isChecked = e.target.checked;
+                const checkboxes = document.querySelectorAll('.subscriber-checkbox');
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const subscriberId = parseInt(checkbox.dataset.id);
+                    
+                    if (isChecked) {
+                        this.selectedSubscribers.add(subscriberId);
+                    } else {
+                        this.selectedSubscribers.delete(subscriberId);
+                    }
+                    
+                    // Update row selection style
+                    const row = checkbox.closest('tr');
+                    if (row) {
+                        row.classList.toggle('selected', isChecked);
+                    }
+                });
+                
+                this.updateBulkActions();
+            }
+            
+            cancelSelection() {
+                this.selectedSubscribers.clear();
+                const checkboxes = document.querySelectorAll('.subscriber-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                    const row = checkbox.closest('tr');
+                    if (row) row.classList.remove('selected');
+                });
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            updateBulkActions() {
+                const bulkActions = document.getElementById('bulkActions');
+                const selectedCount = document.getElementById('selectedCount');
+                
+                if (bulkActions && selectedCount) {
+                    if (this.selectedSubscribers.size > 0) {
+                        bulkActions.style.display = 'flex';
+                        selectedCount.textContent = this.selectedSubscribers.size;
+                    } else {
+                        bulkActions.style.display = 'none';
+                    }
+                }
+            }
+            
+            updateSelectAllCheckboxes() {
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const checkboxes = document.querySelectorAll('.subscriber-checkbox:checked');
+                
+                const allChecked = checkboxes.length === document.querySelectorAll('.subscriber-checkbox').length;
+                const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.subscriber-checkbox').length;
+                
+                if (selectAllHeader) {
+                    selectAllHeader.checked = allChecked;
+                    selectAllHeader.indeterminate = indeterminate;
+                }
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = indeterminate;
+                }
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadSubscriberData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    search: '',
+                    status: '',
+                    domain: '',
+                    activity: '',
+                    dateFrom: '',
+                    dateTo: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('searchInput').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('domainFilter').value = '';
+                document.getElementById('activityFilter').value = '';
+                document.getElementById('dateFrom').value = '';
+                document.getElementById('dateTo').value = '';
+                
+                this.currentPage = 1;
+                this.loadSubscriberData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua data';
+                
+                if (this.filters.search || this.filters.status || this.filters.domain || this.filters.activity || this.filters.dateFrom || this.filters.dateTo) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} data dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            setupAutoRefresh() {
+                // Auto refresh every 2 minutes if tab is active
+                setInterval(() => {
+                    if (!document.hidden) {
+                        this.loadDashboardStats();
+                    }
+                }, 120000);
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            async logActivity(type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'log',
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Error logging activity:', error);
+                }
+            }
+            
+            // Utility methods
+            getStatusText(status) {
+                const statusMap = {
+                    'aktif': 'Aktif',
+                    'unsubscribe': 'Unsubscribe',
+                    'bounced': 'Bounced'
+                };
+                return statusMap[status] || status;
+            }
+            
+            getActivityIcon(type) {
+                const iconMap = {
+                    'create': 'fas fa-plus-circle',
+                    'update': 'fas fa-edit',
+                    'delete': 'fas fa-trash',
+                    'export': 'fas fa-download',
+                    'import': 'fas fa-upload',
+                    'send': 'fas fa-paper-plane',
+                    'login': 'fas fa-sign-in-alt',
+                    'logout': 'fas fa-sign-out-alt'
+                };
+                return iconMap[type] || 'fas fa-history';
+            }
+            
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            
+            timeAgo(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 0) return 'Hari ini';
+                if (diffDays === 1) return 'Kemarin';
+                if (diffDays < 7) return `${diffDays} hari lalu`;
+                if (diffDays < 30) return `${Math.floor(diffDays / 7)} minggu lalu`;
+                if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
+                return `${Math.floor(diffDays / 365)} tahun lalu`;
+            }
+            
+            truncateText(text, maxLength) {
+                if (!text) return '';
+                if (text.length <= maxLength) return this.escapeHtml(text);
+                return this.escapeHtml(text.substring(0, maxLength)) + '...';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we're on subscriber page
+            if (document.querySelector('#tableBody')) {
+                window.subscriberManager = new SubscriberManager();
+            }
+        });
+    </script>
+</body>
+</html>

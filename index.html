@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - Bogorior KitchenSet</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-page">
+    <!-- Login Container -->
+    <div class="login-container">
+        <!-- Login Header -->
+        <div class="login-header">
+            <div class="brand-logo">
+                <i class="fas fa-utensils"></i>
+                <div class="brand-text">
+                    <h1>Bogorior KitchenSet</h1>
+                    <p>Administration Panel</p>
+                </div>
+            </div>
+            <div class="system-info">
+                <span class="version-badge">v2.3.1</span>
+                <span class="status-dot active"></span>
+                <span class="status-text">System Ready</span>
+            </div>
+        </div>
+
+        <!-- Login Content -->
+        <div class="login-content">
+            <!-- Left Panel - Brand & Info -->
+            <div class="login-left">
+                <div class="welcome-section">
+                    <h2 class="welcome-title">Welcome Back!</h2>
+                    <p class="welcome-subtitle">
+                        Sign in to access the Bogorior KitchenSet Administration Panel
+                    </p>
+                </div>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Customer Management</h4>
+                            <p>Manage all customer data and relationships</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Project Tracking</h4>
+                            <p>Monitor projects from design to completion</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Business Analytics</h4>
+                            <p>Real-time insights and performance metrics</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="stat-card-mini">
+                        <div class="stat-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalUsers">0</span>
+                            <span class="stat-label">Active Users</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card-mini">
+                        <div class="stat-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="uptime">99.9%</span>
+                            <span class="stat-label">System Uptime</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Login Form -->
+            <div class="login-right">
+                <div class="login-form-container">
+                    <div class="form-header">
+                        <h3 class="form-title">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Sign In to Admin Panel
+                        </h3>
+                        <p class="form-subtitle">
+                            Enter your credentials to access the dashboard
+                        </p>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="loginForm" class="login-form">
+                        <!-- Username Field -->
+                        <div class="form-group">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user"></i>
+                                Username or Email
+                            </label>
+                            <div class="input-group">
+                                <input type="text" 
+                                       id="username" 
+                                       name="username" 
+                                       class="form-control"
+                                       placeholder="Enter your username or email"
+                                       required
+                                       autocomplete="username">
+                                <div class="input-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                            <div class="form-help">
+                                Use your registered username or email
+                            </div>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       id="password" 
+                                       name="password" 
+                                       class="form-control"
+                                       placeholder="Enter your password"
+                                       required
+                                       autocomplete="current-password">
+                                <div class="input-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <button type="button" class="password-toggle" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-help">
+                                Minimum 8 characters
+                            </div>
+                        </div>
+
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="form-options">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="rememberMe" name="rememberMe">
+                                <label for="rememberMe" class="checkbox-label">
+                                    <span class="checkmark"></span>
+                                    Remember me for 30 days
+                                </label>
+                            </div>
+                            <a href="#" class="forgot-password" id="forgotPasswordLink">
+                                <i class="fas fa-key"></i>
+                                Forgot Password?
+                            </a>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary btn-block btn-login" id="loginButton">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span class="btn-text">Sign In</span>
+                            <span class="btn-loader" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </span>
+                        </button>
+
+                        <!-- Register Link -->
+                        <div class="register-link">
+                            <p>
+                                Don't have an account? 
+                                <a href="register.html" class="register-text">
+                                    <i class="fas fa-user-plus"></i>
+                                    Request Access
+                                </a>
+                            </p>
+                        </div>
+
+                        <!-- Social Login Divider -->
+                        <div class="divider">
+                            <span class="divider-text">or continue with</span>
+                        </div>
+
+                        <!-- Demo Accounts (for testing) -->
+                        <div class="demo-accounts">
+                            <p class="demo-title">Demo Accounts:</p>
+                            <div class="demo-buttons">
+                                <button type="button" class="btn btn-outline btn-sm demo-btn" data-username="admin">
+                                    <i class="fas fa-user-shield"></i>
+                                    Super Admin
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm demo-btn" data-username="desainer">
+                                    <i class="fas fa-palette"></i>
+                                    Designer
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm demo-btn" data-username="marketing">
+                                    <i class="fas fa-bullhorn"></i>
+                                    Marketing
+                                </button>
+                            </div>
+                            <p class="demo-note">Password for all demo accounts: <code>password</code></p>
+                        </div>
+                    </form>
+
+                    <!-- Security Notice -->
+                    <div class="security-notice">
+                        <div class="security-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="security-content">
+                            <p class="security-title">Secure Login</p>
+                            <p class="security-text">
+                                Your credentials are encrypted and protected. Never share your login details.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Footer -->
+        <div class="login-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <p class="copyright">
+                        &copy; 2024 Bogorior KitchenSet. All rights reserved.
+                    </p>
+                    <div class="footer-links">
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                        <span class="separator">•</span>
+                        <a href="#" class="footer-link">Terms of Service</a>
+                        <span class="separator">•</span>
+                        <a href="#" class="footer-link">Support</a>
+                    </div>
+                </div>
+                <div class="footer-right">
+                    <div class="system-status">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text">Server: Online</span>
+                        <span class="separator">|</span>
+                        <span class="last-update">Last sync: <span id="lastSync">Just now</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal" id="forgotPasswordModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-key"></i>
+                    Reset Password
+                </h3>
+                <button class="modal-close" id="closeForgotModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="forgotPasswordForm">
+                    <div class="form-group">
+                        <label for="resetEmail" class="form-label">
+                            <i class="fas fa-envelope"></i>
+                            Email Address
+                        </label>
+                        <input type="email" 
+                               id="resetEmail" 
+                               name="email" 
+                               class="form-control"
+                               placeholder="Enter your registered email"
+                               required>
+                        <div class="form-help">
+                            We'll send password reset instructions to this email
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="adminKey" class="form-label">
+                            <i class="fas fa-user-secret"></i>
+                            Admin Registration Key
+                        </label>
+                        <input type="text" 
+                               id="adminKey" 
+                               name="adminKey" 
+                               class="form-control"
+                               placeholder="Enter admin registration key"
+                               required>
+                        <div class="form-help">
+                            Contact super admin if you don't have the key
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelForgotPassword">
+                    Cancel
+                </button>
+                <button class="btn btn-primary" id="submitForgotPassword">
+                    <i class="fas fa-paper-plane"></i>
+                    Send Reset Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/footer-manager.js"></script>
+    <script>
+        class LoginSystem {
+            constructor() {
+                this.apiBaseUrl = window.location.hostname.includes('localhost') 
+                    ? 'http://localhost/bogorior-admin/api' 
+                    : 'api';
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+                this.setupDemoAccounts();
+                this.checkAutoLogin();
+                this.updateSystemStatus();
+            }
+            
+            setupEventListeners() {
+                // Login form
+                const loginForm = document.getElementById('loginForm');
+                if (loginForm) {
+                    loginForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.handleLogin();
+                    });
+                }
+                
+                // Password toggle
+                const togglePassword = document.getElementById('togglePassword');
+                if (togglePassword) {
+                    togglePassword.addEventListener('click', () => {
+                        const passwordInput = document.getElementById('password');
+                        if (passwordInput.type === 'password') {
+                            passwordInput.type = 'text';
+                            togglePassword.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                        } else {
+                            passwordInput.type = 'password';
+                            togglePassword.innerHTML = '<i class="fas fa-eye"></i>';
+                        }
+                    });
+                }
+                
+                // Forgot password
+                const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+                if (forgotPasswordLink) {
+                    forgotPasswordLink.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.showForgotPasswordModal();
+                    });
+                }
+                
+                // Close modals
+                const closeForgotModal = document.getElementById('closeForgotModal');
+                if (closeForgotModal) {
+                    closeForgotModal.addEventListener('click', () => {
+                        this.closeForgotPasswordModal();
+                    });
+                }
+                
+                const cancelForgotPassword = document.getElementById('cancelForgotPassword');
+                if (cancelForgotPassword) {
+                    cancelForgotPassword.addEventListener('click', () => {
+                        this.closeForgotPasswordModal();
+                    });
+                }
+                
+                const submitForgotPassword = document.getElementById('submitForgotPassword');
+                if (submitForgotPassword) {
+                    submitForgotPassword.addEventListener('click', () => {
+                        this.handleForgotPassword();
+                    });
+                }
+            }
+            
+            setupDemoAccounts() {
+                const demoButtons = document.querySelectorAll('.demo-btn');
+                demoButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const username = button.dataset.username;
+                        this.fillDemoCredentials(username);
+                    });
+                });
+            }
+            
+            fillDemoCredentials(username) {
+                document.getElementById('username').value = username;
+                document.getElementById('password').value = 'password';
+                document.getElementById('rememberMe').checked = true;
+                
+                // Show notification
+                this.showNotification('Demo Account', `Using ${username} credentials`, 'info');
+            }
+            
+            async handleLogin() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                const remember = document.getElementById('rememberMe').checked;
+                
+                // Validation
+                if (!username || !password) {
+                    this.showNotification('Error', 'Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                const loginButton = document.getElementById('loginButton');
+                const originalText = loginButton.innerHTML;
+                
+                try {
+                    // Disable button and show loading
+                    loginButton.disabled = true;
+                    loginButton.querySelector('.btn-text').style.display = 'none';
+                    loginButton.querySelector('.btn-loader').style.display = 'inline-block';
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/auth.php?action=login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password,
+                            remember: remember
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Store user data in localStorage
+                        localStorage.setItem('admin_token', data.data.token);
+                        localStorage.setItem('admin_user', JSON.stringify(data.data));
+                        localStorage.setItem('admin_session', Date.now().toString());
+                        
+                        // Store remember me
+                        if (remember) {
+                            localStorage.setItem('remembered_admin', username);
+                        } else {
+                            localStorage.removeItem('remembered_admin');
+                        }
+                        
+                        // Show success notification
+                        this.showNotification('Success', 'Login successful! Redirecting...', 'success');
+                        
+                        // Log activity
+                        await this.logActivity(data.data.id_admin, 'login', 'auth', 'User logged in successfully');
+                        
+                        // Redirect to dashboard
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                        
+                    } else {
+                        throw new Error(data.message || 'Login failed');
+                    }
+                    
+                } catch (error) {
+                    this.showNotification('Login Failed', error.message, 'error');
+                    
+                    // Re-enable button
+                    loginButton.disabled = false;
+                    loginButton.querySelector('.btn-text').style.display = 'inline';
+                    loginButton.querySelector('.btn-loader').style.display = 'none';
+                }
+            }
+            
+            async logActivity(id_admin, type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/auth.php?action=log_activity`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            id_admin: id_admin,
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Failed to log activity:', error);
+                }
+            }
+            
+            showForgotPasswordModal() {
+                const modal = document.getElementById('forgotPasswordModal');
+                if (modal) {
+                    modal.style.display = 'flex';
+                    setTimeout(() => {
+                        modal.classList.add('show');
+                    }, 10);
+                }
+            }
+            
+            closeForgotPasswordModal() {
+                const modal = document.getElementById('forgotPasswordModal');
+                if (modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                    }, 300);
+                }
+            }
+            
+            async handleForgotPassword() {
+                const email = document.getElementById('resetEmail').value.trim();
+                const adminKey = document.getElementById('adminKey').value.trim();
+                
+                if (!email || !adminKey) {
+                    this.showNotification('Error', 'Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                const submitBtn = document.getElementById('submitForgotPassword');
+                const originalText = submitBtn.innerHTML;
+                
+                try {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                    
+                    // In a real app, you would send this to your API
+                    // For now, we'll simulate a successful request
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    this.showNotification('Success', 'Password reset instructions sent to your email', 'success');
+                    this.closeForgotPasswordModal();
+                    
+                } catch (error) {
+                    this.showNotification('Error', 'Failed to send reset instructions', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            }
+            
+            checkAutoLogin() {
+                const rememberedUser = localStorage.getItem('remembered_admin');
+                const token = localStorage.getItem('admin_token');
+                
+                if (rememberedUser && token) {
+                    // Auto-fill username
+                    document.getElementById('username').value = rememberedUser;
+                    document.getElementById('rememberMe').checked = true;
+                }
+                
+                // Check if already logged in
+                if (token) {
+                    this.verifyToken(token);
+                }
+            }
+            
+            async verifyToken(token) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/auth.php?action=verify_token`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ token: token })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.valid && !window.location.pathname.includes('register.html')) {
+                        // Already logged in, redirect to dashboard
+                        window.location.href = 'dashboard.html';
+                    }
+                } catch (error) {
+                    // Token invalid, clear storage
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_user');
+                }
+            }
+            
+            async updateSystemStatus() {
+                try {
+                    // Update server status
+                    const response = await fetch(`${this.apiBaseUrl}/auth.php?action=ping`);
+                    if (response.ok) {
+                        this.updateStatusElement('serverStatus', 'Online', 'success');
+                    } else {
+                        this.updateStatusElement('serverStatus', 'Offline', 'error');
+                    }
+                    
+                    // Update database status
+                    const dbResponse = await fetch(`${this.apiBaseUrl}/dashboard.php?action=ping`);
+                    if (dbResponse.ok) {
+                        this.updateStatusElement('dbStatus', 'Connected', 'success');
+                    } else {
+                        this.updateStatusElement('dbStatus', 'Disconnected', 'error');
+                    }
+                    
+                } catch (error) {
+                    this.updateStatusElement('serverStatus', 'Error', 'error');
+                    this.updateStatusElement('dbStatus', 'Error', 'error');
+                }
+                
+                // Update last sync time
+                const now = new Date();
+                const lastSyncElement = document.getElementById('lastSync');
+                if (lastSyncElement) {
+                    lastSyncElement.textContent = now.toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+                
+                // Update total users
+                await this.updateTotalUsers();
+            }
+            
+            updateStatusElement(elementId, status, type) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.textContent = status;
+                    element.className = `status-value ${type}`;
+                }
+            }
+            
+            async updateTotalUsers() {
+                try {
+                    // This would come from your API in a real app
+                    // For now, simulate with random number
+                    const totalUsers = Math.floor(Math.random() * 50) + 10;
+                    const element = document.getElementById('totalUsers');
+                    if (element) {
+                        element.textContent = totalUsers;
+                    }
+                } catch (error) {
+                    console.error('Failed to update total users:', error);
+                }
+            }
+            
+            showNotification(title, message, type = 'info') {
+                // Remove existing notifications
+                const existing = document.querySelectorAll('.login-notification');
+                existing.forEach(n => n.remove());
+                
+                const notification = document.createElement('div');
+                notification.className = `login-notification ${type}`;
+                
+                const icons = {
+                    success: 'fas fa-check-circle',
+                    error: 'fas fa-exclamation-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    info: 'fas fa-info-circle'
+                };
+                
+                notification.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${icons[type] || 'fas fa-info-circle'}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${title}</div>
+                        <div class="notification-message">${message}</div>
+                    </div>
+                    <button class="notification-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Add styles if not exist
+                if (!document.getElementById('notification-styles')) {
+                    this.addNotificationStyles();
+                }
+                
+                const closeBtn = notification.querySelector('.notification-close');
+                closeBtn.addEventListener('click', () => {
+                    notification.remove();
+                });
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+            
+            addNotificationStyles() {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    .login-notification {
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: var(--color-light);
+                        border-radius: var(--radius-lg);
+                        box-shadow: var(--shadow-xl);
+                        padding: var(--space-4);
+                        min-width: 300px;
+                        max-width: 400px;
+                        z-index: var(--z-toast);
+                        display: flex;
+                        align-items: flex-start;
+                        gap: var(--space-3);
+                        animation: slideInRight 0.3s ease-out;
+                        border-left: 4px solid var(--color-info);
+                    }
+                    .login-notification.success { border-left-color: var(--color-success); }
+                    .login-notification.error { border-left-color: var(--color-danger); }
+                    .login-notification.warning { border-left-color: var(--color-warning); }
+                    .login-notification.info { border-left-color: var(--color-info); }
+                    .notification-icon {
+                        font-size: 1.5rem;
+                        margin-top: 2px;
+                    }
+                    .login-notification.success .notification-icon { color: var(--color-success); }
+                    .login-notification.error .notification-icon { color: var(--color-danger); }
+                    .login-notification.warning .notification-icon { color: var(--color-warning); }
+                    .login-notification.info .notification-icon { color: var(--color-info); }
+                    .notification-content {
+                        flex: 1;
+                        min-width: 0;
+                    }
+                    .notification-title {
+                        font-size: var(--text-sm);
+                        font-weight: var(--font-semibold);
+                        color: var(--color-dark);
+                        margin-bottom: 4px;
+                    }
+                    .notification-message {
+                        font-size: var(--text-sm);
+                        color: var(--color-gray-600);
+                        line-height: 1.4;
+                    }
+                    .notification-close {
+                        background: none;
+                        border: none;
+                        color: var(--color-gray-500);
+                        cursor: pointer;
+                        padding: 0;
+                        margin-top: 2px;
+                        transition: color var(--transition-fast);
+                    }
+                    .notification-close:hover {
+                        color: var(--color-gray-700);
+                    }
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                window.LoginSystem = new LoginSystem();
+            });
+        } else {
+            window.LoginSystem = new LoginSystem();
+        }
+    </script>
+</body>
+</html>

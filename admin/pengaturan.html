@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Situs - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/pengaturan.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-cogs"></i>
+                            Pengaturan Situs
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola semua pengaturan website Bogorior KitchenSet.
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="saveAllSettings">
+                                <i class="fas fa-save"></i>
+                                <span>Simpan Semua Pengaturan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tabs -->
+            <div class="settings-tabs">
+                <div class="tabs-header">
+                    <nav class="tabs-nav">
+                        <button class="tab-btn active" data-tab="general">
+                            <i class="fas fa-building"></i>
+                            <span>General</span>
+                        </button>
+                        <button class="tab-btn" data-tab="social">
+                            <i class="fas fa-share-alt"></i>
+                            <span>Social Media</span>
+                        </button>
+                        <button class="tab-btn" data-tab="seo">
+                            <i class="fas fa-search"></i>
+                            <span>SEO</span>
+                        </button>
+                        <button class="tab-btn" data-tab="kontak">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Kontak & Lokasi</span>
+                        </button>
+                        <button class="tab-btn" data-tab="statistik">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Statistik</span>
+                        </button>
+                        <button class="tab-btn" data-tab="fitur">
+                            <i class="fas fa-star"></i>
+                            <span>Fitur</span>
+                        </button>
+                        <button class="tab-btn" data-tab="backup">
+                            <i class="fas fa-database"></i>
+                            <span>Backup & Reset</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- General Settings -->
+                <div class="tab-content active" id="generalTab">
+                    <div class="settings-grid">
+                        <!-- Nama Perusahaan -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-building"></i>
+                                Nama Perusahaan
+                            </label>
+                            <input type="text" class="setting-input" id="nama_perusahaan" 
+                                   value="Bogorior KitchenSet" 
+                                   placeholder="Masukkan nama perusahaan">
+                            <div class="setting-help">
+                                Nama yang akan ditampilkan di website
+                            </div>
+                        </div>
+
+                        <!-- Slogan -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-quote-left"></i>
+                                Slogan Perusahaan
+                            </label>
+                            <input type="text" class="setting-input" id="slogan" 
+                                   value="Spesialis Kitchen Set Custom & Premium" 
+                                   placeholder="Masukkan slogan perusahaan">
+                            <div class="setting-help">
+                                Slogan yang akan ditampilkan di bawah logo
+                            </div>
+                        </div>
+
+                        <!-- Telepon -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-phone"></i>
+                                Nomor Telepon
+                            </label>
+                            <input type="tel" class="setting-input" id="telepon" 
+                                   value="628977288602" 
+                                   placeholder="Contoh: 628977288602">
+                            <div class="setting-help">
+                                Format: 62 tanpa + dan tanpa 0 di depan
+                            </div>
+                        </div>
+
+                        <!-- WhatsApp -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fab fa-whatsapp"></i>
+                                Nomor WhatsApp
+                            </label>
+                            <input type="tel" class="setting-input" id="whatsapp" 
+                                   value="628977288602" 
+                                   placeholder="Contoh: 628977288602">
+                            <div class="setting-help">
+                                Nomor untuk WhatsApp Business
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-envelope"></i>
+                                Email Perusahaan
+                            </label>
+                            <input type="email" class="setting-input" id="email" 
+                                   value="hello@bogorior.com" 
+                                   placeholder="Contoh: hello@bogorior.com">
+                            <div class="setting-help">
+                                Email utama untuk kontak
+                            </div>
+                        </div>
+
+                        <!-- Alamat -->
+                        <div class="setting-group full-width">
+                            <label class="setting-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Alamat Perusahaan
+                            </label>
+                            <textarea class="setting-textarea" id="alamat" 
+                                      placeholder="Masukkan alamat lengkap perusahaan">Jl. Contoh No. 123, Bogor, Jawa Barat</textarea>
+                            <div class="setting-help">
+                                Alamat lengkap yang akan ditampilkan di kontak
+                            </div>
+                        </div>
+
+                        <!-- Jam Operasional -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-clock"></i>
+                                Jam Operasional
+                            </label>
+                            <input type="text" class="setting-input" id="jam_operasional" 
+                                   value="Senin - Sabtu: 08:00 - 17:00" 
+                                   placeholder="Contoh: Senin - Sabtu: 08:00 - 17:00">
+                            <div class="setting-help">
+                                Format jam operasional yang akan ditampilkan
+                            </div>
+                        </div>
+
+                        <!-- Tahun Berdiri -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-calendar-alt"></i>
+                                Tahun Berdiri
+                            </label>
+                            <input type="number" class="setting-input" id="tahun_berdiri" 
+                                   value="2014" 
+                                   min="2000" max="2030" 
+                                   placeholder="Contoh: 2014">
+                            <div class="setting-help">
+                                Tahun mulai beroperasinya perusahaan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Media Settings -->
+                <div class="tab-content" id="socialTab">
+                    <div class="settings-grid">
+                        <!-- Instagram -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fab fa-instagram"></i>
+                                Instagram URL
+                            </label>
+                            <input type="url" class="setting-input" id="instagram" 
+                                   value="https://instagram.com/bogorior" 
+                                   placeholder="https://instagram.com/bogorior">
+                            <div class="setting-help">
+                                Link profil Instagram perusahaan
+                            </div>
+                        </div>
+
+                        <!-- Facebook -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fab fa-facebook"></i>
+                                Facebook URL
+                            </label>
+                            <input type="url" class="setting-input" id="facebook" 
+                                   value="https://facebook.com/bogorior" 
+                                   placeholder="https://facebook.com/bogorior">
+                            <div class="setting-help">
+                                Link halaman Facebook perusahaan
+                            </div>
+                        </div>
+
+                        <!-- TikTok -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fab fa-tiktok"></i>
+                                TikTok URL
+                            </label>
+                            <input type="url" class="setting-input" id="tiktok" 
+                                   value="https://tiktok.com/@bogorior" 
+                                   placeholder="https://tiktok.com/@bogorior">
+                            <div class="setting-help">
+                                Link profil TikTok perusahaan
+                            </div>
+                        </div>
+
+                        <!-- YouTube -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fab fa-youtube"></i>
+                                YouTube URL
+                            </label>
+                            <input type="url" class="setting-input" id="youtube" 
+                                   value="https://youtube.com/bogorior" 
+                                   placeholder="https://youtube.com/bogorior">
+                            <div class="setting-help">
+                                Link channel YouTube perusahaan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEO Settings -->
+                <div class="tab-content" id="seoTab">
+                    <div class="settings-grid">
+                        <!-- Meta Description -->
+                        <div class="setting-group full-width">
+                            <label class="setting-label">
+                                <i class="fas fa-search"></i>
+                                Meta Description
+                            </label>
+                            <textarea class="setting-textarea" id="meta_description" 
+                                      placeholder="Masukkan meta description untuk SEO">Bogorior KitchenSet - Spesialis kitchen set custom dan premium dengan pengalaman 10+ tahun di industri mebel.</textarea>
+                            <div class="setting-help">
+                                Deskripsi singkat untuk SEO (optimal 150-160 karakter)
+                                <div class="char-counter">
+                                    <span id="metaDescCounter">0</span>/160 karakter
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Meta Keywords -->
+                        <div class="setting-group full-width">
+                            <label class="setting-label">
+                                <i class="fas fa-tags"></i>
+                                Meta Keywords
+                            </label>
+                            <input type="text" class="setting-input" id="meta_keywords" 
+                                   value="kitchen set, kitchen set bogor, kitchen set custom, kitchen set premium, renovasi dapur" 
+                                   placeholder="keyword1, keyword2, keyword3">
+                            <div class="setting-help">
+                                Keywords dipisahkan dengan koma (optimal 5-10 keywords)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontak & Lokasi Settings -->
+                <div class="tab-content" id="kontakTab">
+                    <div class="settings-grid">
+                        <!-- Map Embed -->
+                        <div class="setting-group full-width">
+                            <label class="setting-label">
+                                <i class="fas fa-map"></i>
+                                Embed Google Maps
+                            </label>
+                            <textarea class="setting-textarea code" id="map_embed" 
+                                      placeholder="Paste embed code dari Google Maps" 
+                                      rows="8"><iframe src="https://maps.google.com/maps?q=bogor&t=&z=13&ie=UTF8&iwloc=&output=embed" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe></textarea>
+                            <div class="setting-help">
+                                Embed code dari Google Maps untuk ditampilkan di kontak
+                            </div>
+                        </div>
+
+                        <!-- Koordinat Map -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-location-dot"></i>
+                                Koordinat Peta
+                            </label>
+                            <input type="text" class="setting-input" id="koordinat_map" 
+                                   value="-6.597147,106.806039" 
+                                   placeholder="Contoh: -6.597147,106.806039">
+                            <div class="setting-help">
+                                Format: latitude,longitude
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistik Settings -->
+                <div class="tab-content" id="statistikTab">
+                    <div class="settings-grid">
+                        <!-- Total Project -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-folder-open"></i>
+                                Total Project Selesai
+                            </label>
+                            <input type="text" class="setting-input" id="total_project" 
+                                   value="500+" 
+                                   placeholder="Contoh: 500+">
+                            <div class="setting-help">
+                                Statistik yang ditampilkan di website
+                            </div>
+                        </div>
+
+                        <!-- Tahun Pengalaman -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-calendar-star"></i>
+                                Tahun Pengalaman
+                            </label>
+                            <input type="text" class="setting-input" id="tahun_pengalaman" 
+                                   value="10+" 
+                                   placeholder="Contoh: 10+">
+                            <div class="setting-help">
+                                Pengalaman dalam industri
+                            </div>
+                        </div>
+
+                        <!-- Kepuasan Client -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-star"></i>
+                                Kepuasan Client
+                            </label>
+                            <input type="text" class="setting-input" id="kepuasan_client" 
+                                   value="98%" 
+                                   placeholder="Contoh: 98%">
+                            <div class="setting-help">
+                                Persentase kepuasan klien
+                            </div>
+                        </div>
+
+                        <!-- Garansi -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-shield-alt"></i>
+                                Garansi
+                            </label>
+                            <input type="text" class="setting-input" id="garansi" 
+                                   value="5 Tahun" 
+                                   placeholder="Contoh: 5 Tahun">
+                            <div class="setting-help">
+                                Garansi yang ditawarkan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fitur Settings -->
+                <div class="tab-content" id="fiturTab">
+                    <div class="settings-grid">
+                        <!-- Tahun Garansi -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-shield-alt"></i>
+                                Tahun Garansi
+                            </label>
+                            <input type="number" class="setting-input" id="garansi_tahun" 
+                                   value="5" min="1" max="10" 
+                                   placeholder="Contoh: 5">
+                            <div class="setting-help">
+                                Jumlah tahun garansi
+                            </div>
+                        </div>
+
+                        <!-- Proses Pengerjaan -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-cogs"></i>
+                                Minggu Pengerjaan
+                            </label>
+                            <input type="number" class="setting-input" id="proses_pengerjaan" 
+                                   value="3" min="1" max="12" 
+                                   placeholder="Contoh: 3">
+                            <div class="setting-help">
+                                Rata-rata minggu pengerjaan
+                            </div>
+                        </div>
+
+                        <!-- Free Survey -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-clipboard-check"></i>
+                                Free Survey
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="free_survey" value="1" checked>
+                                <label for="free_survey" class="toggle-label"></label>
+                                <span class="toggle-text" id="freeSurveyText">Ya</span>
+                            </div>
+                            <div class="setting-help">
+                                Tampilkan free survey di website
+                            </div>
+                        </div>
+
+                        <!-- Cicilan Bulan -->
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                <i class="fas fa-credit-card"></i>
+                                Bulan Cicilan 0%
+                            </label>
+                            <input type="number" class="setting-input" id="cicilan_bulan" 
+                                   value="36" min="1" max="60" 
+                                   placeholder="Contoh: 36">
+                            <div class="setting-help">
+                                Jumlah bulan cicilan 0% yang ditawarkan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Reset Settings -->
+                <div class="tab-content" id="backupTab">
+                    <div class="backup-section">
+                        <div class="backup-card">
+                            <div class="backup-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="backup-content">
+                                <h3 class="backup-title">Database Backup</h3>
+                                <p class="backup-description">
+                                    Backup seluruh data website ke file SQL. Backup terakhir: <span id="lastBackup">Belum pernah</span>
+                                </p>
+                                <div class="backup-actions">
+                                    <button class="btn btn-primary" id="backupNowBtn">
+                                        <i class="fas fa-download"></i>
+                                        Backup Sekarang
+                                    </button>
+                                    <button class="btn btn-outline" id="downloadBackupBtn" disabled>
+                                        <i class="fas fa-file-download"></i>
+                                        Download Backup
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="backup-card">
+                            <div class="backup-icon danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="backup-content">
+                                <h3 class="backup-title">Reset Settings</h3>
+                                <p class="backup-description">
+                                    Kembalikan semua pengaturan ke nilai default. Tindakan ini tidak bisa dibatalkan.
+                                </p>
+                                <div class="backup-actions">
+                                    <button class="btn btn-danger" id="resetSettingsBtn">
+                                        <i class="fas fa-redo"></i>
+                                        Reset ke Default
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="backup-card">
+                            <div class="backup-icon info">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="backup-content">
+                                <h3 class="backup-title">System Information</h3>
+                                <div class="system-info">
+                                    <div class="info-row">
+                                        <span class="info-label">Database Version:</span>
+                                        <span class="info-value" id="dbVersion">1.0.0</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Total Tables:</span>
+                                        <span class="info-value" id="totalTables">18</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Last Updated:</span>
+                                        <span class="info-value" id="lastUpdated">2024-01-01</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Preview -->
+            <div class="settings-preview">
+                <div class="preview-header">
+                    <h3 class="preview-title">
+                        <i class="fas fa-eye"></i>
+                        Preview Website
+                    </h3>
+                    <button class="btn btn-text" id="refreshPreview">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh Preview
+                    </button>
+                </div>
+                <div class="preview-content">
+                    <div class="website-preview">
+                        <!-- Header Preview -->
+                        <div class="preview-header-section">
+                            <div class="preview-logo">
+                                <h2 id="previewNamaPerusahaan">Bogorior KitchenSet</h2>
+                                <p id="previewSlogan">Spesialis Kitchen Set Custom & Premium</p>
+                            </div>
+                            <div class="preview-contact">
+                                <div class="contact-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span id="previewTelepon">+62 897 7288 602</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fab fa-whatsapp"></i>
+                                    <span id="previewWhatsapp">+62 897 7288 602</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Preview -->
+                        <div class="preview-stats">
+                            <div class="stat-preview">
+                                <h3 id="previewTotalProject">500+</h3>
+                                <p>Project Selesai</p>
+                            </div>
+                            <div class="stat-preview">
+                                <h3 id="previewTahunPengalaman">10+</h3>
+                                <p>Tahun Pengalaman</p>
+                            </div>
+                            <div class="stat-preview">
+                                <h3 id="previewKepuasanClient">98%</h3>
+                                <p>Kepuasan Client</p>
+                            </div>
+                            <div class="stat-preview">
+                                <h3 id="previewGaransi">5 Tahun</h3>
+                                <p>Garansi</p>
+                            </div>
+                        </div>
+
+                        <!-- Social Media Preview -->
+                        <div class="preview-social">
+                            <h4>Follow Kami:</h4>
+                            <div class="social-icons">
+                                <a href="#" class="social-icon" id="previewInstagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="#" class="social-icon" id="previewFacebook">
+                                    <i class="fab fa-facebook"></i>
+                                </a>
+                                <a href="#" class="social-icon" id="previewTiktok">
+                                    <i class="fab fa-tiktok"></i>
+                                </a>
+                                <a href="#" class="social-icon" id="previewYoutube">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Modal: Backup Progress -->
+    <div class="modal" id="backupModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-database"></i>
+                    Database Backup
+                </h3>
+                <button class="modal-close" id="closeBackupModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="backup-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="backupProgressBar"></div>
+                    </div>
+                    <div class="progress-text" id="backupProgressText">
+                        Memulai backup...
+                    </div>
+                    <div class="progress-details" id="backupDetails">
+                        <div class="detail-item">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value" id="backupStatus">Preparing...</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Tables:</span>
+                            <span class="detail-value" id="backupTables">0/18</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Size:</span>
+                            <span class="detail-value" id="backupSize">0 MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelBackupBtn">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Reset -->
+    <div class="modal" id="resetModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                    Konfirmasi Reset
+                </h3>
+                <button class="modal-close" id="closeResetModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div>
+                        <h4>Apakah Anda yakin?</h4>
+                        <p>Semua pengaturan akan dikembalikan ke nilai default. Tindakan ini tidak bisa dibatalkan.</p>
+                        <ul class="warning-list">
+                            <li>General settings akan direset</li>
+                            <li>Social media links akan direset</li>
+                            <li>SEO settings akan direset</li>
+                            <li>Statistik akan direset</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelResetBtn">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-danger" id="confirmResetBtn">
+                    <i class="fas fa-redo"></i>
+                    Ya, Reset Semua
+                </button>
+            </div>
+        </div>
+    </div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="../js/components.js"></script>
+<script src="../js/footer-manager.js"></script>
+<script>
+// js/pengaturan.js - PENGATURAN MANAGEMENT SYSTEM
+class PengaturanManager {
+    constructor() {
+        this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+        this.settings = {};
+        this.currentTab = 'general';
+        this.backupInProgress = false;
+        this.init();
+    }
+    
+    init() {
+        console.log('✅ PengaturanManager initialized');
+        this.loadUserData();
+        this.setupEventListeners();
+        this.loadSettings();
+        this.loadSystemInfo();
+    }
+    
+    loadUserData() {
+        try {
+            const userData = localStorage.getItem('admin_user');
+            if (userData) {
+                this.userData = JSON.parse(userData);
+                this.updateUserInfo();
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+        }
+    }
+    
+    updateUserInfo() {
+        if (!this.userData) return;
+        
+        const welcomeName = document.getElementById('welcomeName');
+        if (welcomeName) {
+            welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+        }
+    }
+    
+    setupEventListeners() {
+        // Tab navigation
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const tab = e.currentTarget.getAttribute('data-tab');
+                this.switchTab(tab);
+            });
+        });
+        
+        // Save all settings
+        const saveAllBtn = document.getElementById('saveAllSettings');
+        if (saveAllBtn) {
+            saveAllBtn.addEventListener('click', () => this.saveAllSettings());
+        }
+        
+        // Character counter for meta description
+        const metaDesc = document.getElementById('meta_description');
+        if (metaDesc) {
+            metaDesc.addEventListener('input', (e) => {
+                const counter = document.getElementById('metaDescCounter');
+                if (counter) {
+                    counter.textContent = e.target.value.length;
+                }
+            });
+        }
+        
+        // Free survey toggle
+        const freeSurvey = document.getElementById('free_survey');
+        const freeSurveyText = document.getElementById('freeSurveyText');
+        if (freeSurvey && freeSurveyText) {
+            freeSurvey.addEventListener('change', (e) => {
+                freeSurveyText.textContent = e.target.checked ? 'Ya' : 'Tidak';
+            });
+        }
+        
+        // Refresh preview
+        const refreshPreview = document.getElementById('refreshPreview');
+        if (refreshPreview) {
+            refreshPreview.addEventListener('click', () => this.updatePreview());
+        }
+        
+        // Backup modal
+        const backupNowBtn = document.getElementById('backupNowBtn');
+        const closeBackupModal = document.getElementById('closeBackupModal');
+        const cancelBackupBtn = document.getElementById('cancelBackupBtn');
+        
+        if (backupNowBtn) {
+            backupNowBtn.addEventListener('click', () => this.startBackup());
+        }
+        if (closeBackupModal) {
+            closeBackupModal.addEventListener('click', () => this.closeBackupModal());
+        }
+        if (cancelBackupBtn) {
+            cancelBackupBtn.addEventListener('click', () => this.closeBackupModal());
+        }
+        
+        // Reset modal
+        const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+        const closeResetModal = document.getElementById('closeResetModal');
+        const cancelResetBtn = document.getElementById('cancelResetBtn');
+        const confirmResetBtn = document.getElementById('confirmResetBtn');
+        
+        if (resetSettingsBtn) {
+            resetSettingsBtn.addEventListener('click', () => this.showResetModal());
+        }
+        if (closeResetModal) {
+            closeResetModal.addEventListener('click', () => this.closeResetModal());
+        }
+        if (cancelResetBtn) {
+            cancelResetBtn.addEventListener('click', () => this.closeResetModal());
+        }
+        if (confirmResetBtn) {
+            confirmResetBtn.addEventListener('click', () => this.resetSettings());
+        }
+        
+        // Input change listeners for preview
+        const inputs = document.querySelectorAll('.setting-input, .setting-textarea');
+        inputs.forEach(input => {
+            input.addEventListener('input', () => this.updatePreview());
+        });
+    }
+    
+    switchTab(tabName) {
+        // Update active tab button
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+        
+        // Update active tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        document.getElementById(`${tabName}Tab`).classList.add('active');
+        
+        this.currentTab = tabName;
+    }
+    
+    async loadSettings() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pengaturan.php?action=get_settings`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.settings = data.data;
+                this.populateFormFields();
+                this.updatePreview();
+            } else {
+                throw new Error(data.message || 'Gagal memuat pengaturan');
+            }
+            
+        } catch (error) {
+            console.error('Error loading settings:', error);
+            this.showError('Gagal memuat pengaturan. Silakan refresh halaman.');
+        }
+    }
+    
+    populateFormFields() {
+        // Populate all form fields with current settings
+        Object.keys(this.settings).forEach(key => {
+            const element = document.getElementById(key);
+            if (element) {
+                if (element.type === 'checkbox') {
+                    element.checked = this.settings[key] === '1';
+                } else {
+                    element.value = this.settings[key];
+                }
+                
+                // Trigger change event for special elements
+                element.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        // Update character counter
+        const metaDesc = document.getElementById('meta_description');
+        const metaDescCounter = document.getElementById('metaDescCounter');
+        if (metaDesc && metaDescCounter) {
+            metaDescCounter.textContent = metaDesc.value.length;
+        }
+    }
+    
+    updatePreview() {
+        // Update preview elements with current form values
+        const previewElements = {
+            'previewNamaPerusahaan': 'nama_perusahaan',
+            'previewSlogan': 'slogan',
+            'previewTelepon': 'telepon',
+            'previewWhatsapp': 'whatsapp',
+            'previewTotalProject': 'total_project',
+            'previewTahunPengalaman': 'tahun_pengalaman',
+            'previewKepuasanClient': 'kepuasan_client',
+            'previewGaransi': 'garansi'
+        };
+        
+        Object.keys(previewElements).forEach(previewId => {
+            const previewElement = document.getElementById(previewId);
+            const inputElement = document.getElementById(previewElements[previewId]);
+            
+            if (previewElement && inputElement) {
+                previewElement.textContent = inputElement.value;
+            }
+        });
+        
+        // Update social media links
+        const socialLinks = {
+            'previewInstagram': 'instagram',
+            'previewFacebook': 'facebook',
+            'previewTiktok': 'tiktok',
+            'previewYoutube': 'youtube'
+        };
+        
+        Object.keys(socialLinks).forEach(previewId => {
+            const previewElement = document.getElementById(previewId);
+            const inputElement = document.getElementById(socialLinks[previewId]);
+            
+            if (previewElement && inputElement) {
+                previewElement.href = inputElement.value;
+            }
+        });
+    }
+    
+    async saveAllSettings() {
+        try {
+            const saveBtn = document.getElementById('saveAllSettings');
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
+            }
+            
+            // Collect all form values
+            const formData = {};
+            const inputs = document.querySelectorAll('.setting-input, .setting-textarea');
+            
+            inputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    formData[input.id] = input.checked ? '1' : '0';
+                } else {
+                    formData[input.id] = input.value;
+                }
+            });
+            
+            const response = await fetch(`${this.apiBaseUrl}/pengaturan.php?action=update_settings`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess('Pengaturan berhasil disimpan');
+                this.loadSettings(); // Reload to get updated values
+            } else {
+                throw new Error(data.message || 'Gagal menyimpan pengaturan');
+            }
+            
+        } catch (error) {
+            console.error('Error saving settings:', error);
+            this.showError(error.message || 'Gagal menyimpan pengaturan');
+        } finally {
+            const saveBtn = document.getElementById('saveAllSettings');
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> <span>Simpan Semua Pengaturan</span>';
+            }
+        }
+    }
+    
+    async loadSystemInfo() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pengaturan.php?action=get_system_info`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.updateSystemInfo(data.data);
+            }
+        } catch (error) {
+            console.error('Error loading system info:', error);
+        }
+    }
+    
+    updateSystemInfo(info) {
+        const elements = {
+            'dbVersion': info.db_version,
+            'totalTables': info.total_tables,
+            'lastBackup': info.last_backup,
+            'lastUpdated': info.last_updated
+        };
+        
+        Object.keys(elements).forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = elements[id];
+            }
+        });
+    }
+    
+    async startBackup() {
+        if (this.backupInProgress) return;
+        
+        this.backupInProgress = true;
+        const backupModal = document.getElementById('backupModal');
+        const backupProgressBar = document.getElementById('backupProgressBar');
+        const backupProgressText = document.getElementById('backupProgressText');
+        const backupStatus = document.getElementById('backupStatus');
+        const backupTables = document.getElementById('backupTables');
+        const backupSize = document.getElementById('backupSize');
+        const downloadBackupBtn = document.getElementById('downloadBackupBtn');
+        
+        // Show modal
+        backupModal.classList.add('show');
+        document.body.classList.add('modal-open');
+        
+        // Reset progress
+        backupProgressBar.style.width = '0%';
+        backupProgressText.textContent = 'Memulai backup...';
+        backupStatus.textContent = 'Preparing...';
+        backupTables.textContent = '0/18';
+        backupSize.textContent = '0 MB';
+        downloadBackupBtn.disabled = true;
+        
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/pengaturan.php?action=backup`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Simulate progress
+                let progress = 0;
+                const totalTables = 18;
+                
+                const progressInterval = setInterval(() => {
+                    progress += Math.floor(Math.random() * 15) + 5;
+                    if (progress > 100) progress = 100;
+                    
+                    backupProgressBar.style.width = `${progress}%`;
+                    backupProgressText.textContent = `Membuat backup... ${progress}%`;
+                    backupStatus.textContent = progress < 100 ? 'Processing...' : 'Completed';
+                    backupTables.textContent = `${Math.floor((progress / 100) * totalTables)}/${totalTables}`;
+                    backupSize.textContent = `${(progress / 10).toFixed(1)} MB`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(progressInterval);
+                        downloadBackupBtn.disabled = false;
+                        downloadBackupBtn.href = data.download_url;
+                        
+                        // Update last backup time
+                        this.loadSystemInfo();
+                        
+                        setTimeout(() => {
+                            this.closeBackupModal();
+                            this.showSuccess('Backup database berhasil dibuat');
+                        }, 2000);
+                    }
+                }, 500);
+                
+            } else {
+                throw new Error(data.message || 'Gagal membuat backup');
+            }
+            
+        } catch (error) {
+            console.error('Error creating backup:', error);
+            this.showError(error.message || 'Gagal membuat backup');
+            this.closeBackupModal();
+        } finally {
+            this.backupInProgress = false;
+        }
+    }
+    
+    closeBackupModal() {
+        const backupModal = document.getElementById('backupModal');
+        backupModal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+    }
+    
+    showResetModal() {
+        const resetModal = document.getElementById('resetModal');
+        resetModal.classList.add('show');
+        document.body.classList.add('modal-open');
+    }
+    
+    closeResetModal() {
+        const resetModal = document.getElementById('resetModal');
+        resetModal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+    }
+    
+    async resetSettings() {
+        try {
+            const confirmBtn = document.getElementById('confirmResetBtn');
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Memproses...</span>';
+            }
+            
+            const response = await fetch(`${this.apiBaseUrl}/pengaturan.php?action=reset_settings`, {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess('Pengaturan berhasil direset ke nilai default');
+                this.closeResetModal();
+                this.loadSettings(); // Reload to get default values
+            } else {
+                throw new Error(data.message || 'Gagal mereset pengaturan');
+            }
+            
+        } catch (error) {
+            console.error('Error resetting settings:', error);
+            this.showError(error.message || 'Gagal mereset pengaturan');
+        } finally {
+            const confirmBtn = document.getElementById('confirmResetBtn');
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-redo"></i> <span>Ya, Reset Semua</span>';
+            }
+        }
+    }
+    
+    showSuccess(message) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }
+    
+    showError(message) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Terjadi Kesalahan',
+            text: message,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc3545'
+        });
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    // Check if we're on pengaturan page
+    if (document.querySelector('.settings-tabs')) {
+        window.pengaturanManager = new PengaturanManager();
+    }
+});
+</script>

@@ -1,0 +1,298 @@
+<footer class="footer" id="footer">
+    <div class="footer-container">
+        
+        <!-- KOLOM 1: REAL SERVER STATUS -->
+        <div class="footer-col">
+            <div class="footer-section">
+                <h4 class="footer-title">
+                    <i class="fas fa-server text-blue"></i>
+                    System Status
+                </h4>
+                <div class="status-list">
+                    <div class="status-item">
+                        <div class="status-indicator" id="serverStatusIndicator"></div>
+                        <span class="status-label">Web Server</span>
+                        <span class="status-value" id="serverStatus">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-indicator" id="dbStatusIndicator"></div>
+                        <span class="status-label">Database</span>
+                        <span class="status-value" id="dbStatus">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-clock status-icon"></i>
+                        <span class="status-label">Last Sync</span>
+                        <span class="status-value" id="lastSync">-</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-sync-alt status-icon"></i>
+                        <span class="status-label">Refresh</span>
+                        <span class="status-value">30s</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-section mt-3">
+                <h4 class="footer-title">
+                    <i class="fas fa-database text-green"></i>
+                    Database Info
+                </h4>
+                <div class="db-info">
+                    <div class="info-row">
+                        <span>Active:</span>
+                        <span class="value" id="dbActive">Loading...</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Size:</span>
+                        <span class="value" id="dbSize">Loading...</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Tables:</span>
+                        <span class="value" id="dbTables">18</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KOLOM 2: REAL ACTIVE SESSIONS -->
+        <div class="footer-col">
+            <div class="footer-section">
+                <h4 class="footer-title">
+                    <i class="fas fa-user-shield text-purple"></i>
+                    Active Sessions
+                    <span class="badge" id="onlineCount">0</span>
+                </h4>
+                
+                <!-- Current User Card (REAL DATA) -->
+                <div class="user-card current-user" id="currentUserCard">
+                    <div class="user-avatar">
+                        <div class="avatar-circle">
+                            <span id="userInitials">--</span>
+                        </div>
+                        <div class="online-dot" id="currentUserOnline"></div>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-main">
+                            <strong id="userName">Loading...</strong>
+                            <span class="user-role badge-admin" id="userRole">Loading...</span>
+                        </div>
+                        <div class="user-details">
+                            <div class="detail-item">
+                                <i class="fas fa-user"></i>
+                                <span id="userUsername">-</span>
+                            </div>
+                            <div class="detail-item" title="Login Time">
+                                <i class="fas fa-sign-in-alt"></i>
+                                <span id="userLoginTime">-</span>
+                            </div>
+                        </div>
+                        <div class="user-ip">
+                            <i class="fas fa-globe"></i>
+                            <span id="userIP">-</span>
+                            <small class="ip-location" id="userLocation">(Checking...)</small>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn-icon" title="Refresh Session" id="refreshSession">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                        <button class="btn-icon" title="Session Details" id="sessionDetails">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Other Online Users (REAL DATA) -->
+                <div class="online-users-section">
+                    <div class="section-header">
+                        <i class="fas fa-users"></i>
+                        <span>Other Online</span>
+                    </div>
+                    <div class="online-users-list" id="onlineUsersList">
+                        <div class="loading-text">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            Loading online users...
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Real Performance from API -->
+                <div class="performance-metrics">
+                    <div class="metric">
+                        <div class="metric-header">
+                            <i class="fas fa-bolt"></i>
+                            <span>API Response</span>
+                        </div>
+                        <div class="metric-value" id="apiResponseTime">-</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-header">
+                            <i class="fas fa-microchip"></i>
+                            <span>Load</span>
+                        </div>
+                        <div class="metric-value">
+                            <span id="systemLoad">-</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="loadProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KOLOM 3: REAL SYSTEM INFO -->
+        <div class="footer-col">
+            <div class="footer-section">
+                <h4 class="footer-title">
+                    <i class="fas fa-info-circle text-orange"></i>
+                    System Information
+                </h4>
+                <div class="system-info-grid">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">PHP Version</div>
+                            <div class="info-value" id="phpVersion">Checking...</div>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-cube"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">App Version</div>
+                            <div class="info-value" id="appVersion">v2.3.1</div>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Uptime</div>
+                            <div class="info-value" id="uptime">-</div>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-memory"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Memory</div>
+                            <div class="info-value" id="memoryUsage">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-section mt-3">
+                <h4 class="footer-title">
+                    <i class="fas fa-link text-teal"></i>
+                    Quick Actions
+                </h4>
+                <div class="quick-links">
+                    <a href="admin/pengaturan.html" class="quick-link" title="System Settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="admin/profile.html" class="quick-link" title="Your Profile">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="../api/dashboard.php?action=ping" target="_blank" class="quick-link" title="API Status">
+                        <i class="fas fa-code"></i>
+                        <span>API Test</span>
+                    </a>
+                    <button class="quick-link" id="clearCache" title="Clear Cache">
+                        <i class="fas fa-broom"></i>
+                        <span>Cache</span>
+                    </button>
+                    <button class="quick-link" id="refreshAll" title="Refresh All">
+                        <i class="fas fa-redo"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="footer-section mt-3">
+                <div class="copyright">
+                    <div class="brand">
+                        <i class="fas fa-crown text-yellow"></i>
+                        <strong>Bogorior KitchenSet</strong>
+                        <span class="version">Admin v2.3</span>
+                    </div>
+                    <div class="legal">
+                        © 2024 All rights reserved
+                        <span class="separator">•</span>
+                        <span id="timestamp">-</span>
+                    </div>
+                    <div class="stats">
+                        <i class="fas fa-chart-line"></i>
+                        <span id="activeSessions">0 active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</footer>
+
+<!-- Session Details Modal -->
+<div class="modal" id="sessionModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-user-circle"></i>
+                Session Details
+            </h3>
+            <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="session-details-grid">
+                <div class="detail-item">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <span id="modalUsername">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-id-card"></i> Full Name</label>
+                    <span id="modalFullName">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-shield-alt"></i> Role</label>
+                    <span id="modalRole">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-sign-in-alt"></i> Login Time</label>
+                    <span id="modalLoginTime">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-clock"></i> Session Duration</label>
+                    <span id="modalDuration">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-globe"></i> IP Address</label>
+                    <span id="modalIP">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-desktop"></i> Browser</label>
+                    <span id="modalBrowser">-</span>
+                </div>
+                <div class="detail-item">
+                    <label><i class="fas fa-mobile-alt"></i> Device</label>
+                    <span id="modalDevice">-</span>
+                </div>
+            </div>
+            <div class="session-actions">
+                <button class="btn btn-secondary" id="copySessionInfo">
+                    <i class="fas fa-copy"></i> Copy Info
+                </button>
+                <button class="btn btn-danger" id="logoutAllSessions">
+                    <i class="fas fa-sign-out-alt"></i> Logout All Other Sessions
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paket Layanan - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/paket.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-box-open"></i>
+                            Paket Layanan
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola paket layanan kitchen set Bogorior. 
+                            Total: <span id="totalPaket">0</span> paket aktif
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="addPaketBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah Paket</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Paket</div>
+                        <div class="stat-card-value" id="totalPaketCount">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua jenis</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Paket Aktif</div>
+                        <div class="stat-card-value" id="activePaket">0</div>
+                        <div class="stat-card-change" id="activeChange">
+                            <i class="fas fa-eye"></i>
+                            <span>Tampil di website</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Paket Popular</div>
+                        <div class="stat-card-value" id="popularPaket">0</div>
+                        <div class="stat-card-change" id="popularChange">
+                            <i class="fas fa-fire"></i>
+                            <span>Favorit pelanggan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Harga Rata-rata</div>
+                        <div class="stat-card-value" id="avgPrice">Rp 0</div>
+                        <div class="stat-card-change" id="priceChange">
+                            <i class="fas fa-tags"></i>
+                            <span>Per paket</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribution by Type -->
+            <div class="type-distribution">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Distribusi Jenis Layanan
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-icon" id="refreshDistribution" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="distribution-chart">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                        <div class="distribution-legend">
+                            <div class="legend-item">
+                                <span class="legend-color" style="background-color: var(--color-primary);"></span>
+                                <span class="legend-label">Custom</span>
+                                <span class="legend-count" id="countCustom">0</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color" style="background-color: var(--color-success);"></span>
+                                <span class="legend-label">Premium</span>
+                                <span class="legend-count" id="countPremium">0</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color" style="background-color: var(--color-warning);"></span>
+                                <span class="legend-label">Renovasi</span>
+                                <span class="legend-count" id="countRenovasi">0</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color" style="background-color: var(--color-info);"></span>
+                                <span class="legend-label">Interior</span>
+                                <span class="legend-count" id="countInterior">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Jenis Layanan -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-cube"></i>
+                                Jenis Layanan
+                            </label>
+                            <select class="form-control form-select" id="jenisFilter">
+                                <option value="">Semua Jenis</option>
+                                <option value="custom">Custom</option>
+                                <option value="premium">Premium</option>
+                                <option value="renovasi">Renovasi</option>
+                                <option value="interior">Interior</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-toggle-on"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="1">Aktif</option>
+                                <option value="0">Non-Aktif</option>
+                            </select>
+                        </div>
+
+                        <!-- Popular -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Popular
+                            </label>
+                            <select class="form-control form-select" id="popularFilter">
+                                <option value="">Semua</option>
+                                <option value="1">Popular</option>
+                                <option value="0">Non-Popular</option>
+                            </select>
+                        </div>
+
+                        <!-- Harga Range -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill-wave"></i>
+                                Rentang Harga
+                            </label>
+                            <div class="price-range-filter">
+                                <input type="number" class="form-control" id="priceFrom" placeholder="Dari (Rp)" min="0">
+                                <span class="range-separator">-</span>
+                                <input type="number" class="form-control" id="priceTo" placeholder="Sampai (Rp)" min="0">
+                            </div>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan nama paket, deskripsi, atau fitur..."
+                                       class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua paket</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="page-header-actions">
+                <div class="view-toggle">
+                    <button class="btn btn-outline active" id="gridViewBtn">
+                        <i class="fas fa-th-large"></i>
+                        <span>Grid View</span>
+                    </button>
+                    <button class="btn btn-outline" id="tableViewBtn">
+                        <i class="fas fa-list"></i>
+                        <span>List View</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid View -->
+            <div class="grid-view" id="gridView">
+                <div class="paket-grid" id="paketGrid">
+                    <!-- Paket cards will be loaded here -->
+                    <div class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <p>Memuat data paket...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="table-view" id="tableView" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list"></i>
+                            Daftar Paket Layanan
+                        </div>
+                        <div class="card-actions">
+                            <div class="checkbox">
+                                <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                            </div>
+                            <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Bulk Actions -->
+                        <div class="bulk-actions" id="bulkActions" style="display: none;">
+                            <div class="bulk-info">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="selectedCount">0</span> paket terpilih
+                            </div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-warning btn-sm" id="bulkEditBtn">
+                                    <i class="fas fa-edit"></i> Edit Status
+                                </button>
+                                <button class="btn btn-success btn-sm" id="bulkActivateBtn">
+                                    <i class="fas fa-toggle-on"></i> Aktifkan
+                                </button>
+                                <button class="btn btn-danger btn-sm" id="bulkDeactivateBtn">
+                                    <i class="fas fa-toggle-off"></i> Nonaktifkan
+                                </button>
+                                <button class="btn btn-primary btn-sm" id="bulkPopularBtn">
+                                    <i class="fas fa-star"></i> Toggle Popular
+                                </button>
+                                <button class="btn btn-light btn-sm" id="cancelSelection">
+                                    <i class="fas fa-times"></i> Batal
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="paketTable">
+                                <thead>
+                                    <tr>
+                                        <th width="50">
+                                            <input type="checkbox" id="selectAllHeader">
+                                        </th>
+                                        <th width="80">Gambar</th>
+                                        <th>Nama Paket</th>
+                                        <th width="100">Jenis</th>
+                                        <th width="120">Harga Mulai</th>
+                                        <th width="100">Status</th>
+                                        <th width="100">Popular</th>
+                                        <th width="100">Urutan</th>
+                                        <th width="150" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <tr id="loadingRow">
+                                        <td colspan="9" class="text-center py-5">
+                                            <div class="loading-state">
+                                                <div class="loading-spinner"></div>
+                                                <p>Memuat data paket...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="table-pagination">
+                            <div class="pagination-info">
+                                Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                                <span id="totalRecords">0</span> paket
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" id="prevPage" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers" class="page-numbers">
+                                    <!-- Page numbers will be inserted here -->
+                                </div>
+                                <button class="page-btn" id="nextPage" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions-section">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions-grid">
+                            <button class="quick-action-btn" id="quickReorder">
+                                <i class="fas fa-sort-amount-down"></i>
+                                <span class="action-label">Atur Urutan</span>
+                            </button>
+                            <button class="quick-action-btn" id="quickActivateAll">
+                                <i class="fas fa-toggle-on"></i>
+                                <span class="action-label">Aktifkan Semua</span>
+                            </button>
+                            <button class="quick-action-btn" id="quickDeactivateAll">
+                                <i class="fas fa-toggle-off"></i>
+                                <span class="action-label">Nonaktifkan Semua</span>
+                            </button>
+                            <button class="quick-action-btn" id="quickUpdatePrices">
+                                <i class="fas fa-percentage"></i>
+                                <span class="action-label">Update Harga</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Add/Edit Paket Modal -->
+    <div class="modal" id="paketModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="modalTitle">Tambah Paket Layanan Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="paketForm">
+                    <input type="hidden" id="paketId">
+                    
+                    <div class="form-grid">
+                        <!-- Nama Paket -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Nama Paket <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="namaPaket" required
+                                   placeholder="Contoh: Kitchen Set Custom">
+                            <div class="form-help">
+                                Nama yang akan ditampilkan di website
+                            </div>
+                        </div>
+
+                        <!-- Slug -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-link"></i>
+                                Slug URL <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="slugPaket" required
+                                   placeholder="Contoh: kitchen-set-custom">
+                            <div class="form-help">
+                                URL-friendly name (huruf kecil, strip sebagai pemisah)
+                            </div>
+                        </div>
+
+                        <!-- Jenis Layanan -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-cube"></i>
+                                Jenis Layanan <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="jenisLayanan" required>
+                                <option value="">Pilih Jenis Layanan</option>
+                                <option value="custom">Custom</option>
+                                <option value="premium">Premium</option>
+                                <option value="renovasi">Renovasi</option>
+                                <option value="interior">Interior</option>
+                            </select>
+                        </div>
+
+                        <!-- Harga Mulai -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill-wave"></i>
+                                Harga Mulai (Rp) <span class="required">*</span>
+                            </label>
+                            <input type="number" class="form-control" id="hargaMulai" 
+                                   step="100000" min="0" required placeholder="0">
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-toggle-on"></i>
+                                Status
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="aktif" name="aktif" value="1" checked>
+                                <label for="aktif" class="toggle-label"></label>
+                                <span class="toggle-text" id="aktifText">Aktif</span>
+                            </div>
+                        </div>
+
+                        <!-- Popular -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i>
+                                Popular
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="popular" name="popular" value="1">
+                                <label for="popular" class="toggle-label"></label>
+                                <span class="toggle-text" id="popularText">Tidak</span>
+                            </div>
+                        </div>
+
+                        <!-- Urutan -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sort-numeric-down"></i>
+                                Urutan Tampil
+                            </label>
+                            <input type="number" class="form-control" id="urutan" 
+                                   min="0" value="0" placeholder="0">
+                            <div class="form-help">
+                                Angka kecil = tampil lebih awal
+                            </div>
+                        </div>
+
+                        <!-- Gambar Paket -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-image"></i>
+                                Gambar Paket
+                            </label>
+                            <div class="image-upload-container">
+                                <div class="image-preview" id="imagePreview">
+                                    <i class="fas fa-image"></i>
+                                    <p>Belum ada gambar</p>
+                                </div>
+                                <div class="upload-actions">
+                                    <button type="button" class="btn btn-outline" id="uploadImageBtn">
+                                        <i class="fas fa-upload"></i> Upload Gambar
+                                    </button>
+                                    <button type="button" class="btn btn-outline" id="removeImageBtn" style="display: none;">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                                <input type="file" id="gambarPaket" accept="image/*" style="display: none;">
+                                <input type="hidden" id="gambarPaketUrl">
+                            </div>
+                            <div class="form-help">
+                                Rekomendasi: 800x600px, maksimal 2MB. Format: JPG, PNG, WebP
+                            </div>
+                        </div>
+
+                        <!-- Deskripsi Singkat -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-align-left"></i>
+                                Deskripsi Singkat <span class="required">*</span>
+                            </label>
+                            <textarea class="form-control" id="deskripsiSingkat" 
+                                      rows="2" required
+                                      placeholder="Deskripsi singkat yang ditampilkan di halaman layanan..."
+                                      maxlength="200"></textarea>
+                            <div class="char-counter">
+                                <span id="singkatCounter">0</span>/200 karakter
+                            </div>
+                        </div>
+
+                        <!-- Deskripsi Lengkap -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-align-justify"></i>
+                                Deskripsi Lengkap
+                            </label>
+                            <textarea class="form-control" id="deskripsiLengkap" 
+                                      rows="4"
+                                      placeholder="Deskripsi detail paket layanan..."
+                                      maxlength="1000"></textarea>
+                            <div class="char-counter">
+                                <span id="lengkapCounter">0</span>/1000 karakter
+                            </div>
+                        </div>
+
+                        <!-- Fitur -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-check-circle"></i>
+                                Fitur Utama
+                            </label>
+                            <textarea class="form-control" id="fitur" 
+                                      rows="3"
+                                      placeholder="Masukkan fitur utama, setiap fitur dipisah dengan baris baru..."
+                                      placeholder="Contoh:\nDesain 3D Preview\nMaterial Multipleks dan HPL\nFree Konsultasi Desain\nGaransi 3 Tahun"></textarea>
+                            <div class="form-help">
+                                Setiap fitur dipisah dengan baris baru
+                            </div>
+                        </div>
+
+                        <!-- Spesifikasi -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-clipboard-list"></i>
+                                Spesifikasi Teknis
+                            </label>
+                            <textarea class="form-control" id="spesifikasi" 
+                                      rows="3"
+                                      placeholder="Spesifikasi teknis material dan pengerjaan..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="savePaket">
+                    <i class="fas fa-save"></i>
+                    Simpan Paket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reorder Modal -->
+    <div class="modal" id="reorderModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-sort-amount-down"></i>
+                    Atur Urutan Paket
+                </h3>
+                <button class="modal-close" id="closeReorderModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="reorder-instructions">
+                    <p><i class="fas fa-info-circle"></i> Drag and drop untuk mengatur urutan tampil paket di website.</p>
+                </div>
+                <div class="reorder-list" id="reorderList">
+                    <!-- Reorder items will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelReorder">
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveReorder">
+                    <i class="fas fa-save"></i>
+                    Simpan Urutan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Prices Modal -->
+    <div class="modal" id="updatePricesModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-percentage"></i>
+                    Update Harga Massal
+                </h3>
+                <button class="modal-close" id="closeUpdatePricesModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="updatePricesForm">
+                    <div class="form-group">
+                        <label class="form-label">Jenis Update</label>
+                        <select class="form-control" id="updateType">
+                            <option value="percentage">Persentase (%)</option>
+                            <option value="fixed">Nominal Tetap (Rp)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" id="updateValueLabel">Persentase</label>
+                        <input type="number" class="form-control" id="updateValue" 
+                               step="0.01" min="0" placeholder="10" required>
+                        <div class="form-help" id="updateHelp">
+                            Masukkan persentase kenaikan (contoh: 10 untuk kenaikan 10%)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Arah Update</label>
+                        <select class="form-control" id="updateDirection">
+                            <option value="increase">Naikkan Harga</option>
+                            <option value="decrease">Turunkan Harga</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Filter Paket</label>
+                        <select class="form-control" id="updateFilter">
+                            <option value="all">Semua Paket</option>
+                            <option value="custom">Custom Only</option>
+                            <option value="premium">Premium Only</option>
+                            <option value="renovasi">Renovasi Only</option>
+                            <option value="interior">Interior Only</option>
+                        </select>
+                    </div>
+                    <div class="preview-section">
+                        <h4 class="preview-title">Preview Perubahan</h4>
+                        <div class="preview-table">
+                            <div class="preview-header">
+                                <div>Sebelum</div>
+                                <div><i class="fas fa-arrow-right"></i></div>
+                                <div>Sesudah</div>
+                            </div>
+                            <div class="preview-row" id="previewRow">
+                                <div>Rp <span id="previewBefore">0</span></div>
+                                <div><i class="fas fa-arrow-right"></i></div>
+                                <div>Rp <span id="previewAfter">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelUpdatePrices">
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="applyUpdatePrices">
+                    <i class="fas fa-check"></i>
+                    Terapkan Update
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Paket Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Detail Paket
+                </h3>
+                <button class="modal-close" id="closeDetailModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent">
+                    <!-- Detail content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="printDetail">
+                    <i class="fas fa-print"></i>
+                    Print
+                </button>
+                <button class="btn btn-primary" id="editDetail">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        // js/paket.js - Paket Layanan Management System
+        class PaketManager {
+            constructor() {
+                this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.totalPages = 0;
+                this.totalRecords = 0;
+                this.selectedPakets = new Set();
+                this.filters = {
+                    search: '',
+                    jenis: '',
+                    status: '',
+                    popular: '',
+                    priceFrom: '',
+                    priceTo: ''
+                };
+                this.isEditing = false;
+                this.editingId = null;
+                this.chart = null;
+                this.currentView = 'grid'; // grid or table
+                this.isLoading = false;
+                this.init();
+            }
+            
+            init() {
+                console.log('✅ PaketManager initialized');
+                this.loadUserData();
+                this.setupEventListeners();
+                this.loadPaketData();
+                this.loadDashboardStats();
+                this.setupChart();
+                this.setupAutoRefresh();
+            }
+            
+            loadUserData() {
+                try {
+                    const userData = localStorage.getItem('admin_user');
+                    if (userData) {
+                        this.userData = JSON.parse(userData);
+                        this.updateUserInfo();
+                    } else {
+                        // Redirect to login if no user data
+                        window.location.href = '../index.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+            
+            updateUserInfo() {
+                if (!this.userData) return;
+                
+                const welcomeName = document.getElementById('welcomeName');
+                if (welcomeName) {
+                    welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+                }
+            }
+            
+            setupEventListeners() {
+                // Add Paket Button
+                const addPaketBtn = document.getElementById('addPaketBtn');
+                if (addPaketBtn) {
+                    addPaketBtn.addEventListener('click', () => this.showAddModal());
+                }
+                
+                // Modal Close
+                const closeModal = document.getElementById('closeModal');
+                const cancelModal = document.getElementById('cancelModal');
+                if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+                if (cancelModal) cancelModal.addEventListener('click', () => this.closeModal());
+                
+                // Save Paket
+                const savePaket = document.getElementById('savePaket');
+                if (savePaket) {
+                    savePaket.addEventListener('click', () => this.savePaket());
+                }
+                
+                // Search Input
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    let searchTimer;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(() => {
+                            this.filters.search = e.target.value;
+                            this.currentPage = 1;
+                            this.loadPaketData();
+                        }, 500);
+                    });
+                }
+                
+                // Filter Controls
+                const jenisFilter = document.getElementById('jenisFilter');
+                const statusFilter = document.getElementById('statusFilter');
+                const popularFilter = document.getElementById('popularFilter');
+                const priceFrom = document.getElementById('priceFrom');
+                const priceTo = document.getElementById('priceTo');
+                const applyFilter = document.getElementById('applyFilter');
+                const resetFilter = document.getElementById('resetFilter');
+                
+                if (jenisFilter) jenisFilter.addEventListener('change', (e) => {
+                    this.filters.jenis = e.target.value;
+                });
+                if (statusFilter) statusFilter.addEventListener('change', (e) => {
+                    this.filters.status = e.target.value;
+                });
+                if (popularFilter) popularFilter.addEventListener('change', (e) => {
+                    this.filters.popular = e.target.value;
+                });
+                if (priceFrom) priceFrom.addEventListener('change', (e) => {
+                    this.filters.priceFrom = e.target.value;
+                });
+                if (priceTo) priceTo.addEventListener('change', (e) => {
+                    this.filters.priceTo = e.target.value;
+                });
+                if (applyFilter) applyFilter.addEventListener('click', () => {
+                    this.currentPage = 1;
+                    this.loadPaketData();
+                });
+                if (resetFilter) resetFilter.addEventListener('click', () => {
+                    this.resetFilters();
+                });
+                
+                // Toggle Filter
+                const toggleFilter = document.getElementById('toggleFilter');
+                if (toggleFilter) {
+                    toggleFilter.addEventListener('click', () => {
+                        const filterBody = document.getElementById('filterBody');
+                        const icon = toggleFilter.querySelector('i');
+                        if (filterBody) {
+                            filterBody.classList.toggle('show');
+                            icon.classList.toggle('fa-chevron-up');
+                            icon.classList.toggle('fa-chevron-down');
+                        }
+                    });
+                }
+                
+                // Refresh Data
+                const refreshData = document.getElementById('refreshData');
+                if (refreshData) {
+                    refreshData.addEventListener('click', () => {
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                    });
+                }
+                
+                // View Toggle
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                if (gridViewBtn) {
+                    gridViewBtn.addEventListener('click', () => this.switchView('grid'));
+                }
+                if (tableViewBtn) {
+                    tableViewBtn.addEventListener('click', () => this.switchView('table'));
+                }
+                
+                // Pagination
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+                if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+                
+                // Select All
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+                if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+                
+                // Bulk Actions
+                const cancelSelection = document.getElementById('cancelSelection');
+                const bulkEditBtn = document.getElementById('bulkEditBtn');
+                const bulkActivateBtn = document.getElementById('bulkActivateBtn');
+                const bulkDeactivateBtn = document.getElementById('bulkDeactivateBtn');
+                const bulkPopularBtn = document.getElementById('bulkPopularBtn');
+                
+                if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+                if (bulkEditBtn) bulkEditBtn.addEventListener('click', () => this.bulkEditStatus());
+                if (bulkActivateBtn) bulkActivateBtn.addEventListener('click', () => this.bulkActivate());
+                if (bulkDeactivateBtn) bulkDeactivateBtn.addEventListener('click', () => this.bulkDeactivate());
+                if (bulkPopularBtn) bulkPopularBtn.addEventListener('click', () => this.bulkTogglePopular());
+                
+                // Export
+                const exportDropdown = document.getElementById('exportDropdown');
+                const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+                exportItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const format = e.currentTarget.getAttribute('data-format');
+                        this.exportData(format);
+                    });
+                });
+                
+                // Quick Actions
+                const quickReorder = document.getElementById('quickReorder');
+                const quickActivateAll = document.getElementById('quickActivateAll');
+                const quickDeactivateAll = document.getElementById('quickDeactivateAll');
+                const quickUpdatePrices = document.getElementById('quickUpdatePrices');
+                
+                if (quickReorder) quickReorder.addEventListener('click', () => this.showReorderModal());
+                if (quickActivateAll) quickActivateAll.addEventListener('click', () => this.quickActivateAll());
+                if (quickDeactivateAll) quickDeactivateAll.addEventListener('click', () => this.quickDeactivateAll());
+                if (quickUpdatePrices) quickUpdatePrices.addEventListener('click', () => this.showUpdatePricesModal());
+                
+                // Reorder Modal
+                const closeReorderModal = document.getElementById('closeReorderModal');
+                const cancelReorder = document.getElementById('cancelReorder');
+                const saveReorder = document.getElementById('saveReorder');
+                
+                if (closeReorderModal) closeReorderModal.addEventListener('click', () => this.closeReorderModal());
+                if (cancelReorder) cancelReorder.addEventListener('click', () => this.closeReorderModal());
+                if (saveReorder) saveReorder.addEventListener('click', () => this.saveReorder());
+                
+                // Update Prices Modal
+                const closeUpdatePricesModal = document.getElementById('closeUpdatePricesModal');
+                const cancelUpdatePrices = document.getElementById('cancelUpdatePrices');
+                const applyUpdatePrices = document.getElementById('applyUpdatePrices');
+                const updateType = document.getElementById('updateType');
+                const updateValue = document.getElementById('updateValue');
+                
+                if (closeUpdatePricesModal) closeUpdatePricesModal.addEventListener('click', () => this.closeUpdatePricesModal());
+                if (cancelUpdatePrices) cancelUpdatePrices.addEventListener('click', () => this.closeUpdatePricesModal());
+                if (applyUpdatePrices) applyUpdatePrices.addEventListener('click', () => this.applyUpdatePrices());
+                
+                if (updateType) {
+                    updateType.addEventListener('change', () => {
+                        this.updatePriceUpdateForm();
+                    });
+                }
+                
+                if (updateValue) {
+                    updateValue.addEventListener('input', () => {
+                        this.updatePricePreview();
+                    });
+                }
+                
+                // Detail Modal
+                const closeDetailModal = document.getElementById('closeDetailModal');
+                const printDetail = document.getElementById('printDetail');
+                const editDetail = document.getElementById('editDetail');
+                
+                if (closeDetailModal) closeDetailModal.addEventListener('click', () => this.closeDetailModal());
+                if (printDetail) printDetail.addEventListener('click', () => this.printDetail());
+                if (editDetail) editDetail.addEventListener('click', () => this.editFromDetail());
+                
+                // Form Listeners
+                const namaPaket = document.getElementById('namaPaket');
+                const slugPaket = document.getElementById('slugPaket');
+                
+                if (namaPaket) {
+                    namaPaket.addEventListener('input', () => {
+                        if (!this.isEditing || !slugPaket.value) {
+                            slugPaket.value = this.generateSlug(namaPaket.value);
+                        }
+                    });
+                }
+                
+                // Image Upload
+                const uploadImageBtn = document.getElementById('uploadImageBtn');
+                const removeImageBtn = document.getElementById('removeImageBtn');
+                const gambarPaket = document.getElementById('gambarPaket');
+                
+                if (uploadImageBtn) {
+                    uploadImageBtn.addEventListener('click', () => {
+                        gambarPaket.click();
+                    });
+                }
+                
+                if (removeImageBtn) {
+                    removeImageBtn.addEventListener('click', () => {
+                        this.removeImage();
+                    });
+                }
+                
+                if (gambarPaket) {
+                    gambarPaket.addEventListener('change', (e) => {
+                        this.handleImageUpload(e);
+                    });
+                }
+                
+                // Character Counters
+                const deskripsiSingkat = document.getElementById('deskripsiSingkat');
+                const deskripsiLengkap = document.getElementById('deskripsiLengkap');
+                
+                if (deskripsiSingkat) {
+                    deskripsiSingkat.addEventListener('input', (e) => {
+                        document.getElementById('singkatCounter').textContent = e.target.value.length;
+                    });
+                }
+                
+                if (deskripsiLengkap) {
+                    deskripsiLengkap.addEventListener('input', (e) => {
+                        document.getElementById('lengkapCounter').textContent = e.target.value.length;
+                    });
+                }
+                
+                // Toggle Switches
+                const aktifToggle = document.getElementById('aktif');
+                const popularToggle = document.getElementById('popular');
+                
+                if (aktifToggle) {
+                    aktifToggle.addEventListener('change', (e) => {
+                        document.getElementById('aktifText').textContent = e.target.checked ? 'Aktif' : 'Non-Aktif';
+                    });
+                }
+                
+                if (popularToggle) {
+                    popularToggle.addEventListener('change', (e) => {
+                        document.getElementById('popularText').textContent = e.target.checked ? 'Popular' : 'Tidak';
+                    });
+                }
+                
+                // Refresh Distribution
+                const refreshDistribution = document.getElementById('refreshDistribution');
+                if (refreshDistribution) {
+                    refreshDistribution.addEventListener('click', () => {
+                        this.loadDashboardStats();
+                    });
+                }
+            }
+            
+            async loadPaketData() {
+                if (this.isLoading) return;
+                
+                this.isLoading = true;
+                this.showLoadingState();
+                
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.itemsPerPage,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?${params}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        if (this.currentView === 'grid') {
+                            this.renderGridView(data.data);
+                        } else {
+                            this.renderTableView(data.data);
+                        }
+                        this.updatePagination(data.pagination);
+                        this.updateFilterInfo(data.pagination);
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error loading paket data:', error);
+                    this.showError('Gagal memuat data paket. Silakan refresh halaman.');
+                } finally {
+                    this.isLoading = false;
+                    this.hideLoadingState();
+                }
+            }
+            
+            renderGridView(paketData) {
+                const paketGrid = document.getElementById('paketGrid');
+                if (!paketGrid) return;
+                
+                // Clear loading state
+                paketGrid.innerHTML = '';
+                
+                if (!paketData || paketData.length === 0) {
+                    paketGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-box-open fa-3x mb-3 text-gray-400"></i>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                Tidak ada data paket
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                ${this.filters.search || this.filters.jenis || this.filters.status || this.filters.popular 
+                                    ? 'Coba ubah filter pencarian' 
+                                    : 'Mulai dengan menambahkan paket layanan baru'}
+                            </p>
+                            ${!this.filters.search && !this.filters.jenis && !this.filters.status && !this.filters.popular 
+                                ? '<button class="btn btn-primary" id="addFirstPaket"><i class="fas fa-plus"></i> Tambah Paket Pertama</button>' 
+                                : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                        </div>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstPaket = document.getElementById('addFirstPaket');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstPaket) {
+                            addFirstPaket.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Create grid container
+                const gridContainer = document.createElement('div');
+                gridContainer.className = 'paket-grid-container';
+                
+                // Add cards for each paket
+                paketData.forEach(paket => {
+                    const card = this.createPaketCard(paket);
+                    gridContainer.appendChild(card);
+                });
+                
+                paketGrid.appendChild(gridContainer);
+            }
+            
+            createPaketCard(paket) {
+                const card = document.createElement('div');
+                card.className = 'paket-card';
+                card.dataset.id = paket.id_paket;
+                
+                const isSelected = this.selectedPakets.has(paket.id_paket);
+                if (isSelected) card.classList.add('selected');
+                
+                const jenisClass = this.getJenisClass(paket.jenis_layanan);
+                const hargaFormatted = this.formatCurrency(paket.harga_mulai);
+                
+                card.innerHTML = `
+                    <div class="paket-card-header">
+                        <div class="paket-checkbox">
+                            <input type="checkbox" class="paket-select-checkbox" 
+                                   data-id="${paket.id_paket}"
+                                   ${isSelected ? 'checked' : ''}>
+                        </div>
+                        <div class="paket-badge ${jenisClass}">
+                            ${this.getJenisText(paket.jenis_layanan)}
+                        </div>
+                        ${paket.popular ? '<div class="paket-popular"><i class="fas fa-star"></i> Popular</div>' : ''}
+                    </div>
+                    
+                    <div class="paket-card-image">
+                        ${paket.gambar_paket 
+                            ? `<img src="${paket.gambar_paket}" alt="${paket.nama_paket}">` 
+                            : `<div class="image-placeholder"><i class="fas fa-image"></i></div>`}
+                    </div>
+                    
+                    <div class="paket-card-body">
+                        <h3 class="paket-title">${this.escapeHtml(paket.nama_paket)}</h3>
+                        <p class="paket-description">${this.escapeHtml(paket.deskripsi_singkat || '')}</p>
+                        
+                        <div class="paket-features">
+                            ${this.renderFeatures(paket.fitur)}
+                        </div>
+                        
+                        <div class="paket-price">
+                            <span class="price-label">Mulai dari</span>
+                            <span class="price-value">${hargaFormatted}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="paket-card-footer">
+                        <div class="paket-status ${paket.aktif ? 'active' : 'inactive'}">
+                            <i class="fas fa-${paket.aktif ? 'check-circle' : 'times-circle'}"></i>
+                            ${paket.aktif ? 'Aktif' : 'Non-Aktif'}
+                        </div>
+                        <div class="paket-actions">
+                            <button class="btn btn-icon btn-sm btn-outline view-paket" title="Lihat Detail" data-id="${paket.id_paket}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline edit-paket" title="Edit" data-id="${paket.id_paket}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline btn-danger delete-paket" title="Hapus" data-id="${paket.id_paket}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners
+                const checkbox = card.querySelector('.paket-select-checkbox');
+                const viewBtn = card.querySelector('.view-paket');
+                const editBtn = card.querySelector('.edit-paket');
+                const deleteBtn = card.querySelector('.delete-paket');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.togglePaketSelection(e, paket.id_paket));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewPaket(paket.id_paket));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editPaket(paket.id_paket));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deletePaket(paket.id_paket));
+                }
+                
+                return card;
+            }
+            
+            renderTableView(paketData) {
+                const tableBody = document.getElementById('tableBody');
+                if (!tableBody) return;
+                
+                // Clear loading row
+                tableBody.innerHTML = '';
+                
+                if (!paketData || paketData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="text-center py-8">
+                                <div class="empty-state">
+                                    <i class="fas fa-box-open fa-3x mb-3 text-gray-400"></i>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Tidak ada data paket
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        ${this.filters.search || this.filters.jenis || this.filters.status || this.filters.popular 
+                                            ? 'Coba ubah filter pencarian' 
+                                            : 'Mulai dengan menambahkan paket layanan baru'}
+                                    </p>
+                                    ${!this.filters.search && !this.filters.jenis && !this.filters.status && !this.filters.popular 
+                                        ? '<button class="btn btn-primary" id="addFirstPaket"><i class="fas fa-plus"></i> Tambah Paket Pertama</button>' 
+                                        : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Add event listeners for empty state buttons
+                    setTimeout(() => {
+                        const addFirstPaket = document.getElementById('addFirstPaket');
+                        const resetFilterView = document.getElementById('resetFilterView');
+                        if (addFirstPaket) {
+                            addFirstPaket.addEventListener('click', () => this.showAddModal());
+                        }
+                        if (resetFilterView) {
+                            resetFilterView.addEventListener('click', () => this.resetFilters());
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                // Add rows for each paket
+                paketData.forEach((paket, index) => {
+                    const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+                    const row = this.createTableRow(paket, rowNumber);
+                    tableBody.appendChild(row);
+                });
+                
+                // Hide bulk actions if no selections
+                this.updateBulkActions();
+            }
+            
+            createTableRow(paket, rowNumber) {
+                const row = document.createElement('tr');
+                row.dataset.id = paket.id_paket;
+                row.className = this.selectedPakets.has(paket.id_paket) ? 'selected' : '';
+                
+                const isSelected = this.selectedPakets.has(paket.id_paket);
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="paket-checkbox" 
+                               data-id="${paket.id_paket}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                    <td>
+                        <div class="table-image">
+                            ${paket.gambar_paket 
+                                ? `<img src="${paket.gambar_paket}" alt="${paket.nama_paket}">` 
+                                : `<div class="image-placeholder-sm"><i class="fas fa-image"></i></div>`}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="paket-info">
+                            <div class="paket-name">${this.escapeHtml(paket.nama_paket)}</div>
+                            <div class="paket-slug">${this.escapeHtml(paket.slug_paket)}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="jenis-badge ${this.getJenisClass(paket.jenis_layanan)}">
+                            ${this.getJenisText(paket.jenis_layanan)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="harga-info">
+                            <div class="harga-value">${this.formatCurrency(paket.harga_mulai)}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge ${paket.aktif ? 'active' : 'inactive'}">
+                            ${paket.aktif ? 'Aktif' : 'Non-Aktif'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="popular-badge ${paket.popular ? 'popular' : 'not-popular'}">
+                            ${paket.popular ? 'Popular' : 'Tidak'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="urutan-info">
+                            <div class="urutan-value">${paket.urutan || 0}</div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="table-actions">
+                            <button class="btn btn-icon btn-sm btn-outline view-paket" title="Lihat Detail" data-id="${paket.id_paket}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline edit-paket" title="Edit" data-id="${paket.id_paket}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-sm btn-outline btn-danger delete-paket" title="Hapus" data-id="${paket.id_paket}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                // Add event listeners
+                const checkbox = row.querySelector('.paket-checkbox');
+                const viewBtn = row.querySelector('.view-paket');
+                const editBtn = row.querySelector('.edit-paket');
+                const deleteBtn = row.querySelector('.delete-paket');
+                
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => this.togglePaketSelection(e, paket.id_paket));
+                }
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', () => this.viewPaket(paket.id_paket));
+                }
+                if (editBtn) {
+                    editBtn.addEventListener('click', () => this.editPaket(paket.id_paket));
+                }
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => this.deletePaket(paket.id_paket));
+                }
+                
+                return row;
+            }
+            
+            async loadDashboardStats() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=stats`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.updateStats(data.stats);
+                        this.updateChart(data.chart_data);
+                    }
+                } catch (error) {
+                    console.error('Error loading dashboard stats:', error);
+                    this.updateStats(this.getFallbackStats());
+                }
+            }
+            
+            updateStats(stats) {
+                // Total Paket
+                const totalPaket = document.getElementById('totalPaket');
+                const totalPaketCount = document.getElementById('totalPaketCount');
+                if (totalPaket) totalPaket.textContent = stats.total_paket.toLocaleString();
+                if (totalPaketCount) totalPaketCount.textContent = stats.total_paket.toLocaleString();
+                
+                // Active Paket
+                const activePaket = document.getElementById('activePaket');
+                if (activePaket) activePaket.textContent = stats.paket_aktif.toLocaleString();
+                
+                // Popular Paket
+                const popularPaket = document.getElementById('popularPaket');
+                if (popularPaket) popularPaket.textContent = stats.paket_popular.toLocaleString();
+                
+                // Average Price
+                const avgPrice = document.getElementById('avgPrice');
+                if (avgPrice) avgPrice.textContent = this.formatCurrency(stats.harga_rata_rata);
+                
+                // Update distribution counts
+                document.getElementById('countCustom').textContent = stats.jenis.custom || 0;
+                document.getElementById('countPremium').textContent = stats.jenis.premium || 0;
+                document.getElementById('countRenovasi').textContent = stats.jenis.renovasi || 0;
+                document.getElementById('countInterior').textContent = stats.jenis.interior || 0;
+            }
+            
+            getFallbackStats() {
+                return {
+                    total_paket: 3,
+                    paket_aktif: 2,
+                    paket_popular: 1,
+                    harga_rata_rata: 10000000,
+                    jenis: {
+                        custom: 1,
+                        premium: 1,
+                        renovasi: 1,
+                        interior: 0
+                    }
+                };
+            }
+            
+            setupChart() {
+                const ctx = document.getElementById('typeChart');
+                if (!ctx) return;
+                
+                this.chart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Custom', 'Premium', 'Renovasi', 'Interior'],
+                        datasets: [{
+                            data: [0, 0, 0, 0],
+                            backgroundColor: [
+                                'rgba(5, 150, 105, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(245, 158, 11, 0.8)',
+                                'rgba(59, 130, 246, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgb(5, 150, 105)',
+                                'rgb(16, 185, 129)',
+                                'rgb(245, 158, 11)',
+                                'rgb(59, 130, 246)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateChart(chartData) {
+                if (!this.chart) return;
+                
+                const data = [
+                    chartData.custom || 0,
+                    chartData.premium || 0,
+                    chartData.renovasi || 0,
+                    chartData.interior || 0
+                ];
+                
+                this.chart.data.datasets[0].data = data;
+                this.chart.update('none');
+            }
+            
+            showAddModal() {
+                this.isEditing = false;
+                this.editingId = null;
+                
+                const modal = document.getElementById('paketModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const form = document.getElementById('paketForm');
+                
+                if (modalTitle) modalTitle.textContent = 'Tambah Paket Layanan Baru';
+                if (form) form.reset();
+                
+                // Reset image preview
+                this.resetImagePreview();
+                
+                // Reset character counters
+                document.getElementById('singkatCounter').textContent = '0';
+                document.getElementById('lengkapCounter').textContent = '0';
+                
+                // Reset toggle texts
+                document.getElementById('aktifText').textContent = 'Aktif';
+                document.getElementById('popularText').textContent = 'Tidak';
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Focus on first input
+                setTimeout(() => {
+                    const firstInput = document.getElementById('namaPaket');
+                    if (firstInput) firstInput.focus();
+                }, 100);
+            }
+            
+            async editPaket(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showEditModal(data.data);
+                    } else {
+                        throw new Error(data.message || 'Paket tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading paket data:', error);
+                    this.showError('Gagal memuat data paket');
+                }
+            }
+            
+            showEditModal(paket) {
+                this.isEditing = true;
+                this.editingId = paket.id_paket;
+                
+                const modal = document.getElementById('paketModal');
+                const modalTitle = document.getElementById('modalTitle');
+                
+                if (modalTitle) modalTitle.textContent = 'Edit Paket Layanan';
+                
+                // Populate form fields
+                document.getElementById('namaPaket').value = paket.nama_paket || '';
+                document.getElementById('slugPaket').value = paket.slug_paket || '';
+                document.getElementById('jenisLayanan').value = paket.jenis_layanan || '';
+                document.getElementById('hargaMulai').value = paket.harga_mulai || '';
+                document.getElementById('deskripsiSingkat').value = paket.deskripsi_singkat || '';
+                document.getElementById('deskripsiLengkap').value = paket.deskripsi_lengkap || '';
+                document.getElementById('fitur').value = paket.fitur || '';
+                document.getElementById('spesifikasi').value = paket.spesifikasi || '';
+                document.getElementById('urutan').value = paket.urutan || '0';
+                
+                // Set toggle states
+                const aktifToggle = document.getElementById('aktif');
+                const popularToggle = document.getElementById('popular');
+                
+                if (aktifToggle) {
+                    aktifToggle.checked = paket.aktif == 1;
+                    document.getElementById('aktifText').textContent = paket.aktif == 1 ? 'Aktif' : 'Non-Aktif';
+                }
+                
+                if (popularToggle) {
+                    popularToggle.checked = paket.popular == 1;
+                    document.getElementById('popularText').textContent = paket.popular == 1 ? 'Popular' : 'Tidak';
+                }
+                
+                // Update character counters
+                document.getElementById('singkatCounter').textContent = (paket.deskripsi_singkat || '').length;
+                document.getElementById('lengkapCounter').textContent = (paket.deskripsi_lengkap || '').length;
+                
+                // Update image preview
+                if (paket.gambar_paket) {
+                    this.updateImagePreview(paket.gambar_paket);
+                    document.getElementById('gambarPaketUrl').value = paket.gambar_paket;
+                } else {
+                    this.resetImagePreview();
+                }
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async viewPaket(id) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=get_by_id&id=${id}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        this.showPaketDetail(data.data);
+                    } else {
+                        throw new Error(data.message || 'Paket tidak ditemukan');
+                    }
+                } catch (error) {
+                    console.error('Error loading paket data:', error);
+                    this.showError('Gagal memuat detail paket');
+                }
+            }
+            
+            showPaketDetail(paket) {
+                const detailContent = document.getElementById('detailContent');
+                if (!detailContent) return;
+                
+                const features = paket.fitur ? paket.fitur.split('\n').filter(f => f.trim()) : [];
+                
+                detailContent.innerHTML = `
+                    <div class="detail-header">
+                        <div class="detail-image">
+                            ${paket.gambar_paket 
+                                ? `<img src="${paket.gambar_paket}" alt="${paket.nama_paket}">` 
+                                : `<div class="image-placeholder"><i class="fas fa-image"></i></div>`}
+                        </div>
+                        <div class="detail-info">
+                            <h3 class="detail-title">${this.escapeHtml(paket.nama_paket)}</h3>
+                            <div class="detail-meta">
+                                <span class="jenis-badge ${this.getJenisClass(paket.jenis_layanan)}">
+                                    ${this.getJenisText(paket.jenis_layanan)}
+                                </span>
+                                <span class="status-badge ${paket.aktif ? 'active' : 'inactive'}">
+                                    ${paket.aktif ? 'Aktif' : 'Non-Aktif'}
+                                </span>
+                                ${paket.popular ? '<span class="popular-badge">Popular</span>' : ''}
+                            </div>
+                            <div class="detail-price">
+                                <span class="price-label">Mulai dari</span>
+                                <span class="price-value">${this.formatCurrency(paket.harga_mulai)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-align-left"></i> Deskripsi Singkat</h4>
+                        <p>${paket.deskripsi_singkat || '-'}</p>
+                    </div>
+                    
+                    ${paket.deskripsi_lengkap ? `
+                    <div class="detail-section">
+                        <h4><i class="fas fa-align-justify"></i> Deskripsi Lengkap</h4>
+                        <p>${paket.deskripsi_lengkap}</p>
+                    </div>
+                    ` : ''}
+                    
+                    ${features.length > 0 ? `
+                    <div class="detail-section">
+                        <h4><i class="fas fa-check-circle"></i> Fitur Utama</h4>
+                        <ul class="feature-list">
+                            ${features.map(feature => `<li>${this.escapeHtml(feature)}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                    
+                    ${paket.spesifikasi ? `
+                    <div class="detail-section">
+                        <h4><i class="fas fa-clipboard-list"></i> Spesifikasi Teknis</h4>
+                        <p>${paket.spesifikasi}</p>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> Informasi Tambahan</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label><i class="fas fa-link"></i> Slug URL</label>
+                                <div>${paket.slug_paket}</div>
+                            </div>
+                            <div class="detail-item">
+                                <label><i class="fas fa-sort-numeric-down"></i> Urutan Tampil</label>
+                                <div>${paket.urutan || 0}</div>
+                            </div>
+                            <div class="detail-item">
+                                <label><i class="fas fa-calendar"></i> Dibuat</label>
+                                <div>${this.formatDate(paket.created_at)}</div>
+                            </div>
+                            <div class="detail-item">
+                                <label><i class="fas fa-calendar-check"></i> Diperbarui</label>
+                                <div>${this.formatDate(paket.updated_at)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Store current paket ID for potential edit
+                this.currentDetailId = paket.id_paket;
+                
+                // Show modal
+                const modal = document.getElementById('detailModal');
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            async savePaket() {
+                const form = document.getElementById('paketForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const formData = {
+                    nama_paket: document.getElementById('namaPaket').value.trim(),
+                    slug_paket: document.getElementById('slugPaket').value.trim(),
+                    jenis_layanan: document.getElementById('jenisLayanan').value,
+                    harga_mulai: document.getElementById('hargaMulai').value,
+                    deskripsi_singkat: document.getElementById('deskripsiSingkat').value.trim(),
+                    deskripsi_lengkap: document.getElementById('deskripsiLengkap').value.trim(),
+                    fitur: document.getElementById('fitur').value.trim(),
+                    spesifikasi: document.getElementById('spesifikasi').value.trim(),
+                    urutan: document.getElementById('urutan').value || 0,
+                    aktif: document.getElementById('aktif').checked ? 1 : 0,
+                    popular: document.getElementById('popular').checked ? 1 : 0,
+                    gambar_paket: document.getElementById('gambarPaketUrl').value
+                };
+                
+                try {
+                    const url = this.isEditing 
+                        ? `${this.apiBaseUrl}/paket.php?action=update&id=${this.editingId}`
+                        : `${this.apiBaseUrl}/paket.php?action=create`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(this.isEditing ? 'Data paket berhasil diperbarui' : 'Paket baru berhasil ditambahkan');
+                        this.closeModal();
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity(
+                            this.isEditing ? 'update' : 'create',
+                            'Paket',
+                            this.isEditing ? `Update data paket: ${formData.nama_paket}` : `Tambah paket baru: ${formData.nama_paket}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menyimpan data');
+                    }
+                } catch (error) {
+                    console.error('Error saving paket:', error);
+                    this.showError(error.message || 'Gagal menyimpan data paket');
+                }
+            }
+            
+            async deletePaket(id) {
+                Swal.fire({
+                    title: 'Hapus Paket?',
+                    text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`${this.apiBaseUrl}/paket.php?action=delete&id=${id}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                this.showSuccess('Paket berhasil dihapus');
+                                this.loadPaketData();
+                                this.loadDashboardStats();
+                                this.logActivity(
+                                    'delete',
+                                    'Paket',
+                                    `Hapus paket ID: ${id}`
+                                );
+                            } else {
+                                throw new Error(data.message || 'Gagal menghapus paket');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting paket:', error);
+                            this.showError(error.message || 'Gagal menghapus paket');
+                        }
+                    }
+                });
+            }
+            
+            async bulkEditStatus() {
+                if (this.selectedPakets.size === 0) return;
+                
+                const { value: status } = await Swal.fire({
+                    title: 'Ubah Status Paket',
+                    input: 'select',
+                    inputOptions: {
+                        '1': 'Aktif',
+                        '0': 'Non-Aktif'
+                    },
+                    inputPlaceholder: 'Pilih status baru',
+                    showCancelButton: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Harus memilih status!';
+                        }
+                    }
+                });
+                
+                if (status) {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/paket.php?action=bulk_update_status`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                ids: Array.from(this.selectedPakets),
+                                aktif: parseInt(status)
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            const statusText = status === '1' ? 'Aktif' : 'Non-Aktif';
+                            this.showSuccess(`Status ${this.selectedPakets.size} paket berhasil diubah ke ${statusText}`);
+                            this.cancelSelection();
+                            this.loadPaketData();
+                            this.loadDashboardStats();
+                            this.logActivity(
+                                'update',
+                                'Paket',
+                                `Update status ${this.selectedPakets.size} paket ke: ${statusText}`
+                            );
+                        } else {
+                            throw new Error(data.message || 'Gagal mengubah status');
+                        }
+                    } catch (error) {
+                        console.error('Error bulk updating status:', error);
+                        this.showError(error.message || 'Gagal mengubah status paket');
+                    }
+                }
+            }
+            
+            async bulkActivate() {
+                if (this.selectedPakets.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=bulk_activate`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedPakets)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${this.selectedPakets.size} paket berhasil diaktifkan`);
+                        this.cancelSelection();
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity(
+                            'update',
+                            'Paket',
+                            `Aktifkan ${this.selectedPakets.size} paket secara massal`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal mengaktifkan paket');
+                    }
+                } catch (error) {
+                    console.error('Error bulk activating:', error);
+                    this.showError(error.message || 'Gagal mengaktifkan paket');
+                }
+            }
+            
+            async bulkDeactivate() {
+                if (this.selectedPakets.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=bulk_deactivate`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedPakets)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${this.selectedPakets.size} paket berhasil dinonaktifkan`);
+                        this.cancelSelection();
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity(
+                            'update',
+                            'Paket',
+                            `Nonaktifkan ${this.selectedPakets.size} paket secara massal`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menonaktifkan paket');
+                    }
+                } catch (error) {
+                    console.error('Error bulk deactivating:', error);
+                    this.showError(error.message || 'Gagal menonaktifkan paket');
+                }
+            }
+            
+            async bulkTogglePopular() {
+                if (this.selectedPakets.size === 0) return;
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=bulk_toggle_popular`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedPakets)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`Status popular ${this.selectedPakets.size} paket berhasil diubah`);
+                        this.cancelSelection();
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity(
+                            'update',
+                            'Paket',
+                            `Toggle popular ${this.selectedPakets.size} paket secara massal`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal mengubah status popular');
+                    }
+                } catch (error) {
+                    console.error('Error bulk toggling popular:', error);
+                    this.showError(error.message || 'Gagal mengubah status popular');
+                }
+            }
+            
+            togglePaketSelection(e, paketId) {
+                if (e.target.checked) {
+                    this.selectedPakets.add(paketId);
+                } else {
+                    this.selectedPakets.delete(paketId);
+                }
+                
+                // Update selection style
+                if (this.currentView === 'grid') {
+                    const card = e.target.closest('.paket-card');
+                    if (card) {
+                        card.classList.toggle('selected', e.target.checked);
+                    }
+                } else {
+                    const row = e.target.closest('tr');
+                    if (row) {
+                        row.classList.toggle('selected', e.target.checked);
+                    }
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            toggleSelectAll(e) {
+                const isChecked = e.target.checked;
+                
+                if (this.currentView === 'grid') {
+                    const checkboxes = document.querySelectorAll('.paket-select-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = isChecked;
+                        const paketId = parseInt(checkbox.dataset.id);
+                        
+                        if (isChecked) {
+                            this.selectedPakets.add(paketId);
+                        } else {
+                            this.selectedPakets.delete(paketId);
+                        }
+                        
+                        // Update card selection style
+                        const card = checkbox.closest('.paket-card');
+                        if (card) {
+                            card.classList.toggle('selected', isChecked);
+                        }
+                    });
+                } else {
+                    const checkboxes = document.querySelectorAll('.paket-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = isChecked;
+                        const paketId = parseInt(checkbox.dataset.id);
+                        
+                        if (isChecked) {
+                            this.selectedPakets.add(paketId);
+                        } else {
+                            this.selectedPakets.delete(paketId);
+                        }
+                        
+                        // Update row selection style
+                        const row = checkbox.closest('tr');
+                        if (row) {
+                            row.classList.toggle('selected', isChecked);
+                        }
+                    });
+                }
+                
+                this.updateBulkActions();
+            }
+            
+            cancelSelection() {
+                this.selectedPakets.clear();
+                
+                if (this.currentView === 'grid') {
+                    const checkboxes = document.querySelectorAll('.paket-select-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = false;
+                        const card = checkbox.closest('.paket-card');
+                        if (card) card.classList.remove('selected');
+                    });
+                } else {
+                    const checkboxes = document.querySelectorAll('.paket-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = false;
+                        const row = checkbox.closest('tr');
+                        if (row) row.classList.remove('selected');
+                    });
+                }
+                
+                this.updateBulkActions();
+                this.updateSelectAllCheckboxes();
+            }
+            
+            updateBulkActions() {
+                const bulkActions = document.getElementById('bulkActions');
+                const selectedCount = document.getElementById('selectedCount');
+                
+                if (bulkActions && selectedCount) {
+                    if (this.selectedPakets.size > 0) {
+                        bulkActions.style.display = 'flex';
+                        selectedCount.textContent = this.selectedPakets.size;
+                    } else {
+                        bulkActions.style.display = 'none';
+                    }
+                }
+            }
+            
+            updateSelectAllCheckboxes() {
+                const selectAllHeader = document.getElementById('selectAllHeader');
+                const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                
+                if (this.currentView === 'grid') {
+                    const checkboxes = document.querySelectorAll('.paket-select-checkbox');
+                    const checkedBoxes = document.querySelectorAll('.paket-select-checkbox:checked');
+                    
+                    const allChecked = checkboxes.length > 0 && checkboxes.length === checkedBoxes.length;
+                    const indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < checkboxes.length;
+                    
+                    if (selectAllHeader) {
+                        selectAllHeader.checked = allChecked;
+                        selectAllHeader.indeterminate = indeterminate;
+                    }
+                    if (selectAllCheckbox) {
+                        selectAllCheckbox.checked = allChecked;
+                        selectAllCheckbox.indeterminate = indeterminate;
+                    }
+                } else {
+                    const checkboxes = document.querySelectorAll('.paket-checkbox');
+                    const checkedBoxes = document.querySelectorAll('.paket-checkbox:checked');
+                    
+                    const allChecked = checkboxes.length > 0 && checkboxes.length === checkedBoxes.length;
+                    const indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < checkboxes.length;
+                    
+                    if (selectAllHeader) {
+                        selectAllHeader.checked = allChecked;
+                        selectAllHeader.indeterminate = indeterminate;
+                    }
+                    if (selectAllCheckbox) {
+                        selectAllCheckbox.checked = allChecked;
+                        selectAllCheckbox.indeterminate = indeterminate;
+                    }
+                }
+            }
+            
+            updatePagination(pagination) {
+                this.totalPages = pagination.total_pages;
+                this.totalRecords = pagination.total_records;
+                
+                // Update page info
+                const pageStart = document.getElementById('pageStart');
+                const pageEnd = document.getElementById('pageEnd');
+                const totalRecords = document.getElementById('totalRecords');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                
+                if (pageStart) pageStart.textContent = pagination.start_item;
+                if (pageEnd) pageEnd.textContent = pagination.end_item;
+                if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+                if (prevPage) prevPage.disabled = this.currentPage === 1;
+                if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+                
+                // Update page numbers
+                this.renderPageNumbers();
+            }
+            
+            renderPageNumbers() {
+                const pageNumbers = document.getElementById('pageNumbers');
+                if (!pageNumbers) return;
+                
+                let pagesHtml = '';
+                const maxVisiblePages = 5;
+                let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                
+                if (endPage - startPage + 1 < maxVisiblePages) {
+                    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                }
+                
+                // Previous ellipsis
+                if (startPage > 1) {
+                    pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                }
+                
+                // Page numbers
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Next ellipsis
+                if (endPage < this.totalPages) {
+                    if (endPage < this.totalPages - 1) {
+                        pagesHtml += `<span class="page-ellipsis">...</span>`;
+                    }
+                    pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+                }
+                
+                pageNumbers.innerHTML = pagesHtml;
+                
+                // Add event listeners
+                const pageButtons = pageNumbers.querySelectorAll('.page-number');
+                pageButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        this.goToPage(page);
+                    });
+                });
+            }
+            
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.goToPage(this.currentPage - 1);
+                }
+            }
+            
+            nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.goToPage(this.currentPage + 1);
+                }
+            }
+            
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+                    this.currentPage = page;
+                    this.loadPaketData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+            
+            resetFilters() {
+                this.filters = {
+                    search: '',
+                    jenis: '',
+                    status: '',
+                    popular: '',
+                    priceFrom: '',
+                    priceTo: ''
+                };
+                
+                // Reset form inputs
+                document.getElementById('searchInput').value = '';
+                document.getElementById('jenisFilter').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('popularFilter').value = '';
+                document.getElementById('priceFrom').value = '';
+                document.getElementById('priceTo').value = '';
+                
+                this.currentPage = 1;
+                this.loadPaketData();
+            }
+            
+            updateFilterInfo(pagination) {
+                const filterResults = document.getElementById('filterResults');
+                if (!filterResults) return;
+                
+                let filterText = 'Menampilkan semua paket';
+                
+                if (this.filters.search || this.filters.jenis || this.filters.status || this.filters.popular || this.filters.priceFrom || this.filters.priceTo) {
+                    filterText = `Menampilkan ${pagination.total_records.toLocaleString()} paket dengan filter`;
+                }
+                
+                filterResults.textContent = filterText;
+            }
+            
+            async exportData(format) {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'export',
+                        format: format,
+                        ...this.filters
+                    });
+                    
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?${params}`);
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `paket_layanan_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+                    this.logActivity('export', 'Paket', `Export data paket ke ${format.toUpperCase()}`);
+                    
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showError('Gagal mengexport data');
+                }
+            }
+            
+            switchView(view) {
+                if (view === this.currentView) return;
+                
+                this.currentView = view;
+                
+                // Update button states
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                const tableViewBtn = document.getElementById('tableViewBtn');
+                const gridView = document.getElementById('gridView');
+                const tableView = document.getElementById('tableView');
+                
+                if (view === 'grid') {
+                    gridViewBtn.classList.add('active');
+                    tableViewBtn.classList.remove('active');
+                    gridView.style.display = 'block';
+                    tableView.style.display = 'none';
+                } else {
+                    gridViewBtn.classList.remove('active');
+                    tableViewBtn.classList.add('active');
+                    gridView.style.display = 'none';
+                    tableView.style.display = 'block';
+                }
+                
+                // Reload data for the new view
+                this.loadPaketData();
+            }
+            
+            async quickActivateAll() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=activate_all`, {
+                        method: 'POST'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess('Semua paket berhasil diaktifkan');
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity('update', 'Paket', 'Aktifkan semua paket');
+                    } else {
+                        throw new Error(data.message || 'Gagal mengaktifkan semua paket');
+                    }
+                } catch (error) {
+                    console.error('Error activating all:', error);
+                    this.showError(error.message || 'Gagal mengaktifkan semua paket');
+                }
+            }
+            
+            async quickDeactivateAll() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=deactivate_all`, {
+                        method: 'POST'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess('Semua paket berhasil dinonaktifkan');
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity('update', 'Paket', 'Nonaktifkan semua paket');
+                    } else {
+                        throw new Error(data.message || 'Gagal menonaktifkan semua paket');
+                    }
+                } catch (error) {
+                    console.error('Error deactivating all:', error);
+                    this.showError(error.message || 'Gagal menonaktifkan semua paket');
+                }
+            }
+            
+            showReorderModal() {
+                const modal = document.getElementById('reorderModal');
+                const reorderList = document.getElementById('reorderList');
+                
+                if (!modal || !reorderList) return;
+                
+                // Load paket data for reordering
+                this.loadReorderData().then(paketData => {
+                    if (!paketData || paketData.length === 0) {
+                        reorderList.innerHTML = '<p class="text-center py-4">Tidak ada data paket untuk diurutkan</p>';
+                        return;
+                    }
+                    
+                    // Create reorder items
+                    reorderList.innerHTML = '';
+                    paketData.forEach(paket => {
+                        const item = document.createElement('div');
+                        item.className = 'reorder-item';
+                        item.dataset.id = paket.id_paket;
+                        
+                        item.innerHTML = `
+                            <div class="reorder-handle">
+                                <i class="fas fa-grip-vertical"></i>
+                            </div>
+                            <div class="reorder-content">
+                                <div class="reorder-name">${this.escapeHtml(paket.nama_paket)}</div>
+                                <div class="reorder-meta">
+                                    <span class="jenis-badge ${this.getJenisClass(paket.jenis_layanan)}">
+                                        ${this.getJenisText(paket.jenis_layanan)}
+                                    </span>
+                                    <span class="reorder-price">${this.formatCurrency(paket.harga_mulai)}</span>
+                                </div>
+                            </div>
+                        `;
+                        
+                        reorderList.appendChild(item);
+                    });
+                    
+                    // Initialize Sortable
+                    new Sortable(reorderList, {
+                        animation: 150,
+                        ghostClass: 'sortable-ghost',
+                        chosenClass: 'sortable-chosen',
+                        dragClass: 'sortable-drag',
+                        handle: '.reorder-handle',
+                        onEnd: () => {
+                            // Update order numbers
+                            const items = reorderList.querySelectorAll('.reorder-item');
+                            items.forEach((item, index) => {
+                                const orderNumber = item.querySelector('.reorder-order');
+                                if (!orderNumber) {
+                                    const orderDiv = document.createElement('div');
+                                    orderDiv.className = 'reorder-order';
+                                    orderDiv.textContent = index + 1;
+                                    item.querySelector('.reorder-handle').after(orderDiv);
+                                } else {
+                                    orderNumber.textContent = index + 1;
+                                }
+                            });
+                        }
+                    });
+                    
+                    // Show modal
+                    modal.classList.add('show');
+                    document.body.classList.add('modal-open');
+                }).catch(error => {
+                    console.error('Error loading reorder data:', error);
+                    this.showError('Gagal memuat data untuk pengurutan');
+                });
+            }
+            
+            async loadReorderData() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=get_all_for_reorder`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        return data.data;
+                    } else {
+                        throw new Error(data.message || 'Gagal memuat data');
+                    }
+                } catch (error) {
+                    console.error('Error loading reorder data:', error);
+                    throw error;
+                }
+            }
+            
+            async saveReorder() {
+                const reorderList = document.getElementById('reorderList');
+                const items = reorderList.querySelectorAll('.reorder-item');
+                
+                if (items.length === 0) {
+                    this.showError('Tidak ada data untuk disimpan');
+                    return;
+                }
+                
+                // Create array of id and new order
+                const reorderData = [];
+                items.forEach((item, index) => {
+                    reorderData.push({
+                        id_paket: parseInt(item.dataset.id),
+                        urutan: index + 1
+                    });
+                });
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=reorder`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            items: reorderData
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess('Urutan paket berhasil diperbarui');
+                        this.closeReorderModal();
+                        this.loadPaketData();
+                        this.logActivity('update', 'Paket', 'Update urutan tampil paket');
+                    } else {
+                        throw new Error(data.message || 'Gagal menyimpan urutan');
+                    }
+                } catch (error) {
+                    console.error('Error saving reorder:', error);
+                    this.showError(error.message || 'Gagal menyimpan urutan');
+                }
+            }
+            
+            showUpdatePricesModal() {
+                const modal = document.getElementById('updatePricesModal');
+                
+                if (!modal) return;
+                
+                // Reset form
+                document.getElementById('updatePricesForm').reset();
+                document.getElementById('updateType').value = 'percentage';
+                document.getElementById('updateDirection').value = 'increase';
+                document.getElementById('updateFilter').value = 'all';
+                
+                // Update form based on default type
+                this.updatePriceUpdateForm();
+                this.updatePricePreview();
+                
+                // Show modal
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            }
+            
+            updatePriceUpdateForm() {
+                const updateType = document.getElementById('updateType').value;
+                const updateValueLabel = document.getElementById('updateValueLabel');
+                const updateHelp = document.getElementById('updateHelp');
+                
+                if (updateType === 'percentage') {
+                    updateValueLabel.textContent = 'Persentase';
+                    updateHelp.textContent = 'Masukkan persentase kenaikan/penurunan (contoh: 10 untuk 10%)';
+                    document.getElementById('updateValue').step = '0.01';
+                    document.getElementById('updateValue').placeholder = '10';
+                } else {
+                    updateValueLabel.textContent = 'Nominal (Rp)';
+                    updateHelp.textContent = 'Masukkan nominal kenaikan/penurunan (contoh: 1000000)';
+                    document.getElementById('updateValue').step = '100000';
+                    document.getElementById('updateValue').placeholder = '1000000';
+                }
+                
+                this.updatePricePreview();
+            }
+            
+            updatePricePreview() {
+                const updateType = document.getElementById('updateType').value;
+                const updateValue = parseFloat(document.getElementById('updateValue').value) || 0;
+                const updateDirection = document.getElementById('updateDirection').value;
+                
+                // Use a sample price for preview (Rp 10.000.000)
+                const samplePrice = 10000000;
+                let newPrice = samplePrice;
+                
+                if (updateType === 'percentage') {
+                    if (updateDirection === 'increase') {
+                        newPrice = samplePrice * (1 + (updateValue / 100));
+                    } else {
+                        newPrice = samplePrice * (1 - (updateValue / 100));
+                    }
+                } else {
+                    if (updateDirection === 'increase') {
+                        newPrice = samplePrice + updateValue;
+                    } else {
+                        newPrice = Math.max(0, samplePrice - updateValue);
+                    }
+                }
+                
+                document.getElementById('previewBefore').textContent = this.formatCurrency(samplePrice);
+                document.getElementById('previewAfter').textContent = this.formatCurrency(newPrice);
+            }
+            
+            async applyUpdatePrices() {
+                const updateType = document.getElementById('updateType').value;
+                const updateValue = parseFloat(document.getElementById('updateValue').value) || 0;
+                const updateDirection = document.getElementById('updateDirection').value;
+                const updateFilter = document.getElementById('updateFilter').value;
+                
+                if (updateValue <= 0) {
+                    this.showError('Nilai update harus lebih dari 0');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/paket.php?action=update_prices`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            update_type: updateType,
+                            update_value: updateValue,
+                            update_direction: updateDirection,
+                            filter: updateFilter
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`Harga ${data.updated} paket berhasil diperbarui`);
+                        this.closeUpdatePricesModal();
+                        this.loadPaketData();
+                        this.loadDashboardStats();
+                        this.logActivity('update', 'Paket', `Update harga ${data.updated} paket`);
+                    } else {
+                        throw new Error(data.message || 'Gagal memperbarui harga');
+                    }
+                } catch (error) {
+                    console.error('Error updating prices:', error);
+                    this.showError(error.message || 'Gagal memperbarui harga');
+                }
+            }
+            
+            handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                // Check file size (max 2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    this.showError('Ukuran file terlalu besar. Maksimal 2MB');
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.match('image.*')) {
+                    this.showError('File harus berupa gambar');
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Preview image
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    this.updateImagePreview(event.target.result);
+                    document.getElementById('gambarPaketUrl').value = event.target.result;
+                    
+                    // Show remove button
+                    document.getElementById('removeImageBtn').style.display = 'inline-flex';
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            updateImagePreview(imageSrc) {
+                const imagePreview = document.getElementById('imagePreview');
+                if (!imagePreview) return;
+                
+                imagePreview.innerHTML = `<img src="${imageSrc}" alt="Preview">`;
+            }
+            
+            removeImage() {
+                this.resetImagePreview();
+                document.getElementById('gambarPaket').value = '';
+                document.getElementById('gambarPaketUrl').value = '';
+                document.getElementById('removeImageBtn').style.display = 'none';
+            }
+            
+            resetImagePreview() {
+                const imagePreview = document.getElementById('imagePreview');
+                if (!imagePreview) return;
+                
+                imagePreview.innerHTML = `
+                    <i class="fas fa-image"></i>
+                    <p>Belum ada gambar</p>
+                `;
+            }
+            
+            printDetail() {
+                const detailContent = document.getElementById('detailContent').innerHTML;
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Detail Paket - Bogorior KitchenSet</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .detail-header { display: flex; margin-bottom: 20px; }
+                            .detail-image { width: 200px; height: 200px; margin-right: 20px; }
+                            .detail-image img { width: 100%; height: 100%; object-fit: cover; }
+                            .detail-title { font-size: 24px; margin-bottom: 10px; }
+                            .detail-meta { margin-bottom: 10px; }
+                            .detail-price { font-size: 18px; font-weight: bold; }
+                            .detail-section { margin-bottom: 20px; }
+                            .feature-list { padding-left: 20px; }
+                            .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+                            .detail-item label { font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        ${detailContent}
+                    </body>
+                    </html>
+                `);
+                
+                printWindow.document.close();
+                printWindow.focus();
+                setTimeout(() => {
+                    printWindow.print();
+                    printWindow.close();
+                }, 250);
+            }
+            
+            editFromDetail() {
+                if (this.currentDetailId) {
+                    this.closeDetailModal();
+                    this.editPaket(this.currentDetailId);
+                }
+            }
+            
+            closeModal() {
+                const modal = document.getElementById('paketModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const form = document.getElementById('paketForm');
+                if (form) form.reset();
+            }
+            
+            closeReorderModal() {
+                const modal = document.getElementById('reorderModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+            }
+            
+            closeUpdatePricesModal() {
+                const modal = document.getElementById('updatePricesModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+            }
+            
+            closeDetailModal() {
+                const modal = document.getElementById('detailModal');
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+            }
+            
+            setupAutoRefresh() {
+                // Auto refresh every 2 minutes if tab is active
+                setInterval(() => {
+                    if (!document.hidden) {
+                        this.loadDashboardStats();
+                    }
+                }, 120000);
+            }
+            
+            showLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.add('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+            }
+            
+            hideLoadingState() {
+                const mainContent = document.getElementById('mainContent');
+                if (mainContent) {
+                    mainContent.classList.remove('loading');
+                }
+                
+                const refreshBtn = document.getElementById('refreshData');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                }
+            }
+            
+            showSuccess(message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            showError(message) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: message,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+            
+            async logActivity(type, module, description) {
+                try {
+                    await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'log',
+                            tipe_aktivitas: type,
+                            modul: module,
+                            deskripsi: description
+                        })
+                    });
+                } catch (error) {
+                    console.error('Error logging activity:', error);
+                }
+            }
+            
+            // Utility methods
+            getJenisClass(jenis) {
+                const classMap = {
+                    'custom': 'custom',
+                    'premium': 'premium',
+                    'renovasi': 'renovasi',
+                    'interior': 'interior'
+                };
+                return classMap[jenis] || 'custom';
+            }
+            
+            getJenisText(jenis) {
+                const textMap = {
+                    'custom': 'Custom',
+                    'premium': 'Premium',
+                    'renovasi': 'Renovasi',
+                    'interior': 'Interior'
+                };
+                return textMap[jenis] || jenis;
+            }
+            
+            renderFeatures(fitur) {
+                if (!fitur) return '';
+                
+                const features = fitur.split('\n').filter(f => f.trim());
+                if (features.length === 0) return '';
+                
+                return features.slice(0, 3).map(feature => 
+                    `<div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>${this.escapeHtml(feature)}</span>
+                    </div>`
+                ).join('');
+            }
+            
+            formatCurrency(amount) {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            }
+            
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            
+            generateSlug(text) {
+                return text
+                    .toString()
+                    .toLowerCase()
+                    .replace(/\s+/g, '-')        // Replace spaces with -
+                    .replace(/[^\w\-]+/g, '')   // Remove all non-word chars
+                    .replace(/\-\-+/g, '-')     // Replace multiple - with single -
+                    .replace(/^-+/, '')          // Trim - from start of text
+                    .replace(/-+$/, '');         // Trim - from end of text
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we're on paket page
+            if (document.querySelector('#paketGrid') || document.querySelector('#paketTable')) {
+                window.paketManager = new PaketManager();
+            }
+        });
+    </script>
+</body>
+</html>

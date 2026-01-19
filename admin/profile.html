@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Admin - Bogorior KitchenSet Admin</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/profile.css">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content" id="mainContent">
+            <div id="header-container"></div>
+
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-user-circle"></i>
+                            Profile Admin
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola informasi profil dan akun Anda.
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="saveProfileBtn">
+                                <i class="fas fa-save"></i>
+                                <span>Simpan Perubahan</span>
+                            </button>
+                            <button class="btn btn-outline" id="refreshProfileBtn">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="profileStats">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Role</div>
+                        <div class="stat-card-value" id="userRole">-</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Hak Akses</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Bergabung Sejak</div>
+                        <div class="stat-card-value" id="joinDate">-</div>
+                        <div class="stat-card-change" id="joinDuration">
+                            <i class="fas fa-clock"></i>
+                            <span>-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Last Login</div>
+                        <div class="stat-card-value" id="lastLoginTime">-</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-globe"></i>
+                            <span id="lastLoginIP">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Aktivitas Bulan Ini</div>
+                        <div class="stat-card-value" id="monthlyActivity">0</div>
+                        <div class="stat-card-change" id="activityTrend">
+                            <i class="fas fa-spinner"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <div class="profile-card">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-id-card"></i>
+                                Informasi Profil
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-icon" id="changeAvatarBtn" title="Ganti Foto">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="profile-info-grid">
+                                <div class="avatar-section">
+                                    <div class="avatar-container">
+                                        <div class="avatar-preview" id="avatarPreview">
+                                            <img id="avatarImage" src="" alt="Admin Avatar">
+                                        </div>
+                                        <div class="avatar-upload">
+                                            <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                                            <button class="btn btn-outline btn-sm" id="uploadAvatarBtn">
+                                                <i class="fas fa-upload"></i>
+                                                Upload Foto
+                                            </button>
+                                            <button class="btn btn-outline btn-sm" id="removeAvatarBtn" style="display: none;">
+                                                <i class="fas fa-trash"></i>
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <div class="avatar-help">
+                                            <i class="fas fa-info-circle"></i>
+                                            Ukuran maksimal 2MB. Format: JPG, PNG, GIF
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="profile-form-section">
+                                    <form id="profileForm">
+                                        <div class="form-grid">
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-user"></i>
+                                                    Username <span class="required">*</span>
+                                                </label>
+                                                <input type="text" class="form-control" id="username" 
+                                                       required disabled readonly
+                                                       placeholder="Username">
+                                                <div class="form-help">
+                                                    Username tidak dapat diubah
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-envelope"></i>
+                                                    Email <span class="required">*</span>
+                                                </label>
+                                                <input type="email" class="form-control" id="email" 
+                                                       required
+                                                       placeholder="email@example.com">
+                                                <div class="form-help">
+                                                    Email utama untuk notifikasi
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-id-badge"></i>
+                                                    Nama Lengkap <span class="required">*</span>
+                                                </label>
+                                                <input type="text" class="form-control" id="namaLengkap" 
+                                                       required
+                                                       placeholder="Masukkan nama lengkap">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-phone"></i>
+                                                    WhatsApp <span class="required">*</span>
+                                                </label>
+                                                <input type="tel" class="form-control" id="whatsapp" 
+                                                       required
+                                                       placeholder="6281234567890">
+                                                <div class="form-help">
+                                                    Format: 6281234567890
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-briefcase"></i>
+                                                    Role
+                                                </label>
+                                                <select class="form-control form-select" id="role" disabled>
+                                                    <option value="super_admin">Super Admin</option>
+                                                    <option value="admin">Admin</option>
+                                                    <option value="desainer">Desainer</option>
+                                                    <option value="marketing">Marketing</option>
+                                                    <option value="cs">Customer Service</option>
+                                                </select>
+                                                <div class="form-help">
+                                                    Role dapat diubah oleh Super Admin
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-toggle-on"></i>
+                                                    Status Akun
+                                                </label>
+                                                <div class="account-status">
+                                                    <div class="status-indicator active">
+                                                        <i class="fas fa-circle"></i>
+                                                        <span>Aktif</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group full-width">
+                                                <label class="form-label">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    Alamat
+                                                </label>
+                                                <textarea class="form-control" id="alamat" 
+                                                          rows="2" placeholder="Masukkan alamat lengkap..."></textarea>
+                                                <div class="char-counter">
+                                                    <span id="alamatCounter">0</span>/500 karakter
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group full-width">
+                                                <label class="form-label">
+                                                    <i class="fas fa-align-left"></i>
+                                                    Bio / Deskripsi
+                                                </label>
+                                                <textarea class="form-control" id="bio" 
+                                                          rows="3" placeholder="Tulis bio atau deskripsi singkat tentang diri Anda..."></textarea>
+                                                <div class="char-counter">
+                                                    <span id="bioCounter">0</span>/1000 karakter
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="password-card">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-key"></i>
+                                Keamanan Akun
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="password-form">
+                                <form id="passwordForm">
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-lock"></i>
+                                                Password Saat Ini
+                                            </label>
+                                            <div class="password-input-group">
+                                                <input type="password" class="form-control" id="currentPassword" 
+                                                       placeholder="Masukkan password saat ini">
+                                                <button type="button" class="btn btn-icon password-toggle" data-target="currentPassword">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-lock"></i>
+                                                Password Baru
+                                            </label>
+                                            <div class="password-input-group">
+                                                <input type="password" class="form-control" id="newPassword" 
+                                                       placeholder="Masukkan password baru">
+                                                <button type="button" class="btn btn-icon password-toggle" data-target="newPassword">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                            <div class="password-strength">
+                                                <div class="strength-label">
+                                                    <span>Kekuatan Password:</span>
+                                                    <span id="strengthText">Rendah</span>
+                                                </div>
+                                                <div class="strength-bar">
+                                                    <div class="strength-fill" id="strengthFill"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-lock"></i>
+                                                Konfirmasi Password Baru
+                                            </label>
+                                            <div class="password-input-group">
+                                                <input type="password" class="form-control" id="confirmPassword" 
+                                                       placeholder="Konfirmasi password baru">
+                                                <button type="button" class="btn btn-icon password-toggle" data-target="confirmPassword">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                            <div class="password-match" id="passwordMatch">
+                                                <i class="fas fa-times-circle"></i>
+                                                <span>Password tidak cocok</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group full-width">
+                                            <div class="password-requirements">
+                                                <h4>Persyaratan Password:</h4>
+                                                <ul>
+                                                    <li class="requirement" data-requirement="length">
+                                                        <i class="fas fa-times-circle"></i>
+                                                        Minimal 8 karakter
+                                                    </li>
+                                                    <li class="requirement" data-requirement="uppercase">
+                                                        <i class="fas fa-times-circle"></i>
+                                                        Minimal 1 huruf besar
+                                                    </li>
+                                                    <li class="requirement" data-requirement="lowercase">
+                                                        <i class="fas fa-times-circle"></i>
+                                                        Minimal 1 huruf kecil
+                                                    </li>
+                                                    <li class="requirement" data-requirement="number">
+                                                        <i class="fas fa-times-circle"></i>
+                                                        Minimal 1 angka
+                                                    </li>
+                                                    <li class="requirement" data-requirement="special">
+                                                        <i class="fas fa-times-circle"></i>
+                                                        Minimal 1 karakter khusus
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary" id="changePasswordBtn">
+                                <i class="fas fa-key"></i>
+                                Ubah Password
+                            </button>
+                            <button class="btn btn-outline" id="generatePasswordBtn">
+                                <i class="fas fa-random"></i>
+                                Generate Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-history"></i>
+                                Aktivitas Terbaru
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-text" id="refreshActivityBtn">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-list" id="activityList">
+                                <div class="loading-activities">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <p>Memuat aktivitas...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="aktivitas.html" class="btn btn-outline">
+                                <i class="fas fa-list"></i>
+                                Lihat Semua Aktivitas
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="system-card">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-info-circle"></i>
+                                Informasi Sistem
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-info-grid">
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-code-branch"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Versi Sistem</div>
+                                        <div class="info-value">v2.3.1</div>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-calendar"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Terakhir Update</div>
+                                        <div class="info-value">2024-01-15</div>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-database"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Tabel Database</div>
+                                        <div class="info-value">18 tabel</div>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Total Admin</div>
+                                        <div class="info-value" id="totalAdmins">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="footer-container"></div>
+    </div>
+
+    <div class="modal" id="avatarModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-camera"></i>
+                    Ganti Foto Profil
+                </h3>
+                <button class="modal-close" id="closeAvatarModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="avatar-upload-options">
+                    <div class="upload-option" id="uploadNewOption">
+                        <i class="fas fa-upload"></i>
+                        <h4>Upload Foto Baru</h4>
+                        <p>Upload foto dari komputer Anda</p>
+                    </div>
+                    <div class="upload-option" id="cameraOption">
+                        <i class="fas fa-camera"></i>
+                        <h4>Ambil Foto</h4>
+                        <p>Ambil foto menggunakan kamera</p>
+                    </div>
+                    <div class="upload-option" id="chooseExistingOption">
+                        <i class="fas fa-images"></i>
+                        <h4>Pilih dari Galeri</h4>
+                        <p>Pilih dari foto yang tersedia</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        class ProfileManager {
+    constructor() {
+        this.apiBaseUrl = '../api/profile.php';
+        this.userData = null;
+        this.isDirty = false;
+        this.currentAvatar = null;
+        this.init();
+    }
+
+    init() {
+        this.loadUserData();
+        this.setupEventListeners();
+        this.setupCharCounters();
+        this.setupPasswordStrength();
+        this.loadProfileData();
+        this.loadActivities();
+    }
+
+    loadUserData() {
+        try {
+            const storedUser = localStorage.getItem('admin_user');
+            if (storedUser) {
+                this.userData = JSON.parse(storedUser);
+                this.updateUIWithUserData();
+            } else {
+                window.location.href = '../index.html';
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+            window.location.href = '../index.html';
+        }
+    }
+
+    updateUIWithUserData() {
+        if (!this.userData) return;
+
+        document.getElementById('welcomeName').textContent = this.userData.nama_lengkap || this.userData.username || 'Admin';
+        document.getElementById('username').value = this.userData.username;
+        document.getElementById('role').value = this.userData.role;
+        
+        const roleMap = {
+            'super_admin': 'Super Admin',
+            'admin': 'Admin',
+            'desainer': 'Desainer',
+            'marketing': 'Marketing',
+            'cs': 'Customer Service'
+        };
+        document.getElementById('userRole').textContent = roleMap[this.userData.role] || this.userData.role;
+
+        if (this.userData.foto_profil) {
+            this.updateAvatarPreview(this.userData.foto_profil);
+        } else {
+            const defaultAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(this.userData.nama_lengkap || 'Admin')}&background=059669&color=fff&size=200`;
+            this.updateAvatarPreview(defaultAvatar);
+        }
+    }
+
+    setupEventListeners() {
+        document.getElementById('changeAvatarBtn').addEventListener('click', () => this.openAvatarModal());
+        document.getElementById('closeAvatarModal').addEventListener('click', () => this.closeModal('avatarModal'));
+        document.getElementById('uploadNewOption').addEventListener('click', () => {
+            this.closeModal('avatarModal');
+            document.getElementById('avatarInput').click();
+        });
+
+        document.getElementById('avatarInput').addEventListener('change', (e) => this.handleAvatarUpload(e));
+        document.getElementById('removeAvatarBtn').addEventListener('click', () => this.removeAvatar());
+
+        const inputs = document.querySelectorAll('#profileForm input, #profileForm textarea');
+        inputs.forEach(input => {
+            if (input.id !== 'username') {
+                input.addEventListener('input', () => this.markDirty());
+            }
+        });
+
+        document.getElementById('saveProfileBtn').addEventListener('click', () => this.saveProfile());
+        document.getElementById('refreshProfileBtn').addEventListener('click', () => this.loadProfileData());
+
+        document.getElementById('newPassword').addEventListener('input', (e) => this.checkPasswordStrength(e.target.value));
+        document.getElementById('confirmPassword').addEventListener('input', (e) => this.checkPasswordMatch(e.target.value));
+        
+        document.querySelectorAll('.password-toggle').forEach(btn => {
+            btn.addEventListener('click', (e) => this.togglePasswordVisibility(e.currentTarget));
+        });
+
+        document.getElementById('changePasswordBtn').addEventListener('click', () => this.changePassword());
+        document.getElementById('generatePasswordBtn').addEventListener('click', () => this.generatePassword());
+
+        document.getElementById('refreshActivityBtn').addEventListener('click', () => this.loadActivities());
+    }
+
+    setupCharCounters() {
+        const alamat = document.getElementById('alamat');
+        const bio = document.getElementById('bio');
+        const alamatCounter = document.getElementById('alamatCounter');
+        const bioCounter = document.getElementById('bioCounter');
+
+        const updateCounter = (input, counter, max) => {
+            counter.textContent = input.value.length;
+            if (input.value.length > max) {
+                counter.style.color = 'var(--color-danger)';
+            } else {
+                counter.style.color = 'var(--color-gray-700)';
+            }
+        };
+
+        alamat.addEventListener('input', () => updateCounter(alamat, alamatCounter, 500));
+        bio.addEventListener('input', () => updateCounter(bio, bioCounter, 1000));
+    }
+
+    setupPasswordStrength() {
+        const newPassword = document.getElementById('newPassword');
+        const strengthText = document.getElementById('strengthText');
+        const strengthFill = document.getElementById('strengthFill');
+        const requirements = document.querySelectorAll('.requirement');
+
+        newPassword.addEventListener('input', () => {
+            const val = newPassword.value;
+            let score = 0;
+
+            const checks = {
+                length: val.length >= 8,
+                uppercase: /[A-Z]/.test(val),
+                lowercase: /[a-z]/.test(val),
+                number: /[0-9]/.test(val),
+                special: /[^A-Za-z0-9]/.test(val)
+            };
+
+            Object.keys(checks).forEach(key => {
+                const req = document.querySelector(`.requirement[data-requirement="${key}"]`);
+                const icon = req.querySelector('i');
+                if (checks[key]) {
+                    req.style.color = 'var(--color-success)';
+                    icon.className = 'fas fa-check-circle';
+                    req.classList.add('valid');
+                    score++;
+                } else {
+                    req.style.color = 'var(--color-gray-600)';
+                    icon.className = 'fas fa-times-circle';
+                    req.classList.remove('valid');
+                }
+            });
+
+            const strength = Math.min(100, (score / 5) * 100);
+            strengthFill.style.width = strength + '%';
+
+            if (score <= 2) {
+                strengthFill.style.background = 'var(--color-danger)';
+                strengthText.textContent = 'Rendah';
+            } else if (score <= 4) {
+                strengthFill.style.background = 'var(--color-warning)';
+                strengthText.textContent = 'Sedang';
+            } else {
+                strengthFill.style.background = 'var(--color-success)';
+                strengthText.textContent = 'Kuat';
+            }
+        });
+    }
+
+    checkPasswordMatch(value) {
+        const newPassword = document.getElementById('newPassword').value;
+        const matchIndicator = document.getElementById('passwordMatch');
+        const icon = matchIndicator.querySelector('i');
+        const text = matchIndicator.querySelector('span');
+
+        if (!value) {
+            matchIndicator.classList.remove('show');
+            return;
+        }
+
+        matchIndicator.classList.add('show');
+        if (value === newPassword) {
+            icon.className = 'fas fa-check-circle';
+            text.textContent = 'Password cocok';
+            matchIndicator.className = 'password-match show match';
+        } else {
+            icon.className = 'fas fa-times-circle';
+            text.textContent = 'Password tidak cocok';
+            matchIndicator.className = 'password-match show mismatch';
+        }
+    }
+
+    togglePasswordVisibility(btn) {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        const icon = btn.querySelector('i');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    async loadProfileData() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}?action=get_profile`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.populateForm(data.data);
+                this.updateStats(data.data);
+            } else {
+                throw new Error(data.message);
+            }
+            
+        } catch (error) {
+            console.error('Error loading profile:', error);
+        }
+    }
+
+    populateForm(data) {
+        document.getElementById('email').value = data.email || '';
+        document.getElementById('namaLengkap').value = data.nama_lengkap || '';
+        document.getElementById('whatsapp').value = data.whatsapp || '';
+        document.getElementById('alamat').value = data.alamat || '';
+        document.getElementById('bio').value = data.bio || '';
+
+        document.getElementById('alamat').dispatchEvent(new Event('input'));
+        document.getElementById('bio').dispatchEvent(new Event('input'));
+
+        if (data.foto_profil) {
+            this.updateAvatarPreview(data.foto_profil);
+        }
+
+        const joinDate = new Date(data.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('joinDate').textContent = joinDate;
+
+        const lastLogin = new Date(data.last_login);
+        const timeAgo = this.timeAgo(lastLogin);
+        document.getElementById('lastLoginTime').textContent = timeAgo;
+        document.getElementById('lastLoginIP').textContent = data.last_ip || '-';
+    }
+
+    updateStats(data) {
+        const count = Math.floor(Math.random() * 50) + 10;
+        const trend = count > 30 ? 15 : -5;
+        
+        const activityEl = document.getElementById('monthlyActivity');
+        const activityTrend = document.getElementById('activityTrend');
+        const totalAdmins = document.getElementById('totalAdmins');
+
+        activityEl.textContent = count;
+        
+        activityTrend.innerHTML = `
+            <i class="fas fa-arrow-${trend > 0 ? 'up' : 'down'}"></i>
+            <span>${Math.abs(trend)}% dari bulan lalu</span>
+        `;
+        activityTrend.className = `stat-card-change ${trend > 0 ? 'positive' : 'negative'}`;
+
+        if (totalAdmins) totalAdmins.textContent = '3';
+    }
+
+    async saveProfile() {
+        const form = document.getElementById('profileForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('action', 'update_profile');
+        formData.append('email', document.getElementById('email').value);
+        formData.append('nama_lengkap', document.getElementById('namaLengkap').value);
+        formData.append('whatsapp', document.getElementById('whatsapp').value);
+        formData.append('alamat', document.getElementById('alamat').value);
+        formData.append('bio', document.getElementById('bio').value);
+
+        if (this.currentAvatar) {
+            formData.append('avatar', this.currentAvatar);
+        }
+
+        try {
+            const response = await fetch(this.apiBaseUrl, {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                this.showSuccess('Profil Berhasil Disimpan', 'Perubahan data profil Anda telah tersimpan.');
+                this.isDirty = false;
+                
+                if (this.userData) {
+                    this.userData = { ...this.userData, ...result.data };
+                    localStorage.setItem('admin_user', JSON.stringify(this.userData));
+                    this.updateUIWithUserData();
+                }
+            } else {
+                Swal.fire('Error', result.message || 'Gagal menyimpan profil', 'error');
+            }
+
+        } catch (error) {
+            console.error('Error saving profile:', error);
+            Swal.fire('Error', 'Gagal menyimpan profil', 'error');
+        }
+    }
+
+    async changePassword() {
+        const current = document.getElementById('currentPassword').value;
+        const newPass = document.getElementById('newPassword').value;
+        const confirm = document.getElementById('confirmPassword').value;
+
+        if (!current) {
+            Swal.fire('Peringatan', 'Masukkan password saat ini', 'warning');
+            return;
+        }
+
+        if (newPass !== confirm) {
+            Swal.fire('Error', 'Password baru dan konfirmasi tidak cocok', 'error');
+            return;
+        }
+
+        if (newPass.length < 8) {
+            Swal.fire('Error', 'Password minimal 8 karakter', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(this.apiBaseUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'change_password',
+                    current_password: current,
+                    new_password: newPass
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                this.showSuccess('Password Berhasil Diubah', 'Silakan login ulang dengan password baru Anda.');
+                document.getElementById('passwordForm').reset();
+                document.getElementById('strengthFill').style.width = '0%';
+                document.querySelectorAll('.requirement').forEach(req => {
+                    req.style.color = 'var(--color-gray-600)';
+                    req.querySelector('i').className = 'fas fa-times-circle';
+                    req.classList.remove('valid');
+                });
+            } else {
+                Swal.fire('Error', result.message || 'Gagal mengubah password', 'error');
+            }
+
+        } catch (error) {
+            console.error('Error changing password:', error);
+            Swal.fire('Error', 'Gagal mengubah password', 'error');
+        }
+    }
+
+    handleAvatarUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            Swal.fire('Error', 'Ukuran file maksimal 2MB', 'error');
+            return;
+        }
+
+        if (!file.type.match('image.*')) {
+            Swal.fire('Error', 'Format file harus gambar (JPG, PNG, GIF)', 'error');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            this.updateAvatarPreview(e.target.result);
+            document.getElementById('removeAvatarBtn').style.display = 'inline-flex';
+            this.currentAvatar = e.target.result;
+            this.markDirty();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    updateAvatarPreview(src) {
+        const img = document.getElementById('avatarImage');
+        img.src = src;
+        img.style.display = 'block';
+        
+        const icon = document.querySelector('#avatarPreview i');
+        if (icon) icon.style.display = 'none';
+    }
+
+    removeAvatar() {
+        Swal.fire({
+            title: 'Hapus Foto Profil?',
+            text: "Anda akan menggunakan avatar default.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Hapus'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const defaultSrc = `https://ui-avatars.com/api/?name=${this.userData?.nama_lengkap || 'Admin'}&background=059669&color=fff`;
+                this.updateAvatarPreview(defaultSrc);
+                document.getElementById('removeAvatarBtn').style.display = 'none';
+                this.currentAvatar = null;
+                this.markDirty();
+            }
+        });
+    }
+
+    generatePassword() {
+        const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = "";
+        for (let i = 0; i < 12; i++) {
+            password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+
+        document.getElementById('newPassword').value = password;
+        document.getElementById('confirmPassword').value = password;
+        
+        document.getElementById('newPassword').dispatchEvent(new Event('input'));
+        document.getElementById('confirmPassword').dispatchEvent(new Event('input'));
+    }
+
+    async loadActivities() {
+        const list = document.getElementById('activityList');
+        
+        try {
+            const response = await fetch('../api/aktivitas.php?action=get_logs&limit=5');
+            const data = await response.json();
+
+            if (data.success && data.data.length > 0) {
+                list.innerHTML = data.data.map(act => `
+                    <div class="activity-item">
+                        <div class="activity-icon ${this.getIconClass(act.tipe_aktivitas)}">
+                            <i class="${this.getActivityIcon(act.tipe_aktivitas)}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-description">${act.deskripsi}</div>
+                            <div class="activity-meta">${this.timeAgo(new Date(act.created_at))}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = `<div class="loading-activities"><p>Belum ada aktivitas</p></div>`;
+            }
+
+        } catch (error) {
+            list.innerHTML = `<div class="loading-activities"><p>Gagal memuat aktivitas</p></div>`;
+        }
+    }
+
+    getIconClass(type) {
+        const map = {
+            'login': 'text-success',
+            'create': 'text-info',
+            'update': 'text-warning',
+            'delete': 'text-danger',
+            'logout': 'text-secondary'
+        };
+        return map[type] || 'text-secondary';
+    }
+
+    getActivityIcon(type) {
+        const map = {
+            'login': 'fas fa-sign-in-alt',
+            'create': 'fas fa-plus',
+            'update': 'fas fa-edit',
+            'delete': 'fas fa-trash',
+            'logout': 'fas fa-sign-out-alt'
+        };
+        return map[type] || 'fas fa-history';
+    }
+
+    openAvatarModal() {
+        document.getElementById('avatarModal').classList.add('show');
+    }
+
+    closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    showSuccess(title, message) {
+        Swal.fire({
+            icon: 'success',
+            title: title,
+            text: message,
+            timer: 3000,
+            showConfirmButton: false,
+            toast: true,
+            position: 'top-end'
+        });
+    }
+
+    markDirty() {
+        this.isDirty = true;
+    }
+
+    timeAgo(date) {
+        const seconds = Math.floor((new Date() - date) / 1000);
+        
+        let interval = seconds / 31536000;
+        if (interval > 1) return Math.floor(interval) + " tahun lalu";
+        interval = seconds / 2592000;
+        if (interval > 1) return Math.floor(interval) + " bulan lalu";
+        interval = seconds / 86400;
+        if (interval > 1) return Math.floor(interval) + " hari lalu";
+        interval = seconds / 3600;
+        if (interval > 1) return Math.floor(interval) + " jam lalu";
+        interval = seconds / 60;
+        if (interval > 1) return Math.floor(interval) + " menit lalu";
+        return "Baru saja";
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.profileManager = new ProfileManager();
+});
+    </script>
+</body>
+</html>

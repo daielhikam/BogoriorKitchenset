@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen FAQ - Bogorior KitchenSet Admin</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/faq.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header akan di-load oleh components.js -->
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-question-circle"></i>
+                            Manajemen FAQ
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola Frequently Asked Questions untuk website Bogorior KitchenSet. 
+                            Total: <span id="totalFaq">0</span> FAQ
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="addFaqBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Tambah FAQ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total FAQ</div>
+                        <div class="stat-card-value" id="totalFaqCount">0</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Semua kategori</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Kategori Layanan</div>
+                        <div class="stat-card-value" id="layananFaq">0</div>
+                        <div class="stat-card-change" id="layananChange">
+                            <i class="fas fa-spinner"></i>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Kategori Pembayaran</div>
+                        <div class="stat-card-value" id="pembayaranFaq">0</div>
+                        <div class="stat-card-change" id="pembayaranChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Pertanyaan umum</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Kategori Garansi</div>
+                        <div class="stat-card-value" id="garansiFaq">0</div>
+                        <div class="stat-card-change" id="garansiChange">
+                            <i class="fas fa-star"></i>
+                            <span>Penting untuk klien</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Kategori -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Kategori
+                            </label>
+                            <select class="form-control form-select" id="categoryFilter">
+                                <option value="">Semua Kategori</option>
+                                <option value="layanan">Layanan</option>
+                                <option value="pembayaran">Pembayaran</option>
+                                <option value="garansi">Garansi</option>
+                                <option value="pemasangan">Pemasangan</option>
+                                <option value="material">Material</option>
+                                <option value="umum">Umum</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-check-circle"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="1">Aktif</option>
+                                <option value="0">Non-Aktif</option>
+                            </select>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari berdasarkan pertanyaan atau jawaban..."
+                                       class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="faq-accordion">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list"></i>
+                            Daftar FAQ
+                        </div>
+                        <div class="card-actions">
+                            <div class="checkbox">
+                                <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                            </div>
+                            <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Bulk Actions -->
+                        <div class="bulk-actions" id="bulkActions" style="display: none;">
+                            <div class="bulk-info">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="selectedCount">0</span> FAQ terpilih
+                            </div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-warning btn-sm" id="bulkEditBtn">
+                                    <i class="fas fa-edit"></i> Edit Status
+                                </button>
+                                <button class="btn btn-primary btn-sm" id="bulkReorderBtn">
+                                    <i class="fas fa-sort"></i> Reorder
+                                </button>
+                                <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                                <button class="btn btn-light btn-sm" id="cancelSelection">
+                                    <i class="fas fa-times"></i> Batal
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loadingState" class="loading-state">
+                            <div class="loading-spinner"></div>
+                            <p>Memuat FAQ...</p>
+                        </div>
+
+                        <!-- FAQ List -->
+                        <div class="accordion-list" id="faqList" style="display: none;">
+                            <!-- FAQ items will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="table-pagination">
+                            <div class="pagination-info">
+                                Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                                <span id="totalRecords">0</span> FAQ
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" id="prevPage" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers" class="page-numbers">
+                                    <!-- Page numbers will be inserted here -->
+                                </div>
+                                <button class="page-btn" id="nextPage" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Distribution -->
+            <div class="category-distribution">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Distribusi Kategori FAQ
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-icon" id="refreshChart" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <div class="chart-legend" id="categoryLegend">
+                            <!-- Legend will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="actions-grid">
+                            <button class="action-btn" id="sortFaqBtn">
+                                <i class="fas fa-sort-alpha-down"></i>
+                                <span class="action-label">Sortir FAQ</span>
+                            </button>
+                            <button class="action-btn" id="exportFaqBtn">
+                                <i class="fas fa-file-export"></i>
+                                <span class="action-label">Export FAQ</span>
+                            </button>
+                            <button class="action-btn" id="previewFaqBtn">
+                                <i class="fas fa-eye"></i>
+                                <span class="action-label">Preview Website</span>
+                            </button>
+                            <button class="action-btn" id="importFaqBtn">
+                                <i class="fas fa-file-import"></i>
+                                <span class="action-label">Import FAQ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Add/Edit FAQ Modal -->
+    <div class="modal" id="faqModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="modalTitle">Tambah FAQ Baru</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="faqForm">
+                    <input type="hidden" id="faqId">
+                    
+                    <div class="form-grid">
+                        <!-- Pertanyaan -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-question"></i>
+                                Pertanyaan <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="pertanyaan" required
+                                   placeholder="Masukkan pertanyaan yang sering diajukan">
+                            <div class="form-help">
+                                Tulis pertanyaan dengan jelas dan singkat, contoh: "Berapa lama proses pengerjaan kitchen set?"
+                            </div>
+                        </div>
+
+                        <!-- Jawaban -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-comment"></i>
+                                Jawaban <span class="required">*</span>
+                            </label>
+                            <div class="editor-toolbar">
+                                <button type="button" class="toolbar-btn" data-format="bold">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" data-format="italic">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" data-format="underline">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" data-format="list">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" data-format="link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                            </div>
+                            <div class="editor-container">
+                                <textarea class="form-control editor" id="jawaban" 
+                                          rows="6" required
+                                          placeholder="Masukkan jawaban yang lengkap dan jelas..."
+                                          maxlength="2000"></textarea>
+                            </div>
+                            <div class="char-counter">
+                                <span id="jawabanCounter">0</span>/2000 karakter
+                            </div>
+                        </div>
+
+                        <!-- Kategori -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Kategori <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="kategori" required>
+                                <option value="">Pilih Kategori</option>
+                                <option value="layanan">Layanan</option>
+                                <option value="pembayaran">Pembayaran</option>
+                                <option value="garansi">Garansi</option>
+                                <option value="pemasangan">Pemasangan</option>
+                                <option value="material">Material</option>
+                                <option value="umum">Umum</option>
+                            </select>
+                            <div class="form-help">
+                                Pilih kategori yang sesuai untuk pengelompokan di website
+                            </div>
+                        </div>
+
+                        <!-- Urutan -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sort-numeric-down"></i>
+                                Urutan Tampil
+                            </label>
+                            <input type="number" class="form-control" id="urutan" 
+                                   min="0" max="999" value="0"
+                                   placeholder="0">
+                            <div class="form-help">
+                                Angka kecil akan ditampilkan lebih dulu (0 = teratas)
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-toggle-on"></i>
+                                Status
+                            </label>
+                            <div class="checkbox-toggle">
+                                <input type="checkbox" id="aktif" name="aktif" value="1" checked>
+                                <label for="aktif" class="toggle-label"></label>
+                                <span class="toggle-text" id="statusText">Aktif</span>
+                            </div>
+                            <div class="form-help">
+                                FAQ aktif akan ditampilkan di website
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-eye"></i>
+                                Preview FAQ
+                            </label>
+                            <div class="preview-container">
+                                <div class="preview-header">
+                                    <div class="preview-badge" id="previewCategory">Kategori</div>
+                                    <div class="preview-status">
+                                        <span class="status-badge active" id="previewStatus">Aktif</span>
+                                    </div>
+                                </div>
+                                <div class="preview-question">
+                                    <strong id="previewQuestion">Pertanyaan akan muncul di sini...</strong>
+                                </div>
+                                <div class="preview-answer" id="previewAnswer">
+                                    <p>Jawaban akan muncul di sini...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveFaq">
+                    <i class="fas fa-save"></i>
+                    Simpan FAQ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sort FAQ Modal -->
+    <div class="modal" id="sortModal">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-sort-alpha-down"></i>
+                    Sortir FAQ
+                </h3>
+                <button class="modal-close" id="closeSortModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="sort-instructions">
+                    <p>Drag and drop FAQ untuk mengurutkan tampilan di website:</p>
+                </div>
+                <div class="sort-container">
+                    <div id="sortableList">
+                        <!-- Sortable items will be loaded here -->
+                    </div>
+                </div>
+                <div class="sort-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Urutan di atas akan ditampilkan lebih dulu di website</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelSort">
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveSort">
+                    <i class="fas fa-save"></i>
+                    Simpan Urutan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    <script>
+        
+        // FAQ Management JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize FAQ Manager
+            const faqManager = new FaqManager();
+        });
+    </script>
+</body>
+</html>

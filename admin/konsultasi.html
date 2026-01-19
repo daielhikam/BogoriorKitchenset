@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konsultasi - Bogorior Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/konsultasi.css">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Components akan di-load oleh components.js -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <div id="header-container"></div>
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-row">
+                    <div class="header-left">
+                        <h1 class="content-title">
+                            <i class="fas fa-comments"></i>
+                            Data Konsultasi
+                        </h1>
+                        <p class="content-subtitle">
+                            Selamat datang kembali, <span id="welcomeName">Admin</span>! 
+                            Kelola seluruh konsultasi pelanggan Bogorior KitchenSet. 
+                            <span class="badge badge-warning" id="pendingCount">0 menunggu</span>
+                        </p>
+                    </div>
+                    <div class="header-right">
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="newConsultationBtn">
+                                <i class="fas fa-plus"></i>
+                                <span>Konsultasi Baru</span>
+                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary dropdown-toggle" id="exportDropdown">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export</span>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a href="#" class="dropdown-item" data-format="excel">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="csv">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a href="#" class="dropdown-item" data-format="pdf">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-primary">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Total Konsultasi</div>
+                        <div class="stat-card-value" id="totalConsultations">0</div>
+                        <div class="stat-card-change" id="consultationChange">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-info">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Menunggu Balasan</div>
+                        <div class="stat-card-value" id="pendingConsultations">0</div>
+                        <div class="stat-card-change" id="pendingChange">
+                            <i class="fas fa-inbox"></i>
+                            <span>Butuh perhatian</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Selesai</div>
+                        <div class="stat-card-value" id="resolvedConsultations">0</div>
+                        <div class="stat-card-change" id="resolvedChange">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Telah diselesaikan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon bg-warning">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-title">Hari Ini</div>
+                        <div class="stat-card-value" id="todayConsultations">0</div>
+                        <div class="stat-card-change" id="todayChange">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Konsultasi baru</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-filter"></i>
+                        Filter & Pencarian
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="toggleFilter">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="filterBody">
+                    <div class="filter-grid">
+                        <!-- Search -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-search"></i>
+                                Pencarian
+                            </label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" 
+                                       placeholder="Cari nama, WhatsApp, topik, atau pesan..."
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusFilter">
+                                <option value="">Semua Status</option>
+                                <option value="baru">Baru</option>
+                                <option value="diproses">Sudah Dibaca</option>
+                                <option value="dijadwalkan">Dijadwalkan</option>
+                                <option value="selesai">Selesai</option>
+                                <option value="dibatalkan">Dibatalkan</option>
+                            </select>
+                        </div>
+
+                        <!-- Kategori -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-folder"></i>
+                                Kategori
+                            </label>
+                            <select class="form-control form-select" id="categoryFilter">
+                                <option value="">Semua Kategori</option>
+                                <option value="custom">Kitchen Set Custom</option>
+                                <option value="premium">Kitchen Set Premium</option>
+                                <option value="renovasi">Renovasi Dapur</option>
+                                <option value="interior">Interior Design</option>
+                                <option value="konsultasi_desain">Konsultasi Desain</option>
+                            </select>
+                        </div>
+
+                        <!-- Tanggal -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Tanggal Konsultasi
+                            </label>
+                            <div class="date-range-filter">
+                                <input type="date" class="form-control" id="dateFrom" placeholder="Dari">
+                                <span class="date-separator">s/d</span>
+                                <input type="date" class="form-control" id="dateTo" placeholder="Sampai">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-footer">
+                        <div class="filter-info">
+                            <span id="filterResults">Menampilkan semua data</span>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" id="resetFilter">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn btn-primary" id="applyFilter">
+                                <i class="fas fa-check"></i>
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Daftar Konsultasi
+                    </div>
+                    <div class="card-actions">
+                        <div class="checkbox">
+                            <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                            <label class="checkbox-label" for="selectAllCheckbox">Pilih Semua</label>
+                        </div>
+                        <button class="btn btn-icon" id="markAllRead" title="Tandai Semua Dibaca">
+                            <i class="fas fa-envelope-open-text"></i>
+                        </button>
+                        <button class="btn btn-icon" id="refreshData" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Bulk Actions -->
+                    <div class="bulk-actions" id="bulkActions" style="display: none;">
+                        <div class="bulk-info">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="selectedCount">0</span> data dipilih
+                        </div>
+                        <div class="bulk-buttons">
+                            <button class="btn btn-success btn-sm" id="bulkReadBtn">
+                                <i class="fas fa-envelope-open"></i> Tandai Dibaca
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                            <button class="btn btn-light btn-sm" id="cancelSelection">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="consultationTable">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllHeader">
+                                    </th>
+                                    <th width="60">No</th>
+                                    <th>Pelanggan</th>
+                                    <th>Topik & Pesan</th>
+                                    <th>Kategori</th>
+                                    <th>Tanggal</th>
+                                    <th>Status</th>
+                                    <th width="150" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr id="loadingRow">
+                                    <td colspan="8" class="text-center py-5">
+                                        <div class="loading-state">
+                                            <div class="loading-spinner"></div>
+                                            <p>Memuat data konsultasi...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Menampilkan <span id="pageStart">0</span>-<span id="pageEnd">0</span> dari 
+                            <span id="totalRecords">0</span> data
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div id="pageNumbers" class="page-numbers">
+                                <!-- Page numbers will be inserted here -->
+                            </div>
+                            <button class="page-btn" id="nextPage" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consultation Charts -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Trend Konsultasi</h3>
+                        <div class="chart-actions">
+                            <select class="form-select" id="consultationPeriod">
+                                <option value="7days">7 Hari</option>
+                                <option value="30days" selected>30 Hari</option>
+                                <option value="90days">90 Hari</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="consultationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Distribusi Kategori</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-icon" id="refreshCategoryChart" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="dashboard-grid">
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <div class="activity-header">
+                        <div>
+                            <h3 class="activity-title">Aktivitas Terbaru</h3>
+                            <p class="activity-subtitle">Aktivitas konsultasi terkini</p>
+                        </div>
+                        <button class="btn btn-text" id="refreshActivities">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <div class="loading-activities">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Memuat aktivitas...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3 class="actions-title">Quick Actions</h3>
+                    <div class="actions-grid">
+                        <a href="#" class="action-btn" id="quickAddConsultation">
+                            <i class="fas fa-plus-circle"></i>
+                            <span class="action-label">Konsultasi Baru</span>
+                        </a>
+                        <a href="survey.html" class="action-btn">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="action-label">Jadwalkan Survey</span>
+                        </a>
+                        <a href="pelanggan.html" class="action-btn">
+                            <i class="fas fa-user-friends"></i>
+                            <span class="action-label">Data Pelanggan</span>
+                        </a>
+                        <a href="#" class="action-btn" id="bulkResponse">
+                            <i class="fas fa-reply-all"></i>
+                            <span class="action-label">Balas Massal</span>
+                        </a>
+                        <a href="#" class="action-btn" id="exportReport">
+                            <i class="fas fa-chart-bar"></i>
+                            <span class="action-label">Laporan Bulanan</span>
+                        </a>
+                        <a href="pengaturan.html" class="action-btn">
+                            <i class="fas fa-cogs"></i>
+                            <span class="action-label">Template Balasan</span>
+                        </a>
+                    </div>
+
+                    <!-- Progress Overview -->
+                    <div class="progress-overview">
+                        <h4 class="progress-title">Progress Overview</h4>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Response Time</span>
+                                <span class="progress-value" id="avgResponseTime">0 jam</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="responseTimeBar"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Resolution Rate</span>
+                                <span class="progress-value" id="resolutionRate">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="resolutionBar"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">Customer Satisfaction</span>
+                                <span class="progress-value" id="satisfactionRate">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="satisfactionBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer akan di-load oleh components.js -->
+        <div id="footer-container"></div>
+    </div>
+
+    <!-- Modal Detail Konsultasi -->
+    <div class="modal" id="consultationModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-comment-dots"></i>
+                    <span id="modalTitle">Detail Konsultasi</span>
+                </h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="consultation-detail">
+                    <div class="consultation-header">
+                        <div class="customer-info">
+                            <div class="customer-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="customer-details">
+                                <h4 id="customerName">-</h4>
+                                <div class="customer-meta">
+                                    <span class="customer-contact" id="customerContact">
+                                        <i class="fas fa-phone"></i> -
+                                    </span>
+                                    <span class="customer-email" id="customerEmail">
+                                        <i class="fas fa-envelope"></i> -
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="consultation-meta">
+                            <div class="consultation-status" id="consultationStatus">
+                                <span class="status-badge baru">Baru</span>
+                            </div>
+                            <div class="consultation-date" id="consultationDate">-</div>
+                        </div>
+                    </div>
+
+                    <div class="consultation-content">
+                        <div class="message-section">
+                            <div class="message-header">
+                                <h5>Pesan Pelanggan</h5>
+                                <span class="message-time" id="messageTime">-</span>
+                            </div>
+                            <div class="message-body" id="messageBody">
+                                <p>Loading pesan...</p>
+                            </div>
+                        </div>
+
+                        <div class="response-section">
+                            <div class="response-header">
+                                <h5>Balasan Anda</h5>
+                            </div>
+                            <form id="responseForm">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-edit"></i>
+                                        Balasan
+                                    </label>
+                                    <textarea class="form-control" id="responseMessage" 
+                                              placeholder="Tulis balasan Anda di sini..." 
+                                              rows="4" required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-paperclip"></i>
+                                        Lampiran (Opsional)
+                                    </label>
+                                    <input type="file" class="form-control" id="responseAttachment" 
+                                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                    <small class="form-help">Ukuran maksimum: 5MB</small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModal">
+                    Batal
+                </button>
+                <button class="btn btn-warning" id="markAsRead">
+                    <i class="fas fa-envelope-open"></i>
+                    Tandai Dibaca
+                </button>
+                <button class="btn btn-primary" id="sendResponse">
+                    <i class="fas fa-paper-plane"></i>
+                    Kirim Balasan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Konsultasi -->
+    <div class="modal" id="addConsultationModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="addModalTitle">Tambah Konsultasi Baru</span>
+                </h3>
+                <button class="modal-close" id="closeAddModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="consultationForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nama Konsultan <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="namaKonsultan" 
+                                   placeholder="Masukkan nama lengkap" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Nomor WhatsApp <span class="required">*</span>
+                            </label>
+                            <input type="tel" class="form-control" id="whatsapp" 
+                                   placeholder="Contoh: 081234567890" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" class="form-control" id="email" 
+                                   placeholder="Contoh: customer@email.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-box"></i>
+                                Jenis Layanan <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="jenisLayanan" required>
+                                <option value="">Pilih Jenis Layanan</option>
+                                <option value="custom">Kitchen Set Custom</option>
+                                <option value="premium">Kitchen Set Premium</option>
+                                <option value="renovasi">Renovasi Dapur</option>
+                                <option value="interior">Interior Design</option>
+                                <option value="konsultasi_desain">Konsultasi Desain</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-dollar-sign"></i>
+                                Budget <span class="required">*</span>
+                            </label>
+                            <select class="form-control form-select" id="budget" required>
+                                <option value="">Pilih Budget</option>
+                                <option value="5-10">Rp 5-10 Juta</option>
+                                <option value="10-20">Rp 10-20 Juta</option>
+                                <option value="20-35">Rp 20-35 Juta</option>
+                                <option value="35-50">Rp 35-50 Juta</option>
+                                <option value="50+">Rp 50+ Juta</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-ruler-combined"></i>
+                                Ukuran Dapur
+                            </label>
+                            <input type="text" class="form-control" id="ukuranDapur" 
+                                   placeholder="Contoh: 3x4 meter">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Alamat Lokasi
+                            </label>
+                            <textarea class="form-control" id="alamatLokasi" 
+                                      placeholder="Masukkan alamat lengkap" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-comment"></i>
+                                Pesan Kebutuhan
+                            </label>
+                            <textarea class="form-control" id="pesanKebutuhan" 
+                                      placeholder="Jelaskan kebutuhan Anda..." rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Status
+                            </label>
+                            <select class="form-control form-select" id="statusKonsultasi">
+                                <option value="baru">Baru</option>
+                                <option value="diproses">Diproses</option>
+                                <option value="dijadwalkan">Dijadwalkan</option>
+                                <option value="selesai">Selesai</option>
+                                <option value="dibatalkan">Dibatalkan</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-sticky-note"></i>
+                                Catatan Admin
+                            </label>
+                            <textarea class="form-control" id="catatanAdmin" 
+                                      placeholder="Tambahkan catatan atau informasi tambahan" 
+                                      rows="3"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelAddModal">
+                    Batal
+                </button>
+                <button class="btn btn-primary" id="saveConsultation">
+                    <i class="fas fa-save"></i>
+                    Simpan Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/footer-manager.js"></script>
+    
+    <!-- Konsultasi Script -->
+    <script>
+  // js/konsultasi.js - KONSULTASI MANAGEMENT SYSTEM v2.0
+class KonsultasiManager {
+    constructor() {
+        this.apiBaseUrl = window.location.origin + '/bogorior-admin/api';
+        this.currentPage = 1;
+        this.itemsPerPage = 10;
+        this.totalPages = 0;
+        this.totalRecords = 0;
+        this.selectedConsultations = new Set();
+        this.filters = {
+            search: '',
+            status: '',
+            category: '',
+            dateFrom: '',
+            dateTo: ''
+        };
+        this.isEditing = false;
+        this.editingId = null;
+        this.charts = {};
+        this.isLoading = false;
+        this.init();
+    }
+    
+    init() {
+        console.log('✅ KonsultasiManager initialized');
+        this.loadUserData();
+        this.setupEventListeners();
+        this.loadKonsultasiData();
+        this.setupCharts();
+        this.loadDashboardStats();
+        this.loadRecentActivities();
+        this.updateProgressOverview();
+        this.setupAutoRefresh();
+    }
+    
+    loadUserData() {
+        try {
+            const userData = localStorage.getItem('admin_user');
+            if (userData) {
+                this.userData = JSON.parse(userData);
+                this.updateUserInfo();
+            } else {
+                // Redirect to login if no user data
+                window.location.href = 'index.html';
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+        }
+    }
+    
+    updateUserInfo() {
+        if (!this.userData) return;
+        
+        const welcomeName = document.getElementById('welcomeName');
+        if (welcomeName) {
+            welcomeName.textContent = this.userData.nama_lengkap || this.userData.username;
+        }
+    }
+    
+    setupEventListeners() {
+        // Add Consultation Button
+        const newConsultationBtn = document.getElementById('newConsultationBtn');
+        if (newConsultationBtn) {
+            newConsultationBtn.addEventListener('click', () => this.showAddModal());
+        }
+        
+        // Quick Add Consultation
+        const quickAddConsultation = document.getElementById('quickAddConsultation');
+        if (quickAddConsultation) {
+            quickAddConsultation.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.showAddModal();
+            });
+        }
+        
+        // Modal Close
+        const closeModal = document.getElementById('closeModal');
+        const cancelModal = document.getElementById('cancelModal');
+        if (closeModal) closeModal.addEventListener('click', () => this.closeModal());
+        if (cancelModal) cancelModal.addEventListener('click', () => this.closeModal());
+        
+        // Save Consultation
+        const saveConsultation = document.getElementById('saveConsultation');
+        if (saveConsultation) {
+            saveConsultation.addEventListener('click', () => this.saveConsultation());
+        }
+        
+        // Search Input
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            let searchTimer;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    this.filters.search = e.target.value;
+                    this.currentPage = 1;
+                    this.loadKonsultasiData();
+                }, 500);
+            });
+        }
+        
+        // Filter Controls
+        const statusFilter = document.getElementById('statusFilter');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const dateFrom = document.getElementById('dateFrom');
+        const dateTo = document.getElementById('dateTo');
+        const applyFilter = document.getElementById('applyFilter');
+        const resetFilter = document.getElementById('resetFilter');
+        
+        if (statusFilter) statusFilter.addEventListener('change', (e) => {
+            this.filters.status = e.target.value;
+        });
+        if (categoryFilter) categoryFilter.addEventListener('change', (e) => {
+            this.filters.category = e.target.value;
+        });
+        if (dateFrom) dateFrom.addEventListener('change', (e) => {
+            this.filters.dateFrom = e.target.value;
+        });
+        if (dateTo) dateTo.addEventListener('change', (e) => {
+            this.filters.dateTo = e.target.value;
+        });
+        if (applyFilter) applyFilter.addEventListener('click', () => {
+            this.currentPage = 1;
+            this.loadKonsultasiData();
+        });
+        if (resetFilter) resetFilter.addEventListener('click', () => {
+            this.resetFilters();
+        });
+        
+        // Toggle Filter
+        const toggleFilter = document.getElementById('toggleFilter');
+        if (toggleFilter) {
+            toggleFilter.addEventListener('click', () => {
+                const filterBody = document.getElementById('filterBody');
+                const icon = toggleFilter.querySelector('i');
+                if (filterBody) {
+                    filterBody.classList.toggle('show');
+                    icon.classList.toggle('fa-chevron-up');
+                    icon.classList.toggle('fa-chevron-down');
+                }
+            });
+        }
+        
+        // Refresh Data
+        const refreshData = document.getElementById('refreshData');
+        if (refreshData) {
+            refreshData.addEventListener('click', () => {
+                this.loadKonsultasiData();
+                this.loadDashboardStats();
+                this.loadRecentActivities();
+                this.updateCharts();
+            });
+        }
+        
+        // Pagination
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        if (prevPage) prevPage.addEventListener('click', () => this.prevPage());
+        if (nextPage) nextPage.addEventListener('click', () => this.nextPage());
+        
+        // Select All
+        const selectAllHeader = document.getElementById('selectAllHeader');
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        if (selectAllHeader) selectAllHeader.addEventListener('change', (e) => this.toggleSelectAll(e));
+        if (selectAllCheckbox) selectAllCheckbox.addEventListener('change', (e) => this.toggleSelectAll(e));
+        
+        // Bulk Actions
+        const cancelSelection = document.getElementById('cancelSelection');
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+        const bulkReadBtn = document.getElementById('bulkReadBtn');
+        
+        if (cancelSelection) cancelSelection.addEventListener('click', () => this.cancelSelection());
+        if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+        if (bulkReadBtn) bulkReadBtn.addEventListener('click', () => this.bulkMarkAsRead());
+        
+        // Export
+        const exportDropdown = document.getElementById('exportDropdown');
+        const exportItems = document.querySelectorAll('.dropdown-item[data-format]');
+        exportItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const format = e.currentTarget.getAttribute('data-format');
+                this.exportData(format);
+            });
+        });
+        
+        // Chart Period Selector
+        const consultationPeriod = document.getElementById('consultationPeriod');
+        if (consultationPeriod) {
+            consultationPeriod.addEventListener('change', () => this.updateCharts());
+        }
+        
+        // Refresh Source Chart
+        const refreshCategoryChart = document.getElementById('refreshCategoryChart');
+        if (refreshCategoryChart) {
+            refreshCategoryChart.addEventListener('click', () => this.updateCharts());
+        }
+        
+        // Refresh Activities
+        const refreshActivities = document.getElementById('refreshActivities');
+        if (refreshActivities) {
+            refreshActivities.addEventListener('click', () => this.loadRecentActivities());
+        }
+        
+        // Export Report
+        const exportReport = document.getElementById('exportReport');
+        if (exportReport) {
+            exportReport.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.exportReport();
+            });
+        }
+        
+        // Bulk Response
+        const bulkResponse = document.getElementById('bulkResponse');
+        if (bulkResponse) {
+            bulkResponse.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.showBulkResponseModal();
+            });
+        }
+    }
+    
+    async loadKonsultasiData() {
+        if (this.isLoading) return;
+        
+        this.isLoading = true;
+        this.showLoadingState();
+        
+        try {
+            const params = new URLSearchParams({
+                page: this.currentPage,
+                limit: this.itemsPerPage,
+                ...this.filters
+            });
+            
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?${params}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.renderTable(data.data);
+                this.updatePagination(data.pagination);
+                this.updateFilterInfo(data.pagination);
+            } else {
+                throw new Error(data.message || 'Gagal memuat data');
+            }
+            
+        } catch (error) {
+            console.error('Error loading konsultasi data:', error);
+            this.showError('Gagal memuat data konsultasi. Silakan refresh halaman.');
+        } finally {
+            this.isLoading = false;
+            this.hideLoadingState();
+        }
+    }
+    
+    renderTable(konsultasiData) {
+        const tableBody = document.getElementById('tableBody');
+        if (!tableBody) return;
+        
+        // Clear loading row
+        tableBody.innerHTML = '';
+        
+        if (!konsultasiData || konsultasiData.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center py-8">
+                        <div class="empty-state">
+                            <i class="fas fa-comments-slash fa-3x mb-3 text-gray-400"></i>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                Tidak ada data konsultasi
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                ${this.filters.search || this.filters.status || this.filters.category 
+                                    ? 'Coba ubah filter pencarian' 
+                                    : 'Mulai dengan menambahkan konsultasi baru'}
+                            </p>
+                            ${!this.filters.search && !this.filters.status && !this.filters.category 
+                                ? '<button class="btn btn-primary" id="addFirstConsultation"><i class="fas fa-plus"></i> Tambah Konsultasi Pertama</button>' 
+                                : '<button class="btn btn-outline" id="resetFilterView"><i class="fas fa-redo"></i> Reset Filter</button>'}
+                        </div>
+                    </td>
+                </tr>
+            `;
+            
+            // Add event listeners for empty state buttons
+            setTimeout(() => {
+                const addFirstConsultation = document.getElementById('addFirstConsultation');
+                const resetFilterView = document.getElementById('resetFilterView');
+                if (addFirstConsultation) {
+                    addFirstConsultation.addEventListener('click', () => this.showAddModal());
+                }
+                if (resetFilterView) {
+                    resetFilterView.addEventListener('click', () => this.resetFilters());
+                }
+            }, 100);
+            return;
+        }
+        
+        // Add rows for each consultation
+        konsultasiData.forEach((konsultasi, index) => {
+            const rowNumber = (this.currentPage - 1) * this.itemsPerPage + index + 1;
+            const row = this.createTableRow(konsultasi, rowNumber);
+            tableBody.appendChild(row);
+        });
+        
+        // Hide bulk actions if no selections
+        this.updateBulkActions();
+    }
+    
+    createTableRow(konsultasi, rowNumber) {
+        const row = document.createElement('tr');
+        row.dataset.id = konsultasi.id_konsultasi;
+        row.className = this.selectedConsultations.has(konsultasi.id_konsultasi) ? 'selected' : '';
+        
+        const isSelected = this.selectedConsultations.has(konsultasi.id_konsultasi);
+        
+        row.innerHTML = `
+            <td>
+                <input type="checkbox" class="consultation-checkbox" 
+                       data-id="${konsultasi.id_konsultasi}"
+                       ${isSelected ? 'checked' : ''}>
+            </td>
+            <td>${rowNumber}</td>
+            <td>
+                <div class="customer-info">
+                    <div class="customer-name">${this.escapeHtml(konsultasi.nama_konsultan || 'Tanpa Nama')}</div>
+                    <div class="customer-detail">
+                        <i class="fab fa-whatsapp text-success"></i>
+                        ${konsultasi.no_whatsapp}
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="message-preview">
+                    <div class="message-topic">${this.escapeHtml(konsultasi.pesan_kebutuhan ? this.truncateText(konsultasi.pesan_kebutuhan, 50) : '-')}</div>
+                    <div class="message-meta">
+                        <span class="category-badge ${this.getCategoryClass(konsultasi.jenis_layanan)}">
+                            ${this.getServiceText(konsultasi.jenis_layanan)}
+                        </span>
+                        <span class="budget-badge ${this.getBudgetClass(konsultasi.budget)}">
+                            ${this.getBudgetText(konsultasi.budget)}
+                        </span>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <span class="category-badge ${this.getCategoryClass(konsultasi.jenis_layanan)}">
+                    ${this.getServiceText(konsultasi.jenis_layanan)}
+                </span>
+            </td>
+            <td>
+                <div class="date-info">
+                    <div>${this.formatDate(konsultasi.tanggal_konsultasi)}</div>
+                    <div class="date-diff">${this.timeAgo(konsultasi.tanggal_konsultasi)}</div>
+                </div>
+            </td>
+            <td>
+                <span class="status-badge ${konsultasi.status_konsultasi}">
+                    ${this.getStatusText(konsultasi.status_konsultasi)}
+                </span>
+            </td>
+            <td class="text-center">
+                <div class="table-actions">
+                    <button class="btn btn-icon btn-sm btn-outline view-consultation" title="Lihat Detail" data-id="${konsultasi.id_konsultasi}">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-icon btn-sm btn-outline edit-consultation" title="Edit" data-id="${konsultasi.id_konsultasi}">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-icon btn-sm btn-outline btn-danger delete-consultation" title="Hapus" data-id="${konsultasi.id_konsultasi}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        
+        // Add event listeners
+        const checkbox = row.querySelector('.consultation-checkbox');
+        const viewBtn = row.querySelector('.view-consultation');
+        const editBtn = row.querySelector('.edit-consultation');
+        const deleteBtn = row.querySelector('.delete-consultation');
+        
+        if (checkbox) {
+            checkbox.addEventListener('change', (e) => this.toggleConsultationSelection(e, konsultasi.id_konsultasi));
+        }
+        if (viewBtn) {
+            viewBtn.addEventListener('click', () => this.viewConsultation(konsultasi.id_konsultasi));
+        }
+        if (editBtn) {
+            editBtn.addEventListener('click', () => this.editConsultation(konsultasi.id_konsultasi));
+        }
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', () => this.deleteConsultation(konsultasi.id_konsultasi));
+        }
+        
+        return row;
+    }
+    
+    async loadDashboardStats() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=stats`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.updateStats(data.stats);
+            }
+        } catch (error) {
+            console.error('Error loading dashboard stats:', error);
+            this.updateStats(this.getFallbackStats());
+        }
+    }
+    
+    updateStats(stats) {
+        // Total Consultations
+        const totalConsultations = document.getElementById('totalConsultations');
+        const consultationChange = document.getElementById('consultationChange');
+        if (totalConsultations) totalConsultations.textContent = stats.total_konsultasi.toLocaleString();
+        if (consultationChange) {
+            const percentChange = stats.konsultasi_change >= 0 ? '+' : '';
+            consultationChange.innerHTML = `
+                <i class="fas fa-${stats.konsultasi_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                <span>${percentChange}${stats.konsultasi_change}%</span>
+            `;
+            consultationChange.className = `stat-card-change ${stats.konsultasi_change >= 0 ? 'positive' : 'negative'}`;
+        }
+        
+        // Pending Consultations
+        const pendingConsultations = document.getElementById('pendingConsultations');
+        const pendingChange = document.getElementById('pendingChange');
+        if (pendingConsultations) pendingConsultations.textContent = stats.pending_konsultasi.toLocaleString();
+        if (pendingChange) {
+            pendingChange.innerHTML = `
+                <i class="fas fa-${stats.pending_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                <span>${percentChange}${stats.pending_change}%</span>
+            `;
+            pendingChange.className = `stat-card-change ${stats.pending_change >= 0 ? 'positive' : 'negative'}`;
+        }
+        
+        // Resolved Consultations
+        const resolvedConsultations = document.getElementById('resolvedConsultations');
+        const resolvedChange = document.getElementById('resolvedChange');
+        if (resolvedConsultations) resolvedConsultations.textContent = stats.resolved_konsultasi.toLocaleString();
+        if (resolvedChange) {
+            const percentChange = stats.resolved_change >= 0 ? '+' : '';
+            resolvedChange.innerHTML = `
+                <i class="fas fa-${stats.resolved_change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                <span>${percentChange}${stats.resolved_change}%</span>
+            `;
+            resolvedChange.className = `stat-card-change ${stats.resolved_change >= 0 ? 'positive' : 'negative'}`;
+        }
+        
+        // Today's Consultations
+        const todayConsultations = document.getElementById('todayConsultations');
+        const todayChange = document.getElementById('todayChange');
+        if (todayConsultations) todayConsultations.textContent = stats.today_konsultasi.toLocaleString();
+        if (todayChange) {
+            todayChange.innerHTML = `
+                <i class="fas fa-calendar-check"></i>
+                <span>Hari ini</span>
+            `;
+        }
+    }
+    
+    getFallbackStats() {
+        return {
+            total_konsultasi: 25,
+            konsultasi_change: 12,
+            pending_konsultasi: 3,
+            pending_change: 8,
+            resolved_konsultasi: 15,
+            resolved_change: 5,
+            today_konsultasi: 2
+        };
+    }
+    
+    async loadRecentActivities() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=activities&limit=5`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            this.renderActivities(data.activities || []);
+        } catch (error) {
+            console.error('Error loading activities:', error);
+            this.renderActivities([]);
+        }
+    }
+    
+    renderActivities(activities) {
+        const activityList = document.getElementById('activityList');
+        if (!activityList) return;
+        
+        if (!activities || activities.length === 0) {
+            activityList.innerHTML = `
+                <div class="activity-empty">
+                    <i class="fas fa-history fa-2x mb-3"></i>
+                    <p>Tidak ada aktivitas terbaru</p>
+                </div>
+            `;
+            return;
+        }
+        
+        activityList.innerHTML = activities.map(activity => `
+            <div class="activity-item">
+                <div class="activity-icon ${activity.tipe_aktivitas}">
+                    <i class="${this.getActivityIcon(activity.tipe_aktivitas)}"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-description">
+                        ${activity.deskripsi}
+                    </div>
+                    <div class="activity-meta">
+                        <i class="fas fa-clock"></i> ${activity.time_ago}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    updateProgressOverview() {
+        // Simulated data
+        const avgResponseTime = Math.floor(Math.random() * 24) + 1;
+        const resolutionRate = Math.floor(Math.random() * 30) + 60;
+        const satisfactionRate = Math.floor(Math.random() * 20) + 75;
+        
+        // Update rates
+        document.getElementById('avgResponseTime').textContent = avgResponseTime + ' jam';
+        document.getElementById('resolutionRate').textContent = resolutionRate + '%';
+        document.getElementById('satisfactionRate').textContent = satisfactionRate + '%';
+        
+        // Update progress bars
+        document.getElementById('responseTimeBar').style.width = Math.min(avgResponseTime / 24 * 100, 100) + '%';
+        document.getElementById('resolutionBar').style.width = resolutionRate + '%';
+        document.getElementById('satisfactionBar').style.width = satisfactionRate + '%';
+    }
+    
+    setupCharts() {
+        this.initializeConsultationChart();
+        this.initializeCategoryChart();
+        this.updateCharts();
+    }
+    
+    initializeConsultationChart() {
+        const ctx = document.getElementById('consultationChart');
+        if (!ctx) return;
+        
+        this.charts.consultation = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Jumlah Konsultasi',
+                    data: [],
+                    backgroundColor: 'rgba(5, 150, 105, 0.2)',
+                    borderColor: 'rgb(5, 150, 105)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    initializeCategoryChart() {
+        const ctx = document.getElementById('categoryChart');
+        if (!ctx) return;
+        
+        this.charts.category = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(124, 58, 237, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(59, 130, 246)',
+                        'rgb(16, 185, 129)',
+                        'rgb(245, 158, 11)',
+                        'rgb(124, 58, 237)',
+                        'rgb(239, 68, 68)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    async updateCharts() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=chart_data`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.updateConsultationChart(data.trend_data);
+                this.updateCategoryChart(data.category_data);
+            }
+        } catch (error) {
+            console.error('Error updating charts:', error);
+        }
+    }
+    
+    updateConsultationChart(data) {
+        if (!this.charts.consultation) return;
+        
+        const labels = data.map(item => item.date);
+        const counts = data.map(item => item.count);
+        
+        this.charts.consultation.data.labels = labels;
+        this.charts.consultation.data.datasets[0].data = counts;
+        this.charts.consultation.update('none');
+    }
+    
+    updateCategoryChart(data) {
+        if (!this.charts.category) return;
+        
+        const labels = data.map(item => item.jenis_layanan);
+        const counts = data.map(item => item.count);
+        
+        this.charts.category.data.labels = labels.map(label => this.getServiceText(label));
+        this.charts.category.data.datasets[0].data = counts;
+        this.charts.category.update('none');
+    }
+    
+    showAddModal() {
+        this.isEditing = false;
+        this.editingId = null;
+        
+        const modal = document.getElementById('consultationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const form = document.getElementById('consultationForm');
+        
+        if (modalTitle) modalTitle.textContent = 'Tambah Konsultasi Baru';
+        if (form) form.reset();
+        
+        // Show modal
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+        
+        // Focus on first input
+        setTimeout(() => {
+            const firstInput = document.getElementById('namaKonsultan');
+            if (firstInput) firstInput.focus();
+        }, 100);
+    }
+    
+    async editConsultation(id) {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=get_by_id&id=${id}`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                this.showEditModal(data.data);
+            } else {
+                throw new Error(data.message || 'Konsultasi tidak ditemukan');
+            }
+        } catch (error) {
+            console.error('Error loading consultation data:', error);
+            this.showError('Gagal memuat data konsultasi');
+        }
+    }
+    
+    showEditModal(konsultasi) {
+        this.isEditing = true;
+        this.editingId = konsultasi.id_konsultasi;
+        
+        const modal = document.getElementById('consultationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (modalTitle) modalTitle.textContent = 'Edit Data Konsultasi';
+        
+        // Populate form fields
+        document.getElementById('namaKonsultan').value = konsultasi.nama_konsultan || '';
+        document.getElementById('whatsapp').value = konsultasi.no_whatsapp || '';
+        document.getElementById('email').value = konsultasi.email || '';
+        document.getElementById('jenisLayanan').value = konsultasi.jenis_layanan || '';
+        document.getElementById('budget').value = konsultasi.budget || '';
+        document.getElementById('ukuranDapur').value = konsultasi.ukuran_dapur || '';
+        document.getElementById('alamatLokasi').value = konsultasi.alamat_lokasi || '';
+        document.getElementById('pesanKebutuhan').value = konsultasi.pesan_kebutuhan || '';
+        document.getElementById('statusKonsultasi').value = konsultasi.status_konsultasi || '';
+        document.getElementById('catatanAdmin').value = konsultasi.catatan_admin || '';
+        
+        // Show modal
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+    }
+    
+    async viewConsultation(id) {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=get_by_id&id=${id}`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                this.showConsultationDetail(data.data);
+            } else {
+                throw new Error(data.message || 'Konsultasi tidak ditemukan');
+            }
+        } catch (error) {
+            console.error('Error loading consultation data:', error);
+            this.showError('Gagal memuat detail konsultasi');
+        }
+    }
+    
+    showConsultationDetail(konsultasi) {
+        const modal = document.getElementById('consultationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (modalTitle) modalTitle.textContent = 'Detail Konsultasi';
+        
+        // Populate customer info
+        document.getElementById('customerName').textContent = konsultasi.nama_konsultan || 'Tanpa Nama';
+        document.getElementById('customerContact').innerHTML = `<i class="fas fa-phone"></i> ${konsultasi.no_whatsapp}`;
+        document.getElementById('customerEmail').innerHTML = `<i class="fas fa-envelope"></i> ${konsultasi.email || '-'}`;
+        document.getElementById('consultationDate').textContent = this.formatDate(konsultasi.tanggal_konsultasi);
+        
+        // Set status badge
+        const statusContainer = document.getElementById('consultationStatus');
+        statusContainer.innerHTML = `<span class="status-badge ${konsultasi.status_konsultasi}">${this.getStatusText(konsultasi.status_konsultasi)}</span>`;
+        
+        // Populate message
+        document.getElementById('messageTime').textContent = this.formatDate(konsultasi.tanggal_konsultasi);
+        document.getElementById('messageBody').textContent = konsultasi.pesan_kebutuhan || '-';
+        
+        // Clear response form
+        document.getElementById('responseMessage').value = '';
+        document.getElementById('responseAttachment').value = '';
+        
+        // Store consultation ID for response
+        this.currentConsultationId = konsultasi.id_konsultasi;
+        
+        // Show modal
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+    }
+    
+    async saveConsultation() {
+        const form = document.getElementById('consultationForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        const formData = {
+            nama_konsultan: document.getElementById('namaKonsultan').value.trim(),
+            no_whatsapp: document.getElementById('whatsapp').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            jenis_layanan: document.getElementById('jenisLayanan').value,
+            budget: document.getElementById('budget').value,
+            ukuran_dapur: document.getElementById('ukuranDapur').value.trim(),
+            alamat_lokasi: document.getElementById('alamatLokasi').value.trim(),
+            pesan_kebutuhan: document.getElementById('pesanKebutuhan').value.trim(),
+            status_konsultasi: document.getElementById('statusKonsultasi').value,
+            catatan_admin: document.getElementById('catatanAdmin').value.trim()
+        };
+        
+        // Validate WhatsApp number
+        const whatsappRegex = /^[0-9]{10,15}$/;
+        if (!whatsappRegex.test(formData.no_whatsapp.replace(/\D/g, ''))) {
+            this.showError('Nomor WhatsApp tidak valid. Contoh: 081234567890');
+            return;
+        }
+        
+        // Validate email if provided
+        if (formData.email && !this.validateEmail(formData.email)) {
+            this.showError('Format email tidak valid');
+            return;
+        }
+        
+        try {
+            const url = this.isEditing 
+                ? `${this.apiBaseUrl}/konsultasi.php?action=update&id=${this.editingId}`
+                : `${this.apiBaseUrl}/konsultasi.php?action=create`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess(this.isEditing ? 'Data konsultasi berhasil diperbarui' : 'Konsultasi baru berhasil ditambahkan');
+                this.closeModal();
+                this.loadKonsultasiData();
+                this.loadDashboardStats();
+                this.updateCharts();
+                this.logActivity(
+                    this.isEditing ? 'update' : 'create',
+                    'Konsultasi',
+                    this.isEditing ? `Update data konsultasi: ${formData.nama_konsultan}` : `Tambah konsultasi baru: ${formData.nama_konsultan}`
+                );
+            } else {
+                throw new Error(data.message || 'Gagal menyimpan data');
+            }
+        } catch (error) {
+            console.error('Error saving consultation:', error);
+            this.showError(error.message || 'Gagal menyimpan data konsultasi');
+        }
+    }
+    
+    async sendResponse() {
+        if (!this.currentConsultationId) return;
+        
+        const responseMessage = document.getElementById('responseMessage').value.trim();
+        if (!responseMessage) {
+            this.showError('Pesan balasan tidak boleh kosong');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=send_response&id=${this.currentConsultationId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    pesan_balasan: responseMessage
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess('Balasan berhasil dikirim');
+                this.closeModal();
+                this.loadKonsultasiData();
+                this.logActivity(
+                    'update',
+                    'Konsultasi',
+                    `Kirim balasan untuk konsultasi ID: ${this.currentConsultationId}`
+                );
+            } else {
+                throw new Error(data.message || 'Gagal mengirim balasan');
+            }
+        } catch (error) {
+            console.error('Error sending response:', error);
+            this.showError(error.message || 'Gagal mengirim balasan');
+        }
+    }
+    
+    async deleteConsultation(id) {
+        Swal.fire({
+            title: 'Hapus Konsultasi?',
+            text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=delete&id=${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess('Konsultasi berhasil dihapus');
+                        this.loadKonsultasiData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'delete',
+                            'Konsultasi',
+                            `Hapus konsultasi ID: ${id}`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menghapus konsultasi');
+                    }
+                } catch (error) {
+                    console.error('Error deleting consultation:', error);
+                    this.showError(error.message || 'Gagal menghapus konsultasi');
+                }
+            }
+        });
+    }
+    
+    async bulkDelete() {
+        if (this.selectedConsultations.size === 0) return;
+        
+        Swal.fire({
+            title: `Hapus ${this.selectedConsultations.size} Konsultasi?`,
+            text: "Data yang sudah dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus Semua!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=bulk_delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedConsultations)
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(`${this.selectedConsultations.size} konsultasi berhasil dihapus`);
+                        this.cancelSelection();
+                        this.loadKonsultasiData();
+                        this.loadDashboardStats();
+                        this.updateCharts();
+                        this.logActivity(
+                            'delete',
+                            'Konsultasi',
+                            `Hapus ${this.selectedConsultations.size} konsultasi secara massal`
+                        );
+                    } else {
+                        throw new Error(data.message || 'Gagal menghapus konsultasi');
+                    }
+                } catch (error) {
+                    console.error('Error bulk deleting:', error);
+                    this.showError(error.message || 'Gagal menghapus konsultasi');
+                }
+            }
+        });
+    }
+    
+    async bulkMarkAsRead() {
+        if (this.selectedConsultations.size === 0) return;
+        
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=bulk_mark_read`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ids: Array.from(this.selectedConsultations)
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess(`${this.selectedConsultations.size} konsultasi berhasil ditandai sebagai dibaca`);
+                this.cancelSelection();
+                this.loadKonsultasiData();
+                this.logActivity(
+                    'update',
+                    'Konsultasi',
+                    `Tandai ${this.selectedConsultations.size} konsultasi sebagai dibaca`
+                );
+            } else {
+                throw new Error(data.message || 'Gagal menandai sebagai dibaca');
+            }
+        } catch (error) {
+            console.error('Error bulk marking as read:', error);
+            this.showError(error.message || 'Gagal menandai sebagai dibaca');
+        }
+    }
+    
+    showBulkResponseModal() {
+        if (this.selectedConsultations.size === 0) {
+            this.showError('Pilih konsultasi terlebih dahulu');
+            return;
+        }
+        
+        Swal.fire({
+            title: 'Balas Massal',
+            html: `
+                <div class="bulk-response-modal">
+                    <p>Kirim balasan ke ${this.selectedConsultations.size} konsultasi yang dipilih:</p>
+                    <textarea id="bulkResponseMessage" class="swal2-textarea" placeholder="Tulis pesan balasan..." rows="5"></textarea>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Kirim Balasan',
+            showLoaderOnConfirm: true,
+            preConfirm: async () => {
+                const message = document.getElementById('bulkResponseMessage').value.trim();
+                
+                if (!message) {
+                    Swal.showValidationMessage('Pesan balasan tidak boleh kosong');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=bulk_response`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ids: Array.from(this.selectedConsultations),
+                            pesan_balasan: message
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!data.success) {
+                        throw new Error(data.message || 'Gagal mengirim balasan');
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    Swal.showValidationMessage(error.message);
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.showSuccess(`Balasan berhasil dikirim ke ${this.selectedConsultations.size} konsultasi`);
+                this.cancelSelection();
+                this.loadKonsultasiData();
+                this.logActivity(
+                    'update',
+                    'Konsultasi',
+                    `Kirim balasan massal ke ${this.selectedConsultations.size} konsultasi`
+                );
+            }
+        });
+    }
+    
+    toggleConsultationSelection(e, consultationId) {
+        if (e.target.checked) {
+            this.selectedConsultations.add(consultationId);
+        } else {
+            this.selectedConsultations.delete(consultationId);
+        }
+        
+        // Update row selection style
+        const row = e.target.closest('tr');
+        if (row) {
+            row.classList.toggle('selected', e.target.checked);
+        }
+        
+        this.updateBulkActions();
+        this.updateSelectAllCheckboxes();
+    }
+    
+    toggleSelectAll(e) {
+        const isChecked = e.target.checked;
+        const checkboxes = document.querySelectorAll('.consultation-checkbox');
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = isChecked;
+            const consultationId = parseInt(checkbox.dataset.id);
+            
+            if (isChecked) {
+                this.selectedConsultations.add(consultationId);
+            } else {
+                this.selectedConsultations.delete(consultationId);
+            }
+            
+            // Update row selection style
+            const row = checkbox.closest('tr');
+            if (row) {
+                row.classList.toggle('selected', isChecked);
+            }
+        });
+        
+        this.updateBulkActions();
+    }
+    
+    cancelSelection() {
+        this.selectedConsultations.clear();
+        const checkboxes = document.querySelectorAll('.consultation-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+            const row = checkbox.closest('tr');
+            if (row) row.classList.remove('selected');
+        });
+        
+        this.updateBulkActions();
+        this.updateSelectAllCheckboxes();
+    }
+    
+    updateBulkActions() {
+        const bulkActions = document.getElementById('bulkActions');
+        const selectedCount = document.getElementById('selectedCount');
+        
+        if (bulkActions && selectedCount) {
+            if (this.selectedConsultations.size > 0) {
+                bulkActions.style.display = 'flex';
+                selectedCount.textContent = this.selectedConsultations.size;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+    }
+    
+    updateSelectAllCheckboxes() {
+        const selectAllHeader = document.getElementById('selectAllHeader');
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        const checkboxes = document.querySelectorAll('.consultation-checkbox:checked');
+        
+        const allChecked = checkboxes.length === document.querySelectorAll('.consultation-checkbox').length;
+        const indeterminate = checkboxes.length > 0 && checkboxes.length < document.querySelectorAll('.consultation-checkbox').length;
+        
+        if (selectAllHeader) {
+            selectAllHeader.checked = allChecked;
+            selectAllHeader.indeterminate = indeterminate;
+        }
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = indeterminate;
+        }
+    }
+    
+    updatePagination(pagination) {
+        this.totalPages = pagination.total_pages;
+        this.totalRecords = pagination.total_records;
+        
+        // Update page info
+        const pageStart = document.getElementById('pageStart');
+        const pageEnd = document.getElementById('pageEnd');
+        const totalRecords = document.getElementById('totalRecords');
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        
+        if (pageStart) pageStart.textContent = pagination.start_item;
+        if (pageEnd) pageEnd.textContent = pagination.end_item;
+        if (totalRecords) totalRecords.textContent = pagination.total_records.toLocaleString();
+        if (prevPage) prevPage.disabled = this.currentPage === 1;
+        if (nextPage) nextPage.disabled = this.currentPage === this.totalPages;
+        
+        // Update page numbers
+        this.renderPageNumbers();
+    }
+    
+    renderPageNumbers() {
+        const pageNumbers = document.getElementById('pageNumbers');
+        if (!pageNumbers) return;
+        
+        let pagesHtml = '';
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+        
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+        
+        // Previous ellipsis
+        if (startPage > 1) {
+            pagesHtml += `<button class="page-number" data-page="1">1</button>`;
+            if (startPage > 2) {
+                pagesHtml += `<span class="page-ellipsis">...</span>`;
+            }
+        }
+        
+        // Page numbers
+        for (let i = startPage; i <= endPage; i++) {
+            pagesHtml += `
+                <button class="page-number ${i === this.currentPage ? 'active' : ''}" 
+                        data-page="${i}">
+                    ${i}
+                </button>
+            `;
+        }
+        
+        // Next ellipsis
+        if (endPage < this.totalPages) {
+            if (endPage < this.totalPages - 1) {
+                pagesHtml += `<span class="page-ellipsis">...</span>`;
+            }
+            pagesHtml += `<button class="page-number" data-page="${this.totalPages}">${this.totalPages}</button>`;
+        }
+        
+        pageNumbers.innerHTML = pagesHtml;
+        
+        // Add event listeners
+        const pageButtons = pageNumbers.querySelectorAll('.page-number');
+        pageButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const page = parseInt(e.target.dataset.page);
+                this.goToPage(page);
+            });
+        });
+    }
+    
+    prevPage() {
+        if (this.currentPage > 1) {
+            this.goToPage(this.currentPage - 1);
+        }
+    }
+    
+    nextPage() {
+        if (this.currentPage < this.totalPages) {
+            this.goToPage(this.currentPage + 1);
+        }
+    }
+    
+    goToPage(page) {
+        if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+            this.currentPage = page;
+            this.loadKonsultasiData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+    
+    resetFilters() {
+        this.filters = {
+            search: '',
+            status: '',
+            category: '',
+            dateFrom: '',
+            dateTo: ''
+        };
+        
+        // Reset form inputs
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        
+        this.currentPage = 1;
+        this.loadKonsultasiData();
+    }
+    
+    updateFilterInfo(pagination) {
+        const filterResults = document.getElementById('filterResults');
+        if (!filterResults) return;
+        
+        let filterText = 'Menampilkan semua data';
+        
+        if (this.filters.search || this.filters.status || this.filters.category || this.filters.dateFrom || this.filters.dateTo) {
+            filterText = `Menampilkan ${pagination.total_records.toLocaleString()} data dengan filter`;
+        }
+        
+        filterResults.textContent = filterText;
+    }
+    
+    async exportData(format) {
+        try {
+            const params = new URLSearchParams({
+                action: 'export',
+                format: format,
+                ...this.filters
+            });
+            
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?${params}`);
+            
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `konsultasi_bogorior_${new Date().toISOString().split('T')[0]}.${format}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            this.showSuccess(`Data berhasil diexport ke format ${format.toUpperCase()}`);
+            this.logActivity('export', 'Konsultasi', `Export data konsultasi ke ${format.toUpperCase()}`);
+            
+        } catch (error) {
+            console.error('Error exporting data:', error);
+            this.showError('Gagal mengexport data');
+        }
+    }
+    
+    async exportReport() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/konsultasi.php?action=export_report`);
+            
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `laporan_konsultasi_bogorior_${new Date().toISOString().split('T')[0]}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            this.showSuccess('Laporan berhasil diexport');
+            this.logActivity('export', 'Konsultasi', 'Export laporan konsultasi PDF');
+            
+        } catch (error) {
+            console.error('Error exporting report:', error);
+            this.showError('Gagal mengexport laporan');
+        }
+    }
+    
+    closeModal() {
+        const modal = document.getElementById('consultationModal');
+        modal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+        const form = document.getElementById('consultationForm');
+        if (form) form.reset();
+    }
+    
+    setupAutoRefresh() {
+        // Auto refresh every 2 minutes if tab is active
+        setInterval(() => {
+            if (!document.hidden) {
+                this.loadDashboardStats();
+                this.updateProgressOverview();
+            }
+        }, 120000);
+    }
+    
+    showLoadingState() {
+        const mainContent = document.getElementById('mainContent');
+        if (mainContent) {
+            mainContent.classList.add('loading');
+        }
+        
+        const refreshBtn = document.getElementById('refreshData');
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        }
+    }
+    
+    hideLoadingState() {
+        const mainContent = document.getElementById('mainContent');
+        if (mainContent) {
+            mainContent.classList.remove('loading');
+        }
+        
+        const refreshBtn = document.getElementById('refreshData');
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+        }
+    }
+    
+    showSuccess(message) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }
+    
+    showError(message) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Terjadi Kesalahan',
+            text: message,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc3545'
+        });
+    }
+    
+    async logActivity(type, module, description) {
+        try {
+            await fetch(`${this.apiBaseUrl}/aktivitas.php`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'log',
+                    tipe_aktivitas: type,
+                    modul: module,
+                    deskripsi: description
+                })
+            });
+        } catch (error) {
+            console.error('Error logging activity:', error);
+        }
+    }
+    
+    // Utility methods
+    getStatusText(status) {
+        const statusMap = {
+            'baru': 'Baru',
+            'diproses': 'Diproses',
+            'dijadwalkan': 'Dijadwalkan',
+            'selesai': 'Selesai',
+            'dibatalkan': 'Dibatalkan'
+        };
+        return statusMap[status] || status;
+    }
+    
+    getServiceText(service) {
+        const serviceMap = {
+            'custom': 'Kitchen Set Custom',
+            'premium': 'Kitchen Set Premium',
+            'renovasi': 'Renovasi Dapur',
+            'interior': 'Interior Design',
+            'konsultasi_desain': 'Konsultasi Desain'
+        };
+        return serviceMap[service] || service;
+    }
+    
+    getBudgetText(budget) {
+        const budgetMap = {
+            '5-10': 'Rp 5-10 Juta',
+            '10-20': 'Rp 10-20 Juta',
+            '20-35': 'Rp 20-35 Juta',
+            '35-50': 'Rp 35-50 Juta',
+            '50+': 'Rp 50+ Juta'
+        };
+        return budgetMap[budget] || budget;
+    }
+    
+    getCategoryClass(category) {
+        const classMap = {
+            'custom': 'desain',
+            'premium': 'desain',
+            'renovasi': 'bahan',
+            'interior': 'desain',
+            'konsultasi_desain': 'desain'
+        };
+        return classMap[category] || '';
+    }
+    
+    getBudgetClass(budget) {
+        if (budget === '5-10') return 'low';
+        if (budget === '10-20' || budget === '20-35') return 'medium';
+        if (budget === '35-50') return 'high';
+        if (budget === '50+') return 'premium';
+        return '';
+    }
+    
+    getActivityIcon(type) {
+        const iconMap = {
+            'create': 'fas fa-plus-circle',
+            'update': 'fas fa-edit',
+            'delete': 'fas fa-trash',
+            'export': 'fas fa-download',
+            'import': 'fas fa-upload',
+            'login': 'fas fa-sign-in-alt',
+            'logout': 'fas fa-sign-out-alt'
+        };
+        return iconMap[type] || 'fas fa-history';
+    }
+    
+    formatDate(dateString) {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+    }
+    
+    timeAgo(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 0) return 'Hari ini';
+        if (diffDays === 1) return 'Kemarin';
+        if (diffDays < 7) return `${diffDays} hari lalu`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)} minggu lalu`;
+        if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
+        return `${Math.floor(diffDays / 365)} tahun lalu`;
+    }
+    
+    truncateText(text, maxLength) {
+        if (!text) return '';
+        if (text.length <= maxLength) return this.escapeHtml(text);
+        return this.escapeHtml(text.substring(0, maxLength)) + '...';
+    }
+    
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    validateEmail(email) {
+        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        return re.test(email);
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    // Check if we're on konsultasi page
+    if (document.querySelector('#tableBody')) {
+        window.konsultasiManager = new KonsultasiManager();
+        
+        // Setup modal event listeners
+        const sendResponseBtn = document.getElementById('sendResponse');
+        const markAsReadBtn = document.getElementById('markAsRead');
+        
+        if (sendResponseBtn) {
+            sendResponseBtn.addEventListener('click', () => {
+                window.konsultasiManager.sendResponse();
+            });
+        }
+        
+        if (markAsReadBtn) {
+            markAsReadBtn.addEventListener('click', () => {
+                if (window.konsultasiManager.currentConsultationId) {
+                    window.konsultasiManager.markAsRead(window.konsultasiManager.currentConsultationId);
+                }
+            });
+        }
+    }
+});
+    </script>
+</body>
+</html>

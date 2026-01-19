@@ -1,0 +1,226 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <i class="fas fa-kitchen-set"></i>
+            <div class="logo-text">
+                <h3>Bogorior</h3>
+                <span>Admin Panel v2.3</span>
+            </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-user">
+        <div class="user-avatar">
+            <img src="https://ui-avatars.com/api/?name=User&background=059669&color=fff" 
+                 alt="User Avatar" id="userAvatar">
+            <span class="status-indicator active"></span>
+        </div>
+        <div class="user-info">
+            <h4 id="userName">Loading...</h4>
+            <span class="user-role" id="userRole">Admin</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <!-- SECTION 1: DASHBOARD & CUSTOMER -->
+        <div class="nav-section">
+            <h5 class="nav-title">MAIN NAVIGATION</h5>
+            <ul class="nav-menu">
+                <!-- Dashboard: 3 tabel -->
+                <li class="nav-item active" data-db-tables="view_dashboard_stats,aktivitas_admin,notifikasi_admin">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                        <span class="nav-badge" id="dashboardBadge">0</span>
+                    </a>
+                </li>
+                
+                <!-- Pelanggan: 1 tabel -->
+                <li class="nav-item" data-db-table="pelanggan">
+                    <a href="admin/pelanggan.html" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Pelanggan</span>
+                        <span class="badge badge-new" id="newCustomers">0</span>
+                    </a>
+                </li>
+                
+                <!-- Konsultasi: 2 tabel -->
+                <li class="nav-item" data-db-tables="konsultasi,view_konsultasi_detail">
+                    <a href="admin/konsultasi.html" class="nav-link">
+                        <i class="fas fa-comments"></i>
+                        <span>Konsultasi</span>
+                        <span class="badge badge-warning" id="newConsultations">0</span>
+                    </a>
+                </li>
+                
+                <!-- Project: 3 tabel -->
+                <li class="nav-item" data-db-tables="project,gallery_project,material_project">
+                    <a href="admin/project.html" class="nav-link">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Project</span>
+                        <span class="badge badge-info" id="activeProjects">0</span>
+                    </a>
+                </li>
+                
+                <!-- Pesan: 1 tabel -->
+                <li class="nav-item" data-db-table="pesan_kontak">
+                    <a href="admin/pesan.html" class="nav-link">
+                        <i class="fas fa-envelope"></i>
+                        <span>Pesan Kontak</span>
+                        <span class="badge badge-danger" id="newMessages">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SECTION 2: CONTENT & MARKETING -->
+        <div class="nav-section">
+            <h5 class="nav-title">CONTENT & MARKETING</h5>
+            <ul class="nav-menu">
+                <!-- Artikel: 1 tabel -->
+                <li class="nav-item" data-db-table="artikel">
+                    <a href="admin/artikel.html" class="nav-link">
+                        <i class="fas fa-newspaper"></i>
+                        <span>Artikel</span>
+                        <span class="badge badge-draft" id="draftArticles">0</span>
+                    </a>
+                </li>
+                
+                <!-- Testimoni: 1 tabel -->
+                <li class="nav-item" data-db-table="testimoni">
+                    <a href="admin/testimoni.html" class="nav-link">
+                        <i class="fas fa-star"></i>
+                        <span>Testimoni</span>
+                        <span class="badge badge-success" id="pendingTestimonials">0</span>
+                    </a>
+                </li>
+                
+                <!-- Paket: 1 tabel -->
+                <li class="nav-item" data-db-table="paket_layanan">
+                    <a href="admin/paket.html" class="nav-link">
+                        <i class="fas fa-box-open"></i>
+                        <span>Paket Layanan</span>
+                    </a>
+                </li>
+                
+                <!-- Team: 1 tabel -->
+                <li class="nav-item" data-db-table="team">
+                    <a href="admin/team.html" class="nav-link">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Team</span>
+                    </a>
+                </li>
+                
+                <!-- FAQ: 1 tabel -->
+                <li class="nav-item" data-db-table="faq">
+                    <a href="admin/faq.html" class="nav-link">
+                        <i class="fas fa-question-circle"></i>
+                        <span>FAQ</span>
+                    </a>
+                </li>
+                
+                <!-- Halaman: 1 tabel -->
+                <li class="nav-item" data-db-table="halaman">
+                    <a href="admin/halaman.html" class="nav-link">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Halaman</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SECTION 3: SYSTEM & AREA -->
+        <div class="nav-section">
+            <h5 class="nav-title">SYSTEM & AREA</h5>
+            <ul class="nav-menu">
+                <!-- Subscriber: 1 tabel -->
+                <li class="nav-item" data-db-table="subscriber">
+                    <a href="admin/subscriber.html" class="nav-link">
+                        <i class="fas fa-mail-bulk"></i>
+                        <span>Subscriber</span>
+                        <span class="badge" id="totalSubscribers">0</span>
+                    </a>
+                </li>
+                
+                <!-- Area: 1 tabel -->
+                <li class="nav-item" data-db-table="area_layanan">
+                    <a href="admin/area.html" class="nav-link">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Area Layanan</span>
+                    </a>
+                </li>
+                
+                <!-- Pengaturan: 1 tabel -->
+                <li class="nav-item" data-db-table="pengaturan_situs">
+                    <a href="admin/pengaturan.html" class="nav-link">
+                        <i class="fas fa-cogs"></i>
+                        <span>Pengaturan Situs</span>
+                    </a>
+                </li>
+                
+                <!-- Aktivitas: 1 tabel -->
+                <li class="nav-item" data-db-table="aktivitas_admin">
+                    <a href="admin/aktivitas.html" class="nav-link">
+                        <i class="fas fa-history"></i>
+                        <span>Aktivitas Log</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SECTION 4: USER & SYSTEM -->
+        <div class="nav-section">
+            <h5 class="nav-title">USER & SYSTEM</h5>
+            <ul class="nav-menu">
+                <!-- Profile: 1 tabel -->
+                <li class="nav-item" data-db-table="admin_users">
+                    <a href="admin/profile.html" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                
+                <!-- Logout -->
+                <li class="nav-item">
+                    <a href="#" class="dropdown-item" id="quickLogout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- DATABASE STATUS BAR -->
+        <div class="nav-section">
+            <div class="database-status">
+                <div class="status-header">
+                    <i class="fas fa-database"></i>
+                    <span>Database Status</span>
+                </div>
+                <div class="status-items">
+                    <div class="status-item">
+                        <span class="status-label">Total Tables</span>
+                        <span class="status-value" id="totalTables">18</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Connected</span>
+                        <span class="status-indicator online"></span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Sync</span>
+                        <span class="status-value" id="lastDBSync">Just now</span>
+                    </div>
+                </div>
+                <div class="status-actions">
+                    <button class="btn-refresh" id="refreshDBStatus">
+                        <i class="fas fa-redo"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+</aside>
